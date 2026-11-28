@@ -1,0 +1,254 @@
+/* ==================== ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ==================== */
+
+:root {
+  --pink-light:  #F8E9EA;
+  --pink-beige:  #CEA59F;
+  --pink-pastel: #E4BFC6;
+  --pink-dusty:  #D9B4BC;
+  --pink-accent: #EB9CA9;
+
+  --white: #FFF9F9;
+  --cream: #FFF4F0;
+  --dark:  #6B4A4A;
+  --dark-shadow: #4A3030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Courier New', 'Lucida Console', monospace;
+  background: var(--pink-light);
+  color: var(--dark);
+  letter-spacing: 0.5px;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+/* Универсальный класс «экрана» */
+.screen {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Отключаем анимации для пользователей, которые их не любят */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* ==================== ЭКРАН 1: ИГРОВОЙ АВТОМАТ ==================== */
+
+#arcade-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 0%, var(--pink-pastel) 0%, var(--pink-light) 60%);
+}
+
+.arcade-machine {
+  width: min(92vw, 460px);
+  background: var(--pink-pastel);
+  border: 6px solid var(--dark);
+  box-shadow:
+    inset -8px -8px 0 var(--pink-dusty),
+    inset 8px 8px 0 var(--white),
+    12px 12px 0 var(--dark-shadow);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+/* Анимация «закрытия» автомата при выключении */
+#arcade-screen.closing .arcade-machine {
+  transform: scale(0.85);
+  opacity: 0;
+}
+
+/* --- Шапка автомата --- */
+.machine-header {
+  text-align: center;
+  padding: 6px;
+  background: var(--pink-accent);
+  border: 3px solid var(--dark);
+}
+
+.machine-title {
+  color: var(--white);
+  font-weight: bold;
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
+  letter-spacing: 3px;
+}
+
+/* --- Игровое поле --- */
+.machine-playfield {
+  position: relative;
+  height: clamp(150px, 32vh, 220px);
+  background: linear-gradient(180deg, var(--white) 0%, var(--pink-light) 100%);
+  border: 3px solid var(--dark);
+  overflow: hidden;
+}
+
+/* Блик «стекла» */
+.machine-playfield::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    transparent 35%,
+    transparent 70%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* --- Игрушки --- */
+.toys {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px;
+  z-index: 1;
+}
+
+.toy {
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  line-height: 1;
+  filter: drop-shadow(2px 2px 0 rgba(107, 74, 74, 0.25));
+}
+
+/* --- Механическая рука --- */
+.claw-arm {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: transform 0.6s ease-in-out;
+  z-index: 3;
+}
+
+.claw-arm.descending {
+  transform: translateX(-50%) translateY(70px);
+}
+
+.claw-arm.grabbing {
+  transform: translateX(-50%) translateY(110px);
+}
+
+.claw-cable {
+  width: 4px;
+  height: 30px;
+  background: var(--dark);
+  margin: 0 auto;
+}
+
+.claw-grabber {
+  position: relative;
+  width: 30px;
+  height: 20px;
+  margin: 0 auto;
+}
+
+.claw-prong {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 16px;
+  background: var(--dark);
+  transform-origin: top center;
+  transition: transform 0.3s ease;
+}
+
+.claw-prong.left {
+  left: 6px;
+  transform: rotate(15deg);
+}
+
+.claw-prong.right {
+  right: 6px;
+  transform: rotate(-15deg);
+}
+
+.claw-arm.grabbing .claw-prong.left {
+  transform: rotate(35deg);
+}
+
+.claw-arm.grabbing .claw-prong.right {
+  transform: rotate(-35deg);
+}
+
+/* --- Панель управления --- */
+.machine-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.deco-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.deco-btn {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--dark);
+  border-radius: 50%;
+  padding: 0;
+  transition: transform 0.1s;
+}
+
+.deco-btn:active {
+  transform: scale(0.85);
+}
+
+.deco-btn.wiggle {
+  animation: wiggle 0.3s ease;
+}
+
+.deco-pink  { background: var(--pink-accent); }
+.deco-cream { background: var(--cream); }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25%       { transform: rotate(-12deg); }
+  75%       {
