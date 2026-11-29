@@ -440,6 +440,18 @@
     </div>
 </div> <!-- <-- ОБЯЗАТЕЛЬНО: закрывает #desktop-screen -->
 
+    <!-- ==================== ПЕРСОНАЖ ЭЛИЗИЯ ==================== -->
+    <div class="elysia-helper" id="elysia-helper">
+        <div class="elysia-bubble" id="elysia-bubble">
+            <div class="elysia-bubble-text" id="elysia-text">hii!~</div>
+            <div class="elysia-bubble-footer">
+                <span class="elysia-name-tag">✧ ELYSIA ✧</span>
+                <button class="elysia-next-btn" id="elysia-next-btn">Далее ▶</button>
+            </div>
+        </div>
+        <img src="images/elysia-idle.png" alt="Элизия" class="elysia-sprite" id="elysia-sprite">
+    </div>
+    
 <!-- Фейковая ошибка (ТЕПЕРЬ НА ОДНОМ УРОВНЕ С ЭКРАНАМИ) -->
 <div class="error-screen" id="error-screen">
     <div class="error-box">
@@ -578,6 +590,8 @@
             arcadeScreen.classList.remove('active', 'fade-out');
             desktopScreen.classList.add('active');
             resetArcade();
+            // Приветствие Элизии при входе
+            setTimeout(() => showElysiaSpeech(welcomePages), 400);
         }, 600);
     }
 
@@ -805,6 +819,94 @@
     }
     updateOSClock();
     setInterval(updateOSClock, 15000);
+
+    // ==================== ЛОГИКА ПЕРСОНАЖА ЭЛИЗИИ ====================
+    const elysiaHelper = document.getElementById('elysia-helper');
+    const elysiaSprite = document.getElementById('elysia-sprite');
+    const elysiaBubble = document.getElementById('elysia-bubble');
+    const elysiaText = document.getElementById('elysia-text');
+    const elysiaNextBtn = document.getElementById('elysia-next-btn');
+
+    const welcomePages = [
+        "hii!~ Меня зовут Элизия, я рада приветствовать тебя здесь! Я буду твоим милым эльфом-путеводителем на один день.",
+        "Птички нашептали, что у тебя сегодня день рождения! Нажимай на розовые папки или меню сверху, чтобы всё посмотреть ✦"
+    ];
+    let currentDialogue = [];
+    let dialogueStep = 0;
+    let happyTimeout;
+
+    // Показать текст в облачке (с листанием, если страниц несколько)
+    function showElysiaSpeech(pagesArray) {
+        currentDialogue = pagesArray;
+        dialogueStep = 0;
+        renderDialogueStep();
+        elysiaBubble.classList.add('visible');
+    }
+
+    function renderDialogueStep() {
+        elysiaText.textContent = currentDialogue[dialogueStep];
+        if (dialogueStep < currentDialogue.length - 1) {
+            elysiaNextBtn.style.display = 'inline-block';
+            elysiaNextBtn.textContent = 'Далее ▶';
+        } else {
+            elysiaNextBtn.style.display = 'inline-block';
+            elysiaNextBtn.textContent = 'Ок ♡';
+        }
+    }
+
+    elysiaNextBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (dialogueStep < currentDialogue.length - 1) {
+            dialogueStep++;
+            renderDialogueStep();
+        } else {
+            elysiaBubble.classList.remove('visible');
+        }
+    });
+
+    // Реакция радости (смена спрайта на elysia-happy.png + прыжок)
+    function triggerElysiaHappy(customPhrase) {
+        elysiaSprite.src = 'images/elysia-happy.png';
+        elysiaHelper.classList.remove('is-happy');
+        void elysiaHelper.offsetWidth; // перезапуск анимации прыжка
+        elysiaHelper.classList.add('is-happy');
+
+        if (customPhrase) {
+            showElysiaSpeech([customPhrase]);
+        }
+
+        clearTimeout(happyTimeout);
+        happyTimeout = setTimeout(() => {
+            elysiaSprite.src = 'images/elysia-idle.png';
+            elysiaHelper.classList.remove('is-happy');
+        }, 1600);
+    }
+
+    // Клик по самой Элизии
+    elysiaSprite.addEventListener('click', function() {
+        const phrases = [
+            "Хи-хи, щекотно! С днём рождения ещё раз! 🌸",
+            "Нужна помощь? Открой любую папку на рабочем столе ✨",
+            "Какой чудесный день, правда? ♡"
+        ];
+        const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+        triggerElysiaHappy(randomPhrase);
+    });
+
+    // Реакция на открытие папок и пунктов меню
+    document.querySelectorAll('.folder, .menu-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+            const theme = this.getAttribute('data-theme');
+            const themeReactions = {
+                birthday: "Ура, праздничная открытка! Загляни внутрь 🎂",
+                memories: "О, давай посмотрим тёплые воспоминания! 📸",
+                wishes: "Самые искренние слова специально для тебя 💌",
+                music: "Включай музыку для настроения! 🎵",
+                newyear: "Ого! Ты нашла секретный зимний файл! ❄️✨"
+            };
+            triggerElysiaHappy(themeReactions[theme] || "Отличный выбор! ✨");
+        });
+    });
     
 </script>
 </body>
