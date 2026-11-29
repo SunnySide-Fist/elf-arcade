@@ -1,5 +1,4 @@
 /* ==================== ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ==================== */
-
 :root {
   --pink-light:  #F8E9EA;
   --pink-beige:  #CEA59F;
@@ -37,7 +36,15 @@ button {
   letter-spacing: inherit;
 }
 
-/* Универсальный класс «экрана» */
+/* Векторные иконки */
+.ui-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  display: inline-block;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
 .screen {
   position: fixed;
   inset: 0;
@@ -51,7 +58,6 @@ button {
   visibility: visible;
 }
 
-/* Отключаем анимации для пользователей, которые их не любят */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0.01ms !important;
@@ -61,244 +67,322 @@ button {
 
 
 /* ==================== ЭКРАН 1: ИГРОВОЙ АВТОМАТ ==================== */
-
 #arcade-screen {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 50% 0%, var(--pink-pastel) 0%, var(--pink-light) 60%);
+  background: radial-gradient(circle at 50% 0%, var(--pink-pastel) 0%, var(--pink-light) 80%);
 }
 
 .arcade-machine {
-  width: min(92vw, 460px);
-  background: var(--pink-pastel);
-  border: 6px solid var(--dark);
+  width: min(95vw, 800px);
+  background: #F3CDD5; /* Более насыщенный розовый для корпуса */
+  border: 6px solid #F8C1CD;
+  border-radius: 12px;
   box-shadow:
-    inset -8px -8px 0 var(--pink-dusty),
-    inset 8px 8px 0 var(--white),
-    12px 12px 0 var(--dark-shadow);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+    inset 0 0 0 3px var(--white),
+    8px 8px 0 rgba(107, 74, 74, 0.15);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
   transition: transform 0.6s ease, opacity 0.6s ease;
 }
 
-/* Анимация «закрытия» автомата при выключении */
 #arcade-screen.closing .arcade-machine {
-  transform: scale(0.85);
+  transform: scale(0.9);
   opacity: 0;
 }
 
-/* --- Шапка автомата --- */
-.machine-header {
+/* --- Левая колонка --- */
+.machine-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signboard {
+  background: #FFFDF0;
+  border: 3px solid #fff;
+  border-radius: 4px;
+  padding: 12px 8px;
+  box-shadow: 2px 2px 0 rgba(206, 165, 159, 0.5);
   text-align: center;
-  padding: 6px;
-  background: var(--pink-accent);
-  border: 3px solid var(--dark);
+  transform: rotate(-2deg);
 }
 
-.machine-title {
-  color: var(--white);
+.sign-title {
+  font-size: 1.1rem;
   font-weight: bold;
-  font-size: clamp(0.8rem, 3.5vw, 1rem);
-  letter-spacing: 3px;
+  color: #D98B9C;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Courier New', monospace;
 }
 
-/* --- Игровое поле --- */
-.machine-playfield {
+.empty-deco-box {
+  flex: 1;
+  background: #F3C4D1;
+  border: 3px solid #F8D6DF;
+  border-radius: 4px;
+  min-height: 120px;
+}
+
+/* --- Правая колонка (Основная) --- */
+.machine-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Витрина */
+.machine-glass {
   position: relative;
-  height: clamp(150px, 32vh, 220px);
-  background: linear-gradient(180deg, var(--white) 0%, var(--pink-light) 100%);
-  border: 3px solid var(--dark);
+  height: clamp(180px, 30vh, 240px);
+  background: #FFE6EE;
+  border: 4px solid #fff;
+  border-radius: 8px;
   overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(235, 156, 169, 0.4);
 }
 
-/* Блик «стекла» */
-.machine-playfield::after {
+/* Блик стекла */
+.machine-glass::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: -50%;
+  left: -20%;
+  width: 150%;
+  height: 200%;
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    transparent 35%,
-    transparent 70%,
-    rgba(255, 255, 255, 0.15) 100%
+    to bottom right,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(255, 255, 255, 0.1) 40%,
+    transparent 40.1%,
+    transparent 60%,
+    rgba(255, 255, 255, 0.2) 60.1%,
+    transparent 100%
   );
+  transform: rotate(25deg);
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 
-/* --- Игрушки --- */
+/* Игрушки */
 .toys {
   position: absolute;
-  bottom: 0;
+  bottom: -5px;
   left: 0;
   right: 0;
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 4px;
-  padding: 8px;
+  gap: 8px;
+  padding: 10px;
   z-index: 1;
 }
 
 .toy {
-  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
   line-height: 1;
-  filter: drop-shadow(2px 2px 0 rgba(107, 74, 74, 0.25));
+  filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.1));
+  transform-origin: bottom;
 }
 
-/* --- Механическая рука --- */
+/* Стилизация под плюшевых зверей с референса */
+.toy.bunny { transform: scale(1.1) rotate(-5deg); }
+.toy.strawberry { transform: scale(0.9) translateY(2px); }
+.toy.blob { transform: scale(1.2) translateY(5px); }
+.toy.cat { transform: scale(0.9) rotate(5deg); }
+.toy.bear { transform: scale(1.1); }
+
+/* Механическая рука */
 .claw-arm {
   position: absolute;
-  top: 4px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transition: transform 0.6s ease-in-out;
   z-index: 3;
 }
 
 .claw-arm.descending {
-  transform: translateX(-50%) translateY(70px);
+  transform: translateX(-50%) translateY(60px);
 }
 
 .claw-arm.grabbing {
-  transform: translateX(-50%) translateY(110px);
+  transform: translateX(-50%) translateY(100px);
 }
 
 .claw-cable {
   width: 4px;
-  height: 30px;
-  background: var(--dark);
-  margin: 0 auto;
+  height: 20px;
+  background: #D9B4BC;
+}
+
+.claw-heart {
+  font-size: 1.5rem;
+  color: #EB9CA9;
+  line-height: 1;
+  margin-bottom: -2px;
+  z-index: 2;
+  text-shadow: 1px 1px 0 #fff;
 }
 
 .claw-grabber {
   position: relative;
-  width: 30px;
-  height: 20px;
-  margin: 0 auto;
+  width: 36px;
+  height: 24px;
 }
 
 .claw-prong {
   position: absolute;
   top: 0;
   width: 3px;
-  height: 16px;
-  background: var(--dark);
-  transform-origin: top center;
+  height: 20px;
+  background: #D9B4BC;
+  border-radius: 2px;
   transition: transform 0.3s ease;
 }
 
 .claw-prong.left {
-  left: 6px;
-  transform: rotate(15deg);
+  left: 8px;
+  transform: rotate(20deg);
+  transform-origin: top center;
 }
 
 .claw-prong.right {
-  right: 6px;
-  transform: rotate(-15deg);
+  right: 8px;
+  transform: rotate(-20deg);
+  transform-origin: top center;
 }
 
-.claw-arm.grabbing .claw-prong.left {
-  transform: rotate(35deg);
-}
+.claw-arm.grabbing .claw-prong.left { transform: rotate(40deg); }
+.claw-arm.grabbing .claw-prong.right { transform: rotate(-40deg); }
 
-.claw-arm.grabbing .claw-prong.right {
-  transform: rotate(-35deg);
-}
-
-/* --- Панель управления --- */
+/* Панель управления */
 .machine-controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 2px;
+  background: #F3CDD5;
+  border-top: 3px solid #F8D6DF;
+  padding: 8px 12px;
+  border-radius: 4px;
 }
 
-.deco-buttons {
+.panel-left {
   display: flex;
-  gap: 5px;
+  align-items: center;
+  gap: 16px;
 }
 
-.deco-btn {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--dark);
+.play-text {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.1;
+  text-shadow: 1px 1px 0 #D98B9C;
+  transform: rotate(-5deg);
+}
+
+/* Джойстик */
+.joystick {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joy-base {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 12px;
+  background: #D98B9C;
   border-radius: 50%;
-  padding: 0;
+  border: 2px solid #fff;
+}
+
+.joy-stick {
+  position: absolute;
+  bottom: 6px;
+  width: 12px;
+  height: 24px;
+  background: #F8D6DF;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  transform-origin: bottom center;
   transition: transform 0.1s;
 }
 
-.deco-btn:active {
-  transform: scale(0.85);
-}
+.joystick:active .joy-stick { transform: rotate(15deg); }
 
-.deco-btn.wiggle {
-  animation: wiggle 0.3s ease;
-}
-
-.deco-pink  { background: var(--pink-accent); }
-.deco-cream { background: var(--cream); }
-
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0); }
-  25%       { transform: rotate(-12deg); }
-  75%       { transform: rotate(12deg); }
-}
-
-/* --- Главная кнопка СТАРТ --- */
+/* Главная кнопка */
 .start-btn {
-  flex: 1;
-  padding: 10px 16px;
-  background: var(--pink-accent);
-  color: var(--white);
-  border: 3px solid var(--dark);
-  box-shadow: 0 4px 0 var(--dark-shadow);
-  font-weight: bold;
-  font-size: clamp(0.85rem, 3.5vw, 1rem);
-  letter-spacing: 3px;
-  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
-}
-
-.start-btn:hover {
-  background: var(--pink-dusty);
+  width: 50px;
+  height: 40px;
+  background: #FFFDF0;
+  border: 3px solid #fff;
+  border-radius: 6px;
+  box-shadow: 
+    0 4px 0 #D98B9C,
+    inset 0 -2px 0 rgba(0,0,0,0.1);
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 
 .start-btn:active {
   transform: translateY(4px);
-  box-shadow: 0 0 0 var(--dark-shadow);
+  box-shadow: 0 0 0 #D98B9C;
 }
 
-/* --- Счётчик --- */
-.counter {
-  font-size: 0.85rem;
-  background: var(--cream);
-  border: 2px solid var(--dark);
-  padding: 4px 8px;
-  white-space: nowrap;
+/* Счетчик */
+.panel-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.digital-counter {
+  background: #1a1a1a;
+  color: #ff4a4a;
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 2px 10px;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  letter-spacing: 2px;
+}
+
+.plays-text {
+  font-size: 0.65rem;
+  color: #fff;
+  letter-spacing: 1px;
 }
 
 
 /* ==================== ЭКРАН 2: РЕТРО-КОМПЬЮТЕР ==================== */
-
 #desktop-screen {
   display: flex;
   flex-direction: column;
   padding: 8px;
   gap: 8px;
-  background:
-    radial-gradient(ellipse at top left, var(--pink-pastel) 0%, var(--pink-light) 70%);
+  background: radial-gradient(ellipse at top left, var(--pink-pastel) 0%, var(--pink-light) 70%);
 }
 
-/* --- Верхняя панель --- */
 .top-bar {
   position: relative;
   z-index: 10;
@@ -312,12 +396,13 @@ button {
 }
 
 .bar-btn {
-  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
   background: var(--cream);
   border: 2px solid var(--dark);
   box-shadow: 2px 2px 0 var(--dark-shadow);
-  font-size: 1rem;
-  line-height: 1;
   transition: transform 0.1s, box-shadow 0.1s;
 }
 
@@ -327,16 +412,15 @@ button {
 }
 
 .bar-label {
-  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
   font-weight: bold;
   color: var(--dark);
   margin-left: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* --- Выдвижное меню --- */
+/* Выдвижное меню */
 .menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -352,9 +436,7 @@ button {
   z-index: 20;
 }
 
-.menu.open {
-  display: flex;
-}
+.menu.open { display: flex; }
 
 .menu-title {
   font-size: 0.75rem;
@@ -368,18 +450,15 @@ button {
 
 .menu-item {
   text-align: left;
-  padding: 7px 10px;
+  padding: 8px 10px;
   background: var(--white);
   border: 2px solid var(--pink-dusty);
   font-size: 0.85rem;
   transition: background 0.15s;
 }
 
-.menu-item:hover {
-  background: var(--pink-pastel);
-}
+.menu-item:hover { background: var(--pink-pastel); }
 
-/* «Скрытая» тема — чуть приглушена, но кликабельна */
 .menu-item.secret {
   opacity: 0.7;
   font-style: italic;
@@ -391,11 +470,7 @@ button {
   color: var(--pink-dusty);
 }
 
-.menu-item.secret:hover {
-  opacity: 1;
-}
-
-/* --- Рабочая область --- */
+/* Рабочая область */
 .desktop-area {
   position: relative;
   flex: 1;
@@ -414,11 +489,11 @@ button {
   padding: 16px 16px 90px;
 }
 
-/* --- Папки --- */
+/* Папки */
 .folders {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
   align-content: flex-start;
 }
 
@@ -426,9 +501,9 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 90px;
-  padding: 6px;
+  gap: 6px;
+  width: 100px;
+  padding: 8px;
   border: 2px dashed transparent;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -438,18 +513,17 @@ button {
   border-color: var(--pink-dusty);
 }
 
-.folder:active {
-  transform: scale(0.97);
-}
+.folder:active { transform: scale(0.97); }
 
 .folder-icon {
-  font-size: 2.4rem;
-  line-height: 1;
-  filter: drop-shadow(2px 2px 0 rgba(74, 48, 48, 0.25));
+  width: 3rem;
+  height: 3rem;
+  color: #E5A8B6; /* Пастельный цвет папки */
+  filter: drop-shadow(2px 2px 0 rgba(74, 48, 48, 0.2));
 }
 
 .folder-name {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-align: center;
   word-break: break-word;
   background: var(--pink-pastel);
@@ -458,7 +532,7 @@ button {
   width: 100%;
 }
 
-/* --- Корзина --- */
+/* Корзина */
 .trash {
   position: absolute;
   bottom: 16px;
@@ -466,44 +540,36 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 10px;
   background: rgba(255, 244, 240, 0.7);
   border: 2px dashed var(--pink-dusty);
   transition: background 0.15s;
   z-index: 5;
 }
 
-.trash:hover {
-  background: var(--cream);
-}
-
-.trash:active {
-  transform: scale(0.92);
-}
+.trash:hover { background: var(--cream); }
+.trash:active { transform: scale(0.92); }
 
 .trash-icon {
-  font-size: 1.9rem;
-  line-height: 1;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--pink-beige);
 }
 
-.trash-name {
-  font-size: 0.65rem;
-}
+.trash-name { font-size: 0.7rem; }
 
-.trash.shake {
-  animation: shake 0.4s ease;
-}
+.trash.shake { animation: shake 0.4s ease; }
 
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-4px); }
-  40%       { transform: translateX(4px); }
-  60%       { transform: translateX(-3px); }
-  80%       { transform: translateX(3px); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
 }
 
-/* --- Нижняя панель --- */
+/* Нижняя панель */
 .bottom-bar {
   display: flex;
   align-items: center;
@@ -515,19 +581,17 @@ button {
   box-shadow: 4px 4px 0 var(--dark-shadow);
 }
 
-.credits {
-  font-size: 0.7rem;
-  line-height: 1.3;
-}
+.credits { font-size: 0.7rem; line-height: 1.3; }
 
 .power-btn {
-  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
   background: var(--pink-accent);
   color: var(--white);
   border: 2px solid var(--dark);
   box-shadow: 2px 2px 0 var(--dark-shadow);
-  font-size: 1rem;
-  line-height: 1;
   transition: transform 0.1s, box-shadow 0.1s;
 }
 
@@ -537,8 +601,7 @@ button {
 }
 
 
-/* ==================== ОКНО ТЕМЫ ==================== */
-
+/* ==================== ОКНА, МОДАЛКИ, ТОСТЫ ==================== */
 .window {
   position: fixed;
   top: 50%;
@@ -550,22 +613,18 @@ button {
   flex-direction: column;
   background: var(--cream);
   border: 3px solid var(--dark);
-  box-shadow:
-    6px 6px 0 var(--dark-shadow),
-    0 0 0 4px var(--pink-pastel);
+  box-shadow: 6px 6px 0 var(--dark-shadow), 0 0 0 4px var(--pink-pastel);
   z-index: 100;
   overflow: hidden;
 }
 
-.window.open {
-  display: flex;
-}
+.window.open { display: flex; }
 
 .window-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 10px;
+  padding: 8px 10px;
   background: var(--pink-accent);
   border-bottom: 3px solid var(--dark);
   color: var(--white);
@@ -576,26 +635,19 @@ button {
   user-select: none;
 }
 
-.window-bar:active {
-  cursor: grabbing;
-}
+.window-bar:active { cursor: grabbing; }
 
 .window-close {
-  width: 22px;
-  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 2px;
   background: var(--cream);
   color: var(--dark);
   border: 2px solid var(--dark);
-  font-size: 0.75rem;
-  line-height: 1;
 }
-
-.window-close:active {
-  transform: scale(0.9);
-}
+.window-close .ui-icon { width: 0.9rem; height: 0.9rem; }
+.window-close:active { transform: scale(0.9); }
 
 .window-content {
   padding: 16px;
@@ -609,14 +661,9 @@ button {
   margin-bottom: 10px;
   font-size: 1rem;
 }
+.window-content p { margin-bottom: 8px; }
 
-.window-content p {
-  margin-bottom: 8px;
-}
-
-
-/* ==================== МОДАЛЬНОЕ ОКНО ВЫКЛЮЧЕНИЯ ==================== */
-
+/* Модалка выключения */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -628,9 +675,7 @@ button {
   z-index: 300;
 }
 
-.modal-overlay.open {
-  display: flex;
-}
+.modal-overlay.open { display: flex; }
 
 .modal {
   width: min(90vw, 320px);
@@ -647,11 +692,7 @@ button {
   margin-bottom: 16px;
 }
 
-.modal-buttons {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-}
+.modal-buttons { display: flex; gap: 10px; justify-content: center; }
 
 .modal-btn {
   padding: 8px 18px;
@@ -662,31 +703,13 @@ button {
   transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
 }
 
-.modal-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 var(--dark-shadow);
-}
+.modal-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--dark-shadow); }
+.modal-yes { background: var(--pink-accent); color: var(--white); }
+.modal-yes:hover { background: var(--pink-dusty); }
+.modal-no { background: var(--white); }
+.modal-no:hover { background: var(--pink-light); }
 
-.modal-yes {
-  background: var(--pink-accent);
-  color: var(--white);
-}
-
-.modal-yes:hover {
-  background: var(--pink-dusty);
-}
-
-.modal-no {
-  background: var(--white);
-}
-
-.modal-no:hover {
-  background: var(--pink-light);
-}
-
-
-/* ==================== ФЕЙКОВАЯ ОШИБКА ==================== */
-
+/* Фейковая ошибка */
 .error-screen {
   position: fixed;
   inset: 0;
@@ -694,21 +717,11 @@ button {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.02) 0px,
-      rgba(255, 255, 255, 0.02) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    #1e1a24;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 3px), #1e1a24;
   z-index: 1000;
 }
 
-.error-screen.open {
-  display: flex;
-}
+.error-screen.open { display: flex; }
 
 .error-box {
   width: min(90vw, 400px);
@@ -733,26 +746,11 @@ button {
   padding: 20px 16px;
 }
 
-.error-icon {
-  font-size: 2rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
+.error-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+.error-body p { font-size: 0.82rem; line-height: 1.5; }
+.error-box .modal-btn { display: block; width: calc(100% - 32px); margin: 0 16px 16px; }
 
-.error-body p {
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.error-box .modal-btn {
-  display: block;
-  width: calc(100% - 32px);
-  margin: 0 16px 16px;
-}
-
-
-/* ==================== УВЕДОМЛЕНИЕ (TOAST) ==================== */
-
+/* Уведомление (Toast) */
 .toast {
   position: fixed;
   bottom: 80px;
@@ -770,91 +768,49 @@ button {
   z-index: 500;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 
 /* ==================== АДАПТИВНОСТЬ ==================== */
-
-/* Планшеты и небольшие экраны */
 @media (max-width: 768px) {
   .arcade-machine {
-    width: min(94vw, 420px);
-    padding: 10px;
+    grid-template-columns: 1fr; /* На планшетах/телефонах вывеска переезжает наверх */
+    width: min(94vw, 500px);
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .machine-sidebar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .folder {
-    width: 78px;
-  }
+  .signboard { padding: 8px 16px; transform: none; }
+  .empty-deco-box { display: none; } /* Прячем пустой блок, чтобы не занимал место */
 
-  .folder-icon {
-    font-size: 2rem;
-  }
+  .folder { width: 85px; }
+  .folder-icon { width: 2.5rem; height: 2.5rem; }
 }
 
-/* Смартфоны */
 @media (max-width: 480px) {
-  body {
-    letter-spacing: 0.3px;
-  }
+  body { letter-spacing: 0.3px; }
+  #desktop-screen { padding: 6px; gap: 6px; }
+  
+  .machine-controls { flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .panel-left { flex: 1; justify-content: flex-start; }
+  .panel-right { flex: 1; justify-content: flex-end; align-items: flex-end; }
 
-  #desktop-screen {
-    padding: 6px;
-    gap: 6px;
-  }
+  .bar-label { display: none; }
+  .menu { left: 4px; right: 4px; min-width: 0; }
+  
+  .desktop-scroll { padding: 10px 10px 90px; }
+  .folders { gap: 8px; }
+  .folder { width: 72px; padding: 4px; }
+  .folder-icon { width: 2.2rem; height: 2.2rem; }
+  .folder-name { font-size: 0.65rem; }
 
-  .arcade-machine {
-    border-width: 4px;
-    box-shadow:
-      inset -5px -5px 0 var(--pink-dusty),
-      inset 5px 5px 0 var(--white),
-      8px 8px 0 var(--dark-shadow);
-  }
-
-  .bar-label {
-    display: none; /* Экономим место на узких экранах */
-  }
-
-  .menu {
-    left: 4px;
-    right: 4px;
-    min-width: 0;
-  }
-
-  .desktop-scroll {
-    padding: 10px 10px 90px;
-  }
-
-  .folders {
-    gap: 8px;
-  }
-
-  .folder {
-    width: 72px;
-  }
-
-  .folder-icon {
-    font-size: 1.8rem;
-  }
-
-  .folder-name {
-    font-size: 0.65rem;
-  }
-
-  .credits {
-    font-size: 0.6rem;
-  }
-
-  .window {
-    width: calc(100vw - 12px);
-    max-height: calc(100vh - 120px);
-  }
-
-  .toast {
-    bottom: 70px;
-    font-size: 0.72rem;
-    padding: 6px 14px;
-  }
+  .credits { font-size: 0.6rem; }
+  .window { width: calc(100vw - 12px); max-height: calc(100vh - 120px); }
+  .toast { bottom: 70px; font-size: 0.72rem; padding: 6px 14px; }
 }
