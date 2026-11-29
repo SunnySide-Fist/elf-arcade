@@ -611,11 +611,25 @@
         });
     });
 
+    // --- Подъём активного окна наверх (z-index) ---
+    let topZIndex = 200;
+    function bringWindowToFront(winEl) {
+        topZIndex++;
+        winEl.style.zIndex = topZIndex;
+    }
+
+    document.querySelectorAll('.theme-window').forEach(function(win) {
+        win.addEventListener('pointerdown', function() {
+            bringWindowToFront(this);
+        });
+    });
+
     // --- Открытие/закрытие окон ---
     function openThemeWindow(themeName) {
         const winEl = document.getElementById('window-' + themeName);
         if (winEl) {
             winEl.classList.add('window-open');
+            bringWindowToFront(winEl);
             centerWindow(winEl);
         }
     }
@@ -681,6 +695,50 @@
         this.removeEventListener('pointerup', stopDrag);
     }
 
+// --- Пиксельный мини-плеер ---
+    const tracks = [
+        '01. Pink_Arcade_Theme.wav',
+        '02. Birthday_Starlight.wav',
+        '03. Pastel_Memories.wav'
+    ];
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+
+    const retroPlayer = document.getElementById('retro-player');
+    const trackNameEl = document.getElementById('track-name');
+    const playerStatusEl = document.getElementById('player-status');
+    const btnPlayPause = document.getElementById('btn-play-pause');
+
+    function updatePlayerUI() {
+        trackNameEl.textContent = tracks[currentTrackIndex];
+        if (isPlaying) {
+            retroPlayer.classList.add('playing');
+            playerStatusEl.textContent = '▶ PLAYING';
+            btnPlayPause.textContent = '❚❚ PAUSE';
+        } else {
+            retroPlayer.classList.remove('playing');
+            playerStatusEl.textContent = '■ PAUSED';
+            btnPlayPause.textContent = '▶ PLAY';
+        }
+    }
+
+    btnPlayPause.addEventListener('click', function() {
+        isPlaying = !isPlaying;
+        updatePlayerUI();
+    });
+
+    document.getElementById('btn-prev-track').addEventListener('click', function() {
+        currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+        isPlaying = true;
+        updatePlayerUI();
+    });
+
+    document.getElementById('btn-next-track').addEventListener('click', function() {
+        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+        isPlaying = true;
+        updatePlayerUI();
+    });
+    
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
         this.classList.add('trash-shake');
