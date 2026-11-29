@@ -739,7 +739,7 @@ button {
     bottom: 52px;
     right: 85px;
     z-index: 150;
-    display: none; /* <-- Скрыта по умолчанию (на главном экране её нет) */
+    display: none !important; /* Жестко скрыта по умолчанию везде */
     flex-direction: column;
     align-items: center;
     user-select: none;
@@ -747,9 +747,9 @@ button {
     animation: elysiaFloat 4s ease-in-out infinite;
 }
 
-/* Появляется ТОЛЬКО когда открыт рабочий стол ELF-OS */
-#desktop-screen.active .elysia-helper {
-    display: flex;
+/* Показываем ТОЛЬКО когда активен рабочий стол ELF-OS */
+body:has(#desktop-screen.active) .elysia-helper {
+    display: flex !important;
 }
 
 @keyframes elysiaFloat {
