@@ -3,124 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>elf-arcade</title>
+  <title>♡ С днём рождения ♡</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ==================== БИБЛИОТЕКА ВЕКТОРНЫХ ИКОНОК (SVG) ==================== -->
-  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
-    <!-- Иконка Домой -->
-    <symbol id="icon-home" viewBox="0 0 24 24">
-      <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Меню -->
-    <symbol id="icon-menu" viewBox="0 0 24 24">
-      <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Закрыть -->
-    <symbol id="icon-close" viewBox="0 0 24 24">
-      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Питания -->
-    <symbol id="icon-power" viewBox="0 0 24 24">
-      <path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Папки -->
-    <symbol id="icon-folder" viewBox="0 0 24 24">
-      <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Корзины -->
-    <symbol id="icon-trash" viewBox="0 0 24 24">
-      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/>
-    </symbol>
-    <!-- Иконка Звездочки (для elf-arcade) -->
-    <symbol id="icon-star" viewBox="0 0 24 24">
-      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
-    </symbol>
-  </svg>
-
-
   <!-- ==================== ЭКРАН 1: ИГРОВОЙ АВТОМАТ ==================== -->
   <section id="arcade-screen" class="screen active">
     <div class="arcade-machine">
-      
-      <!-- Левая панель: вывеска -->
-      <div class="machine-sidebar">
-        <div class="signboard">
-          <div class="sign-title">
-            <svg class="ui-icon"><use href="#icon-star"></use></svg>
-            elf-arcade
-          </div>
-        </div>
-        <div class="empty-deco-box"></div>
+
+      <!-- Шапка автомата -->
+      <div class="machine-header">
+        <span class="machine-title">♡ KAWAII CLAW ♡</span>
       </div>
 
-      <!-- Правая панель: витрина и управление -->
-      <div class="machine-main">
-        <!-- Витрина с игрушками -->
-        <div class="machine-glass">
-          <div class="toys" aria-hidden="true">
-            <span class="toy bunny">🐰</span>
-            <span class="toy strawberry">🍓</span>
-            <span class="toy blob">🌸</span>
-            <span class="toy cat">🐱</span>
-            <span class="toy bear">🧸</span>
-          </div>
-
-          <!-- Механическая рука -->
-          <div class="claw-arm" id="clawArm" aria-hidden="true">
-            <div class="claw-cable"></div>
-            <div class="claw-heart">♡</div>
-            <div class="claw-grabber">
-              <span class="claw-prong left"></span>
-              <span class="claw-prong right"></span>
-            </div>
-          </div>
+      <!-- Игровое поле: игрушки + механическая рука -->
+      <div class="machine-playfield">
+        <!-- Игрушки (декоративные) -->
+        <div class="toys" aria-hidden="true">
+          <span class="toy">🧸</span>
+          <span class="toy">🐰</span>
+          <span class="toy">🐱</span>
+          <span class="toy">🐹</span>
+          <span class="toy">🌸</span>
+          <span class="toy">⭐</span>
         </div>
 
-        <!-- Панель управления -->
-        <div class="machine-controls">
-          <div class="panel-left">
-            <span class="play-text">PLAY<br>ME!</span>
-            <div class="joystick">
-              <div class="joy-stick"></div>
-              <div class="joy-base"></div>
-            </div>
+        <!-- Механическая рука -->
+        <div class="claw-arm" id="clawArm" aria-hidden="true">
+          <div class="claw-cable"></div>
+          <div class="claw-grabber">
+            <span class="claw-prong left"></span>
+            <span class="claw-prong right"></span>
           </div>
-          
-          <button id="startBtn" class="start-btn" aria-label="Запустить"></button>
-          
-          <div class="panel-right">
-            <div class="digital-counter" id="scoreCounter">1</div>
-            <span class="plays-text">PLAYS</span>
-          </div>
+        </div>
+      </div>
+
+      <!-- Панель управления -->
+      <div class="machine-controls">
+        <div class="deco-buttons" aria-hidden="true">
+          <button class="deco-btn deco-pink" data-toast="пип!" tabindex="-1"></button>
+          <button class="deco-btn deco-cream" data-toast="буп!" tabindex="-1"></button>
+          <button class="deco-btn deco-pink" data-toast="♡" tabindex="-1"></button>
+        </div>
+
+        <button id="startBtn" class="start-btn">СТАРТ</button>
+
+        <div class="counter" aria-live="polite">
+          <span id="scoreCounter">0</span> ♡
         </div>
       </div>
 
     </div>
   </section>
 
-
   <!-- ==================== ЭКРАН 2: РЕТРО-КОМПЬЮТЕР ==================== -->
   <section id="desktop-screen" class="screen">
 
     <!-- Верхняя панель -->
     <header class="top-bar">
-      <button id="homeBtn" class="bar-btn" aria-label="На главный экран" title="На главный экран">
-        <svg class="ui-icon"><use href="#icon-home"></use></svg>
-      </button>
-      <button id="menuBtn" class="bar-btn" aria-label="Меню тем" title="Меню тем">
-        <svg class="ui-icon"><use href="#icon-menu"></use></svg>
-      </button>
-      <span class="bar-label">
-        <svg class="ui-icon" style="margin-right:4px;"><use href="#icon-star"></use></svg>
-        elf-arcade
-      </span>
+      <button id="homeBtn" class="bar-btn" aria-label="На главный экран" title="На главный экран">🏠</button>
+      <button id="menuBtn" class="bar-btn" aria-label="Меню тем" title="Меню тем">☰</button>
+      <span class="bar-label">♡ розовый ПК</span>
 
       <!-- Выдвижное меню тем -->
       <nav class="menu" id="menu" aria-label="Список тем">
-        <p class="menu-title">Доступные темы</p>
+        <p class="menu-title">Темы</p>
         <button class="menu-item" data-theme="birthday">🎂 День рождения</button>
         <button class="menu-item secret" data-theme="newyear">🎄 Новый год</button>
       </nav>
@@ -132,12 +80,12 @@
         <div class="folders">
 
           <button class="folder" data-theme="birthday">
-            <svg class="folder-icon"><use href="#icon-folder"></use></svg>
+            <span class="folder-icon">📁</span>
             <span class="folder-name">День рождения</span>
           </button>
 
           <button class="folder" data-theme="newyear">
-            <svg class="folder-icon"><use href="#icon-folder"></use></svg>
+            <span class="folder-icon">📁</span>
             <span class="folder-name">Новый год</span>
           </button>
 
@@ -146,7 +94,7 @@
 
       <!-- Корзина -->
       <button class="trash" id="trashBin" aria-label="Корзина" title="Корзина">
-        <svg class="trash-icon"><use href="#icon-trash"></use></svg>
+        <span class="trash-icon">🗑️</span>
         <span class="trash-name">Корзина</span>
       </button>
     </main>
@@ -154,9 +102,7 @@
     <!-- Нижняя панель -->
     <footer class="bottom-bar">
       <span class="credits">Сделано не в коммерческих целях. Разработано the general peko</span>
-      <button id="powerBtn" class="power-btn" aria-label="Выключить" title="Выключить">
-        <svg class="ui-icon"><use href="#icon-power"></use></svg>
-      </button>
+      <button id="powerBtn" class="power-btn" aria-label="Выключить" title="Выключить">⏻</button>
     </footer>
 
   </section>
@@ -165,11 +111,11 @@
   <div class="window" id="themeWindow" role="dialog" aria-modal="true">
     <div class="window-bar" id="windowBar">
       <span class="window-title" id="windowTitle">Тема</span>
-      <button class="window-close" id="windowClose" aria-label="Закрыть окно">
-        <svg class="ui-icon"><use href="#icon-close"></use></svg>
-      </button>
+      <button class="window-close" id="windowClose" aria-label="Закрыть окно">✕</button>
     </div>
-    <div class="window-content" id="windowContent"></div>
+    <div class="window-content" id="windowContent">
+      <!-- Содержимое подставляется через JavaScript -->
+    </div>
   </div>
 
   <!-- ==================== ПОДТВЕРЖДЕНИЕ ВЫКЛЮЧЕНИЯ ==================== -->
@@ -200,35 +146,39 @@
 
   <!-- ==================== СКРИПТ ==================== -->
   <script>
+
     /* ==================== ССЫЛКИ НА ЭЛЕМЕНТЫ ==================== */
+
     const arcadeScreen   = document.getElementById('arcade-screen');
     const desktopScreen  = document.getElementById('desktop-screen');
     const errorScreen    = document.getElementById('errorScreen');
-    
+
     const clawArm        = document.getElementById('clawArm');
     const startBtn       = document.getElementById('startBtn');
     const scoreCounter   = document.getElementById('scoreCounter');
-    
+
     const homeBtn        = document.getElementById('homeBtn');
     const menuBtn        = document.getElementById('menuBtn');
     const menu           = document.getElementById('menu');
-    
+
     const powerBtn       = document.getElementById('powerBtn');
     const powerModal     = document.getElementById('powerModal');
     const powerConfirm   = document.getElementById('powerConfirm');
     const powerCancel    = document.getElementById('powerCancel');
     const reloadBtn      = document.getElementById('reloadBtn');
-    
+
     const trashBin       = document.getElementById('trashBin');
     const toast          = document.getElementById('toast');
-    
+
     const themeWindow    = document.getElementById('themeWindow');
     const windowBar      = document.getElementById('windowBar');
     const windowTitle    = document.getElementById('windowTitle');
     const windowContent  = document.getElementById('windowContent');
     const windowClose    = document.getElementById('windowClose');
 
+
     /* ==================== УТИЛИТЫ ==================== */
+
     let toastTimer = null;
 
     function showToast(message) {
@@ -240,14 +190,16 @@
 
     function resetClaw() {
       clawArm.classList.remove('descending', 'grabbing');
-      scoreCounter.textContent = '1';
+      scoreCounter.textContent = '0';
     }
 
     function hideAllWindows() {
       themeWindow.classList.remove('open');
     }
 
+
     /* ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ==================== */
+
     function showArcade() {
       desktopScreen.classList.remove('active');
       errorScreen.classList.remove('open');
@@ -263,45 +215,65 @@
       desktopScreen.classList.add('active');
     }
 
+
     /* ==================== ИГРОВОЙ АВТОМАТ ==================== */
+
     startBtn.addEventListener('click', () => {
+      // Защита от повторного запуска во время анимации
       if (clawArm.classList.contains('descending')) return;
 
       // 1. Рука опускается
       clawArm.classList.add('descending');
 
-      // 2. Захват
+      // 2. Короткая анимация захвата
       setTimeout(() => {
         clawArm.classList.add('grabbing');
-        scoreCounter.textContent = '0'; // Счётчик меняется
-      }, 700);
+        scoreCounter.textContent = '1';
+      }, 650);
 
-      // 3. Переход
+      // 3. Плавный переход на рабочий стол
       setTimeout(() => {
         showDesktop();
-      }, 1500);
+      }, 1400);
 
-      // 4. Сброс
+      // 4. Сброс руки после завершения
       setTimeout(() => {
         resetClaw();
-      }, 2200);
+      }, 2100);
     });
 
+    // Декоративные кнопки автомата
+    document.querySelectorAll('.deco-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.add('wiggle');
+        setTimeout(() => btn.classList.remove('wiggle'), 320);
+        showToast(btn.dataset.toast || '♡');
+      });
+    });
+
+
     /* ==================== РАБОЧИЙ СТОЛ: ВЕРХНЯЯ ПАНЕЛЬ ==================== */
+
+    // Возврат на главный экран
     homeBtn.addEventListener('click', showArcade);
 
+    // Открытие/закрытие выдвижного меню
     menuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       menu.classList.toggle('open');
     });
 
+    // Клик мимо меню — закрыть его
     document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)) {
+      if (!menu.contains(e.target) && e.target !== menuBtn) {
         menu.classList.remove('open');
       }
     });
 
+
     /* ==================== ОКНА ТЕМ ==================== */
+
+    // Содержимое тем (заглушки для этапа 1)
     const THEMES = {
       birthday: {
         title: '🎂 День рождения',
@@ -329,7 +301,7 @@
       windowTitle.textContent = theme.title;
       windowContent.innerHTML = theme.content;
 
-      // Сброс в центр
+      // Сброс позиции в центр перед открытием
       themeWindow.style.left = '50%';
       themeWindow.style.top = '50%';
       themeWindow.style.transform = 'translate(-50%, -50%)';
@@ -338,31 +310,43 @@
       menu.classList.remove('open');
     }
 
+    // Клик по папке
     document.querySelectorAll('.folder').forEach(folder => {
       folder.addEventListener('click', () => openTheme(folder.dataset.theme));
     });
 
+    // Клик по пункту меню
     document.querySelectorAll('.menu-item').forEach(item => {
       item.addEventListener('click', () => openTheme(item.dataset.theme));
     });
 
-    windowClose.addEventListener('click', () => themeWindow.classList.remove('open'));
+    // Закрытие окна
+    windowClose.addEventListener('click', () => {
+      themeWindow.classList.remove('open');
+    });
+
 
     /* ==================== ПЕРЕТАСКИВАНИЕ ОКНА ==================== */
-    let isDragging = false;
-    let dragStartX = 0, dragStartY = 0;
-    let windowStartX = 0, windowStartY = 0;
+
+    let isDragging    = false;
+    let dragStartX    = 0;
+    let dragStartY    = 0;
+    let windowStartX  = 0;
+    let windowStartY  = 0;
 
     windowBar.addEventListener('pointerdown', (e) => {
+      // Не перетаскиваем, если нажали на кнопку закрытия
       if (e.target.closest('.window-close')) return;
 
       const rect = themeWindow.getBoundingClientRect();
-      isDragging = true;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
+
+      isDragging   = true;
+      dragStartX   = e.clientX;
+      dragStartY   = e.clientY;
       windowStartX = rect.left;
       windowStartY = rect.top;
 
+      // Переключаемся на абсолютные координаты
       themeWindow.style.left = rect.left + 'px';
       themeWindow.style.top  = rect.top  + 'px';
       themeWindow.style.transform = 'none';
@@ -373,11 +357,13 @@
 
     windowBar.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
+
       let newLeft = windowStartX + (e.clientX - dragStartX);
       let newTop  = windowStartY + (e.clientY - dragStartY);
 
+      // Не даём окну улететь за пределы экрана
       const margin = 40;
-      newLeft = Math.max(-themeWindow.offsetWidth + margin, Math.min(newLeft, window.innerWidth - margin));
+      newLeft = Math.max(-themeWindow.offsetWidth + margin, Math.min(newLeft, window.innerWidth  - margin));
       newTop  = Math.max(0, Math.min(newTop, window.innerHeight - margin));
 
       themeWindow.style.left = newLeft + 'px';
@@ -391,34 +377,55 @@
       }
     });
 
+
     /* ==================== КОРЗИНА ==================== */
+
     trashBin.addEventListener('click', () => {
       trashBin.classList.add('shake');
       setTimeout(() => trashBin.classList.remove('shake'), 400);
       showToast('Корзина пуста ♡');
     });
 
+
     /* ==================== ВЫКЛЮЧЕНИЕ ==================== */
-    powerBtn.addEventListener('click', () => powerModal.classList.add('open'));
-    powerCancel.addEventListener('click', () => powerModal.classList.remove('open'));
+
+    powerBtn.addEventListener('click', () => {
+      powerModal.classList.add('open');
+    });
+
+    powerCancel.addEventListener('click', () => {
+      powerModal.classList.remove('open');
+    });
 
     powerConfirm.addEventListener('click', () => {
       powerModal.classList.remove('open');
       hideAllWindows();
 
+      // 1. Возвращаемся к игровому автомату
       showArcade();
 
-      setTimeout(() => arcadeScreen.classList.add('closing'), 400);
+      // 2. Автомат «закрывается»
+      setTimeout(() => {
+        arcadeScreen.classList.add('closing');
+      }, 400);
 
+      // 3. Появляется фейковая ошибка подключения
       setTimeout(() => {
         arcadeScreen.classList.remove('active', 'closing');
         errorScreen.classList.add('open');
       }, 1200);
     });
 
-    reloadBtn.addEventListener('click', () => location.reload());
+
+    /* ==================== ФЕЙКОВАЯ ОШИБКА ==================== */
+
+    reloadBtn.addEventListener('click', () => {
+      location.reload();
+    });
+
 
     /* ==================== КЛАВИША ESC ==================== */
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         themeWindow.classList.remove('open');
@@ -426,6 +433,7 @@
         menu.classList.remove('open');
       }
     });
+
   </script>
 </body>
 </html>
