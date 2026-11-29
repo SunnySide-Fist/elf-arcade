@@ -877,7 +877,24 @@ html, body, .screen {
         min-width: auto;
         width: 88vw;
     }
-}
+        .dialog-box {
+        min-width: auto;
+        width: 88vw;
+    }
+
+    /* === НОВОЕ: Адаптация открытки и верхней панели на телефоне === */
+    .top-bar-title {
+        display: none;
+    }
+    .bday-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    .bday-portrait-frame {
+        width: 110px;
+        height: 125px;
+    }
+} /* <-- Это закрывающая скобка блока @media (max-width: 640px) */
 
 /* 4. Очень узкие экраны (меньше 350px) */
 @media (max-width: 350px) {
