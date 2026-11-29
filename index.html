@@ -607,33 +607,33 @@
     });
 
     // --- Выключение ---
-    document.getElementById('btn-shutdown').addEventListener('click', function() {
-        shutdownDialog.classList.add('dialog-visible');
-    });
+document.getElementById('btn-confirm-exit').addEventListener('click', function() {
+    shutdownDialog.classList.remove('dialog-visible');
+    closeAllWindows();
+    closeMenu();
 
-    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
-        shutdownDialog.classList.remove('dialog-visible');
-    });
-        document.getElementById('btn-confirm-exit').addEventListener('click', function() {
-        shutdownDialog.classList.remove('dialog-visible');
-        closeAllWindows();
-        closeMenu();
+    // 1. Возвращаемся к игровому автомату
+    desktopScreen.classList.remove('active');
+    arcadeScreen.classList.add('active');
+
+    // 2. Автомат «сжимается» и исчезает
+    setTimeout(() => {
+        arcadeScreen.classList.add('closing');
+    }, 400);
+
+    // 3. Появляется темный экран с ошибкой
+    setTimeout(() => {
+        arcadeScreen.classList.remove('active', 'closing');
         
-        // 1. Возвращаемся к игровому автомату
-        desktopScreen.classList.remove('active');
-        arcadeScreen.classList.add('active');
-        
-        // 2. Автомат «сжимается» и исчезает
-        setTimeout(() => {
-            arcadeScreen.classList.add('closing');
-        }, 400);
-        
-        // 3. Появляется темный экран с ошибкой
-        setTimeout(() => {
-            arcadeScreen.classList.remove('active', 'closing');
-            errorScreen.classList.add('error-visible');
-        }, 1200);
-    });
+        // Ищем напрямую по классу, чтобы исключить ошибку с ID
+        const errEl = document.querySelector('.error-screen');
+        if (errEl) {
+            errEl.classList.add('error-visible');
+        } else {
+            console.error('Блок .error-screen не найден в HTML!');
+        }
+    }, 1200);
+});
 
         // --- Закрытие по клавише Esc ---
     document.addEventListener('keydown', (e) => {
