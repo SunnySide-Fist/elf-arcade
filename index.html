@@ -349,26 +349,26 @@
             </div>
         </div>
     </div>
+</div> <!-- <-- ОБЯЗАТЕЛЬНО: закрывает #desktop-screen -->
 
-    <!-- Фейковая ошибка -->
-    <div class="error-screen" id="error-screen">
-        <div class="error-box">
-            <div class="error-icon">
-                <svg viewBox="0 0 32 32" width="64" height="64" shape-rendering="crispEdges">
-                    <rect x="12" y="2" width="8" height="4" fill="#FF4444"/><rect x="8" y="6" width="4" height="4" fill="#FF4444"/>
-                    <rect x="20" y="6" width="4" height="4" fill="#FF4444"/><rect x="4" y="10" width="4" height="4" fill="#FF4444"/>
-                    <rect x="24" y="10" width="4" height="4" fill="#FF4444"/><rect x="4" y="14" width="4" height="4" fill="#FF4444"/>
-                    <rect x="24" y="14" width="4" height="4" fill="#FF4444"/><rect x="4" y="18" width="4" height="4" fill="#FF4444"/>
-                    <rect x="24" y="18" width="4" height="4" fill="#FF4444"/><rect x="8" y="22" width="4" height="4" fill="#FF4444"/>
-                    <rect x="20" y="22" width="4" height="4" fill="#FF4444"/><rect x="12" y="26" width="8" height="4" fill="#FF4444"/>
-                    <rect x="14" y="8" width="4" height="8" fill="#FFF"/><rect x="14" y="20" width="4" height="4" fill="#FFF"/>
-                </svg>
-            </div>
-            <p class="error-title">CONNECTION LOST</p>
-            <p class="error-text">No signal detected.</p>
-            <p class="error-text">Please check your cable and restart the system.</p>
-            <p class="error-hint">[ refresh page to reconnect ]</p>
+<!-- Фейковая ошибка (ТЕПЕРЬ НА ОДНОМ УРОВНЕ С ЭКРАНАМИ) -->
+<div class="error-screen" id="error-screen">
+    <div class="error-box">
+        <div class="error-icon">
+            <svg viewBox="0 0 32 32" width="64" height="64" shape-rendering="crispEdges">
+                <rect x="12" y="2" width="8" height="4" fill="#FF4444"/><rect x="8" y="6" width="4" height="4" fill="#FF4444"/>
+                <rect x="20" y="6" width="4" height="4" fill="#FF4444"/><rect x="4" y="10" width="4" height="4" fill="#FF4444"/>
+                <rect x="24" y="10" width="4" height="4" fill="#FF4444"/><rect x="4" y="14" width="4" height="4" fill="#FF4444"/>
+                <rect x="24" y="14" width="4" height="4" fill="#FF4444"/><rect x="4" y="18" width="4" height="4" fill="#FF4444"/>
+                <rect x="24" y="18" width="4" height="4" fill="#FF4444"/><rect x="8" y="22" width="4" height="4" fill="#FF4444"/>
+                <rect x="20" y="22" width="4" height="4" fill="#FF4444"/><rect x="12" y="26" width="8" height="4" fill="#FF4444"/>
+                <rect x="14" y="8" width="4" height="8" fill="#FFF"/><rect x="14" y="20" width="4" height="4" fill="#FFF"/>
+            </svg>
         </div>
+        <p class="error-title">CONNECTION LOST</p>
+        <p class="error-text">No signal detected.</p>
+        <p class="error-text">Please check your cable and restart the system.</p>
+        <p class="error-hint">[ refresh page to reconnect ]</p>
     </div>
 </div>
 
@@ -606,34 +606,35 @@
         setTimeout(() => this.classList.remove('trash-shake'), 500);
     });
 
-    // --- Выключение ---
-document.getElementById('btn-confirm-exit').addEventListener('click', function() {
-    shutdownDialog.classList.remove('dialog-visible');
-    closeAllWindows();
-    closeMenu();
+   // --- Выключение ---
+    document.getElementById('btn-shutdown').addEventListener('click', function() {
+        shutdownDialog.classList.add('dialog-visible');
+    });
 
-    // 1. Возвращаемся к игровому автомату
-    desktopScreen.classList.remove('active');
-    arcadeScreen.classList.add('active');
+    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+    });
 
-    // 2. Автомат «сжимается» и исчезает
-    setTimeout(() => {
-        arcadeScreen.classList.add('closing');
-    }, 400);
+    document.getElementById('btn-confirm-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+        closeAllWindows();
+        closeMenu();
 
-    // 3. Появляется темный экран с ошибкой
-    setTimeout(() => {
-        arcadeScreen.classList.remove('active', 'closing');
-        
-        // Ищем напрямую по классу, чтобы исключить ошибку с ID
-        const errEl = document.querySelector('.error-screen');
-        if (errEl) {
-            errEl.classList.add('error-visible');
-        } else {
-            console.error('Блок .error-screen не найден в HTML!');
-        }
-    }, 1200);
-});
+        // 1. Возвращаемся к игровому автомату
+        desktopScreen.classList.remove('active');
+        arcadeScreen.classList.add('active');
+
+        // 2. Автомат «сжимается» и исчезает
+        setTimeout(() => {
+            arcadeScreen.classList.add('closing');
+        }, 400);
+
+        // 3. Появляется темный экран с ошибкой
+        setTimeout(() => {
+            arcadeScreen.classList.remove('active', 'closing');
+            errorScreen.classList.add('error-visible');
+        }, 1200);
+    });
 
         // --- Закрытие по клавише Esc ---
     document.addEventListener('keydown', (e) => {
