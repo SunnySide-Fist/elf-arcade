@@ -733,6 +733,107 @@ button {
 }
 @keyframes hintBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
+/* ==================== ПЕРСОНАЖ ЭЛИЗИЯ (ПОМОЩНИК) ==================== */
+.elysia-helper {
+    position: fixed;
+    bottom: 52px;
+    right: 85px;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    touch-action: none;
+    /* Плавная левитация на месте */
+    animation: elysiaFloat 4s ease-in-out infinite;
+}
+
+@keyframes elysiaFloat {
+    0%, 100% { transform: translate(0px, 0px); }
+    25% { transform: translate(-8px, -6px); }
+    50% { transform: translate(0px, -10px); }
+    75% { transform: translate(8px, -4px); }
+}
+
+.elysia-sprite {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    cursor: pointer;
+    filter: drop-shadow(3px 3px 0px rgba(184, 107, 139, 0.35));
+    transition: transform 0.2s ease;
+}
+
+/* Подпрыгивание при радости */
+.elysia-helper.is-happy .elysia-sprite {
+    animation: elysiaJump 0.45s ease;
+}
+
+@keyframes elysiaJump {
+    0%, 100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-16px) scale(1.06); }
+    70% { transform: translateY(-4px) scale(0.98); }
+}
+
+/* Розовое пиксельное диалоговое облачко над головой */
+.elysia-bubble {
+    background: linear-gradient(180deg, #FFF5F5 0%, #F8E9EA 100%);
+    border: 3px solid var(--pink-bright);
+    box-shadow: 0 0 0 2px var(--pink-dark), 4px 4px 0px rgba(92, 61, 74, 0.2);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    width: 220px;
+    max-width: 65vw;
+    position: relative;
+    display: none;
+}
+
+.elysia-bubble.visible {
+    display: block;
+    animation: bubblePop 0.25s ease;
+}
+
+@keyframes bubblePop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.elysia-bubble-text {
+    font-family: var(--font-pixel-sans);
+    font-size: 14px;
+    color: var(--text-dark);
+    line-height: 1.35;
+}
+
+.elysia-bubble-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 2px dotted var(--pink-pastel);
+}
+
+.elysia-name-tag {
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    color: var(--pink-dark);
+}
+
+.elysia-next-btn {
+    background: var(--pink-bright);
+    border: 2px solid var(--pink-dark);
+    color: var(--white);
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    padding: 3px 6px;
+}
+
+.elysia-next-btn:active {
+    transform: translate(1px, 1px);
+}
+/* ==================== КОНЕЦ БЛОКА ЭЛИЗИИ ==================== */
+
 /* ==================== УНИВЕРСАЛЬНАЯ АДАПТИВНОСТЬ ==================== */
 
 /* 1. Базовая резиновая высота под любые браузеры (учитывает панели телефона) */
@@ -893,6 +994,23 @@ html, body, .screen {
     .bday-portrait-frame {
         width: 110px;
         height: 125px;
+    }
+    
+        /* Элизия на экране смартфона */
+    .elysia-helper {
+        bottom: 46px;
+        right: 68px;
+    }
+    .elysia-sprite {
+        width: 90px;
+        height: 90px;
+    }
+    .elysia-bubble {
+        width: 195px;
+        padding: 6px 8px;
+    }
+    .elysia-bubble-text {
+        font-size: 13px;
     }
 } /* <-- Это закрывающая скобка блока @media (max-width: 640px) */
 
