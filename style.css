@@ -452,52 +452,184 @@ button {
 }
 @keyframes hintBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-/* ==================== АДАПТИВНОСТЬ ==================== */
+/* ==================== УНИВЕРСАЛЬНАЯ АДАПТИВНОСТЬ ==================== */
+
+/* 1. Базовая резиновая высота под любые браузеры (учитывает панели телефона) */
+html, body, .screen {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+}
+
+/* 2. Планшеты и небольшие ноутбуки (до 1024px) */
 @media (max-width: 1024px) {
-    .arcade-controls { padding: 10px 12px; gap: 8px; }
-    .play-label { font-size: 8px; }
+    .arcade-controls {
+        padding: 10px 14px;
+        gap: 10px;
+    }
+    .play-label { font-size: 9px; }
     .start-btn { width: 56px; height: 56px; }
-    .dir-btn { width: 44px; height: 44px; }
+    .dir-btn { width: 46px; height: 46px; }
 }
 
-@media (max-width: 600px) {
-    .arcade-sticker { top: 8px; left: 8px; transform: rotate(-3deg) scale(0.8); }
-    .prize-window { top: auto; bottom: 120px; left: 8px; transform: scale(0.8); }
-    .arcade-main-window { margin: 8px; }
-    .arcade-controls { flex-wrap: wrap; justify-content: center; min-height: 120px; padding: 8px; gap: 8px; }
-    .play-label { order: 1; width: 100%; justify-content: center; font-size: 9px; }
-    .direction-buttons { order: 2; }
-    .start-btn { order: 3; width: 60px; height: 60px; }
-    .plays-counter { order: 4; }
-    .coin-slot { order: 5; width: 44px; height: 44px; }
-    .dir-btn { width: 52px; height: 52px; }
-    
-    .desktop-area { padding: 16px; gap: 16px; }
-    .folder-label { font-size: 6px; }
-    .bottom-text { font-size: 8px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .top-bar-title { font-size: 6px; }
-    .theme-window { min-width: 90vw; left: 5vw !important; right: 5vw; }
-    .slide-menu { width: 200px; }
-    .trash-bin { bottom: 50px; right: 12px; }
-    .toys-area { gap: 4px; }
-    .toy svg { width: 44px; height: 44px; }
+/* 3. Все смартфоны в вертикальном режиме (до 640px) */
+@media (max-width: 640px) {
+    .arcade-sticker {
+        top: 6px;
+        left: 6px;
+        transform: rotate(-3deg) scale(0.75);
+        transform-origin: top left;
+    }
+
+    /* Стекло автомата занимает всё свободное место, уступая нижней панели */
+    .arcade-main-window {
+        flex: 1;
+        min-height: 0;
+        margin: 6px 8px;
+    }
+
+    /* Окошко PRIZE компактно в левом нижнем углу стекла */
+    .prize-window {
+        top: auto;
+        bottom: 8px;
+        left: 8px;
+        transform: scale(0.72);
+        transform-origin: bottom left;
+    }
+
+    /* Игрушки сдвигаются правее, чтобы не прятаться за окошком PRIZE */
+    .toys-area {
+        padding-left: 88px;
+        padding-right: 8px;
+        gap: 4px;
+        justify-content: space-around;
+    }
+
+    .toy svg {
+        width: clamp(36px, 10vw, 48px);
+        height: clamp(36px, 10vw, 48px);
+    }
+
+    /* Компактная нижняя панель: PLAY ME! сверху, все кнопки в 1 ровный ряд снизу */
+    .arcade-controls {
+        flex-wrap: wrap;
+        justify-content: space-evenly;
+        align-items: center;
+        min-height: auto;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        gap: 4px;
+    }
+
+    .play-label {
+        order: 1;
+        width: 100%;
+        justify-content: center;
+        font-size: 8px;
+        margin-bottom: 2px;
+    }
+
+    .direction-buttons {
+        order: 2;
+        gap: 4px;
+    }
+
+    .dir-btn {
+        width: clamp(38px, 11vw, 48px);
+        height: clamp(38px, 11vw, 48px);
+    }
+
+    .start-btn {
+        order: 3;
+        width: clamp(46px, 13vw, 56px);
+        height: clamp(42px, 11vw, 52px);
+    }
+
+    .plays-counter {
+        order: 4;
+        padding: 4px 8px;
+    }
+
+    .counter-label { font-size: 7px; }
+    .counter-value { font-size: 13px; }
+
+    .coin-slot {
+        order: 5;
+        width: clamp(36px, 10vw, 44px);
+        height: clamp(36px, 10vw, 44px);
+    }
+
+    .coin-slot svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    /* Адаптация рабочего стола ELF-OS под телефон */
+    .top-bar-title { font-size: 7px; }
+    .desktop-area { padding: 14px; gap: 14px; }
+    .folder-label { font-size: 7px; }
+    .slide-menu { width: 210px; }
+    .trash-bin { bottom: 48px; right: 12px; }
+
+    .bottom-bar {
+        padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-text {
+        font-size: 7px;
+        max-width: 62%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Всплывающие окна тем по центру экрана телефона */
+    .theme-window {
+        width: 92vw !important;
+        min-width: 0;
+        left: 4vw !important;
+        right: 4vw !important;
+        max-height: 75dvh;
+    }
+
+    .dialog-box {
+        min-width: auto;
+        width: 88vw;
+    }
 }
 
-@media (max-width: 380px) {
-    .arcade-controls { gap: 6px; padding: 6px; }
-    .dir-btn { width: 44px; height: 44px; }
-    .start-btn { width: 52px; height: 52px; }
-    .plays-counter { padding: 6px 8px; }
-    .counter-value { font-size: 14px; }
-    .coin-slot { width: 40px; height: 40px; }
+/* 4. Очень узкие экраны (меньше 350px) */
+@media (max-width: 350px) {
     .prize-window { display: none; }
-    .bottom-text { font-size: 7px; }
+    .toys-area { padding-left: 8px; }
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-    .arcade-sticker { transform: rotate(-3deg) scale(0.7); }
-    .prize-window { display: none; }
-    .arcade-controls { min-height: 80px; padding: 6px 12px; }
-    .start-btn { width: 48px; height: 48px; }
-    .dir-btn { width: 40px; height: 40px; }
+/* 5. Горизонтальный режим на телефонах (альбомная ориентация) */
+@media (max-height: 520px) and (orientation: landscape) {
+    .arcade-sticker {
+        transform: rotate(-3deg) scale(0.65);
+        transform-origin: top left;
+    }
+    .prize-window {
+        transform: scale(0.65);
+        transform-origin: bottom left;
+        bottom: 6px;
+        left: 6px;
+    }
+    .arcade-main-window {
+        margin: 4px 8px;
+    }
+    .arcade-controls {
+        flex-wrap: nowrap;
+        min-height: 64px;
+        padding: 4px 12px;
+        gap: 8px;
+    }
+    .play-label {
+        width: auto;
+        order: 0;
+        margin-bottom: 0;
+    }
+    .start-btn { width: 44px; height: 44px; }
+    .dir-btn { width: 38px; height: 38px; }
 }
