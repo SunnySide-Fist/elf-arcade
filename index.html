@@ -452,8 +452,10 @@
         const startBtn = document.getElementById('btn-start');
         startBtn.classList.add('pressed');
 
-        // 1. Клешня опускается (удлиняем трос)
-        clawRope.style.height = '320px';
+       // 1. Клешня опускается (удлиняем трос под высоту экрана)
+        const mainWindow = document.querySelector('.arcade-main-window');
+        const dropHeight = Math.max(120, mainWindow.clientHeight - 85);
+        clawRope.style.height = dropHeight + 'px';
         clawHead.classList.add('claw-down');
 
         setTimeout(() => {
@@ -479,7 +481,7 @@
             }, 500);
         }, 1000);
     }
-
+    
     // --- Переход на рабочий стол ---
     function transitionToDesktop() {
         arcadeScreen.classList.add('fade-out');
