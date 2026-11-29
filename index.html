@@ -1,452 +1,636 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ELF-ARCADE</title>
-  <!-- Подключение пиксельных шрифтов -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Tiny5&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎀 ELF-ARCADE 🎀</title>
+    <!-- Подключение пиксельных шрифтов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ==================== БИБЛИОТЕКА ПИКСЕЛЬНЫХ ИКОНОК (SVG) ==================== -->
-  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-    <!-- Звездочка -->
-    <symbol id="px-star" viewBox="0 0 16 16">
-      <path d="M7 0h2v4h2v2h4v2h-4v2h-2v4h-2v-4H5v-2H1V6h4V4h2V0z" fill="currentColor"/>
-    </symbol>
-    
-    <!-- Сердечко (Монетоприемник / Декор) -->
-    <symbol id="px-heart" viewBox="0 0 16 16">
-      <path d="M4 2h2v2h4V2h2v2h2v2h2v4h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2V6h2V4z" fill="currentColor"/>
-    </symbol>
+<!-- ==================== ЭКРАН 1: ИГРОВОЙ АВТОМАТ ==================== -->
+<div id="arcade-screen" class="screen active">
 
-    <!-- Стрелка Влево -->
-    <symbol id="px-arrow-left" viewBox="0 0 16 16">
-      <path d="M12 2H8v2H6v2H4v2H2v2h2v2h2v2h2v2h4V8h-4V4h4V2z" fill="currentColor"/>
-    </symbol>
-
-    <!-- Стрелка Вправо -->
-    <symbol id="px-arrow-right" viewBox="0 0 16 16">
-      <path d="M4 2h4v2h2v2h2v2h2v2h-2v2h-2v2H8v2H4v-4h4V4H4V2z" fill="currentColor"/>
-    </symbol>
-
-    <!-- Стрелка Вниз -->
-    <symbol id="px-arrow-down" viewBox="0 0 16 16">
-      <path d="M2 4h2v2h2v2h2v2H4v2H2v2h4v2h4v-2h4v-2h-4V8h2V6h2V4h-2v2H8V4H6V2H4v2H2z" fill="currentColor"/>
-    </symbol>
-
-    <!-- Зайчик -->
-    <symbol id="px-bunny" viewBox="0 0 24 24">
-      <path d="M8 4h2v6H8V4zm6 0h2v6h-2V4z" fill="#E4BFC6"/>
-      <path d="M6 8h12v8H6V8z" fill="#FFF"/>
-      <path d="M6 16h12v4H6v-4z" fill="#FFF"/>
-      <path d="M8 10h2v2H8v-2zm6 0h2v2h-2v-2z" fill="#333"/>
-      <path d="M11 12h2v2h-2v-2z" fill="#EB9CA9"/>
-    </symbol>
-
-    <!-- Клубничка -->
-    <symbol id="px-strawberry" viewBox="0 0 24 24">
-      <path d="M8 2h8v2H8V2z" fill="#8BC34A"/>
-      <path d="M6 4h12v4H6V4z" fill="#8BC34A"/>
-      <path d="M6 8h12v6H6V8z" fill="#F44336"/>
-      <path d="M8 14h8v4H8v-4z" fill="#F44336"/>
-      <path d="M10 18h4v2h-4v-2z" fill="#F44336"/>
-      <path d="M8 10h2v2H8v-2zm6 0h2v2h-2v-2zm-4 4h2v2h-2v-2z" fill="#FFF"/>
-    </symbol>
-
-    <!-- Котик -->
-    <symbol id="px-cat" viewBox="0 0 24 24">
-      <path d="M4 4h4v4H4V4zm12 0h4v4h-4V4z" fill="#FFB74D"/>
-      <path d="M6 8h12v12H6V8z" fill="#FFF"/>
-      <path d="M8 10h2v2H8v-2zm6 0h2v2h-2v-2z" fill="#333"/>
-      <path d="M11 14h2v2h-2v-2z" fill="#EB9CA9"/>
-      <path d="M8 18h2v2H8v-2zm6 0h2v2h-2v-2z" fill="#FFB74D"/>
-    </symbol>
-
-    <!-- Мишка -->
-    <symbol id="px-bear" viewBox="0 0 24 24">
-      <path d="M4 4h4v4H4V4zm12 0h4v4h-4V4z" fill="#A1887F"/>
-      <path d="M6 8h12v12H6V8z" fill="#D7CCC8"/>
-      <path d="M8 10h2v2H8v-2zm6 0h2v2h-2v-2z" fill="#333"/>
-      <path d="M10 13h4v2h-4v-2z" fill="#333"/>
-      <path d="M11 14h2v2h-2v-2z" fill="#FFF"/>
-    </symbol>
-  </svg>
-
-  <!-- ==================== ЭКРАН 1: ИГРОВОЙ АВТОМАТ ==================== -->
-  <section id="arcade-screen" class="screen active">
-    
-    <!-- Левая колонка (Скрывается на мобилках) -->
-    <aside class="arcade-sidebar">
-      <!-- Наклейка -->
-      <div class="sticker">
+    <!-- Наклейка ELF-ARCADE (криво приклеенная на скотче) -->
+    <div class="arcade-sticker">
+        <div class="sticker-tape"></div>
         <div class="sticker-content">
-          <svg class="sticker-star"><use href="#px-star"></use></svg>
-          <span class="sticker-text">ELF-ARCADE</span>
-          <svg class="sticker-star"><use href="#px-star"></use></svg>
+            <span class="sticker-star">★</span>
+            <span class="sticker-text">ELF-ARCADE</span>
+            <span class="sticker-star">★</span>
         </div>
-      </div>
-      <!-- Окно выдачи призов -->
-      <div class="prize-slot">
-        <div class="prize-hole"></div>
-      </div>
-    </aside>
+    </div>
 
-    <!-- Правая колонка (Основная) -->
-    <main class="arcade-main">
-      
-      <!-- Витрина с игрушками и клешней -->
-      <div class="glass-box">
-        <!-- Рельса -->
-        <div class="rail"></div>
-        
-        <!-- Клешня -->
-        <div class="claw" id="clawArm">
-          <div class="claw-cable"></div>
-          <svg class="claw-heart"><use href="#px-heart"></use></svg>
-          <div class="claw-grabber">
-            <div class="prong left"></div>
-            <div class="prong right"></div>
-          </div>
+    <!-- Окошко выдачи призов -->
+    <div class="prize-window">
+        <div class="prize-window-label">✧ PRIZE ✧</div>
+        <div class="prize-slot">
+            <div class="prize-item" id="prize-item">?</div>
+        </div>
+    </div>
+
+    <!-- Основное игровое окно -->
+    <div class="arcade-main-window">
+        <!-- Пиксельные блики на стекле -->
+        <div class="glass-glare glare-1"></div>
+        <div class="glass-glare glare-2"></div>
+        <div class="glass-glare glare-3"></div>
+
+        <!-- Рельса для клешни -->
+        <div class="claw-rail">
+            <!-- Клешня-захват -->
+            <div class="claw-container" id="claw-container">
+                <div class="claw-rope" id="claw-rope"></div>
+                <div class="claw-head" id="claw-head">
+                    <svg class="claw-svg" viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                        <rect x="12" y="4" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="16" y="4" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="8" y="8" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="12" y="8" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="16" y="8" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="20" y="8" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="8" y="12" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="12" y="12" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="16" y="12" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="20" y="12" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="12" y="16" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="16" y="16" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="12" y="20" width="4" height="4" fill="#EB9CA9"/>
+                        <rect x="16" y="20" width="4" height="4" fill="#EB9CA9"/>
+                        <!-- Лапки -->
+                        <rect x="6" y="24" width="4" height="4" fill="#CEA59F"/>
+                        <rect x="10" y="24" width="4" height="4" fill="#CEA59F"/>
+                        <rect x="18" y="24" width="4" height="4" fill="#CEA59F"/>
+                        <rect x="22" y="24" width="4" height="4" fill="#CEA59F"/>
+                        <rect x="6" y="28" width="4" height="4" fill="#CEA59F"/>
+                        <rect x="22" y="28" width="4" height="4" fill="#CEA59F"/>
+                    </svg>
+                </div>
+            </div>
         </div>
 
-        <!-- Игрушки на дне -->
-        <div class="toys">
-          <svg class="toy"><use href="#px-bunny"></use></svg>
-          <svg class="toy"><use href="#px-strawberry"></use></svg>
-          <svg class="toy"><use href="#px-cat"></use></svg>
-          <svg class="toy"><use href="#px-bear"></use></svg>
+        <!-- Игрушки внутри автомата -->
+        <div class="toys-area">
+            <!-- Зайчик -->
+            <div class="toy toy-bunny">
+                <svg viewBox="0 0 32 32" width="56" height="56" shape-rendering="crispEdges">
+                    <rect x="10" y="0" width="4" height="4" fill="#FFFFFF"/><rect x="18" y="0" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="10" y="4" width="4" height="4" fill="#FFFFFF"/><rect x="18" y="4" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="10" y="8" width="4" height="4" fill="#FFFFFF"/><rect x="18" y="8" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="8" y="12" width="4" height="4" fill="#FFFFFF"/><rect x="12" y="12" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="16" y="12" width="4" height="4" fill="#FFFFFF"/><rect x="20" y="12" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="8" y="16" width="4" height="4" fill="#FFFFFF"/><rect x="12" y="16" width="4" height="4" fill="#EB9CA9"/>
+                    <rect x="16" y="16" width="4" height="4" fill="#EB9CA9"/><rect x="20" y="16" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="8" y="20" width="4" height="4" fill="#FFFFFF"/><rect x="12" y="20" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="16" y="20" width="4" height="4" fill="#FFFFFF"/><rect x="20" y="20" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="10" y="24" width="4" height="4" fill="#FFFFFF"/><rect x="14" y="24" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="18" y="24" width="4" height="4" fill="#FFFFFF"/><rect x="10" y="28" width="4" height="4" fill="#FFFFFF"/>
+                    <rect x="14" y="28" width="4" height="4" fill="#FFFFFF"/><rect x="18" y="28" width="4" height="4" fill="#FFFFFF"/>
+                </svg>
+            </div>
+            <!-- Клубничка -->
+            <div class="toy toy-strawberry">
+                <svg viewBox="0 0 32 32" width="56" height="56" shape-rendering="crispEdges">
+                    <rect x="12" y="0" width="4" height="4" fill="#7BC67B"/><rect x="16" y="0" width="4" height="4" fill="#7BC67B"/>
+                    <rect x="8" y="4" width="4" height="4" fill="#7BC67B"/><rect x="12" y="4" width="4" height="4" fill="#7BC67B"/>
+                    <rect x="16" y="4" width="4" height="4" fill="#7BC67B"/><rect x="20" y="4" width="4" height="4" fill="#7BC67B"/>
+                    <rect x="8" y="8" width="4" height="4" fill="#E85D75"/><rect x="12" y="8" width="4" height="4" fill="#E85D75"/>
+                    <rect x="16" y="8" width="4" height="4" fill="#E85D75"/><rect x="20" y="8" width="4" height="4" fill="#E85D75"/>
+                    <rect x="8" y="12" width="4" height="4" fill="#E85D75"/><rect x="12" y="12" width="4" height="4" fill="#FFD700"/>
+                    <rect x="16" y="12" width="4" height="4" fill="#E85D75"/><rect x="20" y="12" width="4" height="4" fill="#FFD700"/>
+                    <rect x="8" y="16" width="4" height="4" fill="#E85D75"/><rect x="12" y="16" width="4" height="4" fill="#E85D75"/>
+                    <rect x="16" y="16" width="4" height="4" fill="#FFD700"/><rect x="20" y="16" width="4" height="4" fill="#E85D75"/>
+                    <rect x="10" y="20" width="4" height="4" fill="#E85D75"/><rect x="14" y="20" width="4" height="4" fill="#E85D75"/>
+                    <rect x="18" y="20" width="4" height="4" fill="#E85D75"/><rect x="12" y="24" width="4" height="4" fill="#E85D75"/>
+                    <rect x="16" y="24" width="4" height="4" fill="#E85D75"/>
+                </svg>
+            </div>
+            <!-- Котик -->
+            <div class="toy toy-cat">
+                <svg viewBox="0 0 32 32" width="56" height="56" shape-rendering="crispEdges">
+                    <rect x="6" y="4" width="4" height="4" fill="#F5C6D0"/><rect x="22" y="4" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="6" y="8" width="4" height="4" fill="#F5C6D0"/><rect x="22" y="8" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="8" y="10" width="4" height="4" fill="#F5C6D0"/><rect x="12" y="10" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="16" y="10" width="4" height="4" fill="#F5C6D0"/><rect x="20" y="10" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="8" y="14" width="4" height="4" fill="#F5C6D0"/><rect x="12" y="14" width="4" height="4" fill="#333"/>
+                    <rect x="16" y="14" width="4" height="4" fill="#F5C6D0"/><rect x="20" y="14" width="4" height="4" fill="#333"/>
+                    <rect x="8" y="18" width="4" height="4" fill="#F5C6D0"/><rect x="12" y="18" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="16" y="18" width="4" height="4" fill="#EB9CA9"/><rect x="20" y="18" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="10" y="22" width="4" height="4" fill="#F5C6D0"/><rect x="14" y="22" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="18" y="22" width="4" height="4" fill="#F5C6D0"/><rect x="10" y="26" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="14" y="26" width="4" height="4" fill="#F5C6D0"/><rect x="18" y="26" width="4" height="4" fill="#F5C6D0"/>
+                    <rect x="22" y="24" width="4" height="4" fill="#F5C6D0"/><rect x="26" y="22" width="4" height="4" fill="#F5C6D0"/>
+                </svg>
+            </div>
+            <!-- Мишка -->
+            <div class="toy toy-bear">
+                <svg viewBox="0 0 32 32" width="56" height="56" shape-rendering="crispEdges">
+                    <rect x="6" y="2" width="4" height="4" fill="#C4956A"/><rect x="22" y="2" width="4" height="4" fill="#C4956A"/>
+                    <rect x="8" y="6" width="4" height="4" fill="#C4956A"/><rect x="12" y="6" width="4" height="4" fill="#C4956A"/>
+                    <rect x="16" y="6" width="4" height="4" fill="#C4956A"/><rect x="20" y="6" width="4" height="4" fill="#C4956A"/>
+                    <rect x="8" y="10" width="4" height="4" fill="#C4956A"/><rect x="12" y="10" width="4" height="4" fill="#333"/>
+                    <rect x="16" y="10" width="4" height="4" fill="#C4956A"/><rect x="20" y="10" width="4" height="4" fill="#333"/>
+                    <rect x="8" y="14" width="4" height="4" fill="#C4956A"/><rect x="12" y="14" width="4" height="4" fill="#C4956A"/>
+                    <rect x="16" y="14" width="4" height="4" fill="#333"/><rect x="20" y="14" width="4" height="4" fill="#C4956A"/>
+                    <rect x="8" y="18" width="4" height="4" fill="#C4956A"/><rect x="12" y="18" width="4" height="4" fill="#C4956A"/>
+                    <rect x="16" y="18" width="4" height="4" fill="#C4956A"/><rect x="20" y="18" width="4" height="4" fill="#C4956A"/>
+                    <rect x="8" y="22" width="4" height="4" fill="#C4956A"/><rect x="12" y="22" width="4" height="4" fill="#E8D5B0"/>
+                    <rect x="16" y="22" width="4" height="4" fill="#E8D5B0"/><rect x="20" y="22" width="4" height="4" fill="#C4956A"/>
+                    <rect x="8" y="26" width="4" height="4" fill="#C4956A"/><rect x="12" y="26" width="4" height="4" fill="#C4956A"/>
+                    <rect x="16" y="26" width="4" height="4" fill="#C4956A"/><rect x="20" y="26" width="4" height="4" fill="#C4956A"/>
+                </svg>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <!-- Панель управления -->
-      <div class="control-panel">
-        
-        <!-- Левая часть панели -->
-        <div class="panel-section left-panel">
-          <div class="play-me">
-            PLAY ME!
-            <svg class="play-heart"><use href="#px-heart"></use></svg>
-          </div>
-          <div class="d-pad">
-            <button id="moveLeftBtn" class="px-btn arrow-btn" aria-label="Влево">
-              <svg><use href="#px-arrow-left"></use></svg>
+    <!-- Нижняя панель управления -->
+    <div class="arcade-controls">
+        <div class="play-label">
+            <span>PLAY ME!</span>
+            <svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges">
+                <rect x="4" y="2" width="4" height="4" fill="#EB9CA9"/><rect x="8" y="2" width="4" height="4" fill="#EB9CA9"/>
+                <rect x="2" y="4" width="4" height="4" fill="#EB9CA9"/><rect x="6" y="4" width="4" height="4" fill="#EB9CA9"/>
+                <rect x="10" y="4" width="4" height="4" fill="#EB9CA9"/><rect x="2" y="6" width="4" height="4" fill="#EB9CA9"/>
+                <rect x="6" y="6" width="4" height="4" fill="#EB9CA9"/><rect x="10" y="6" width="4" height="4" fill="#EB9CA9"/>
+                <rect x="4" y="8" width="4" height="4" fill="#EB9CA9"/><rect x="8" y="8" width="4" height="4" fill="#EB9CA9"/>
+                <rect x="6" y="10" width="4" height="4" fill="#EB9CA9"/>
+            </svg>
+        </div>
+
+        <div class="direction-buttons">
+            <button class="dir-btn" id="btn-left" aria-label="Влево">
+                <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges">
+                    <rect x="8" y="4" width="4" height="4" fill="#FFF"/><rect x="4" y="8" width="4" height="4" fill="#FFF"/>
+                    <rect x="8" y="12" width="4" height="4" fill="#FFF"/>
+                </svg>
             </button>
-            <button id="moveRightBtn" class="px-btn arrow-btn" aria-label="Вправо">
-              <svg><use href="#px-arrow-right"></use></svg>
+            <button class="dir-btn" id="btn-right" aria-label="Вправо">
+                <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges">
+                    <rect x="4" y="4" width="4" height="4" fill="#FFF"/><rect x="8" y="8" width="4" height="4" fill="#FFF"/>
+                    <rect x="4" y="12" width="4" height="4" fill="#FFF"/>
+                </svg>
             </button>
-          </div>
         </div>
 
-        <!-- Центральная часть панели -->
-        <div class="panel-section center-panel">
-          <button id="startBtn" class="px-btn start-btn" aria-label="Запустить">
-            <svg><use href="#px-arrow-down"></use></svg>
-          </button>
+        <button class="start-btn" id="btn-start" aria-label="Запуск">
+            <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                <rect x="6" y="2" width="4" height="4" fill="#FFF"/><rect x="6" y="6" width="4" height="4" fill="#FFF"/>
+                <rect x="6" y="10" width="4" height="4" fill="#FFF"/><rect x="2" y="10" width="4" height="4" fill="#FFF"/>
+                <rect x="10" y="10" width="4" height="4" fill="#FFF"/>
+            </svg>
+        </button>
+
+        <div class="plays-counter">
+            <div class="counter-label">PLAYS</div>
+            <div class="counter-value" id="plays-count">1</div>
         </div>
 
-        <!-- Правая часть панели -->
-        <div class="panel-section right-panel">
-          <div class="score-board">
-            <div class="score" id="scoreCounter">1</div>
-            <div class="score-label">PLAYS</div>
-          </div>
-          <!-- Монетоприемник -->
-          <button id="coinSlot" class="px-btn coin-btn" aria-label="Добавить монету">
-            <svg><use href="#px-heart"></use></svg>
-          </button>
-        </div>
+        <button class="coin-slot" id="btn-coin" aria-label="Добавить монетку">
+            <svg viewBox="0 0 24 24" width="40" height="40" shape-rendering="crispEdges">
+                <rect x="6" y="2" width="4" height="4" fill="#FFD700"/><rect x="10" y="2" width="4" height="4" fill="#FFD700"/>
+                <rect x="2" y="4" width="4" height="4" fill="#FFD700"/><rect x="6" y="4" width="4" height="4" fill="#FFD700"/>
+                <rect x="10" y="4" width="4" height="4" fill="#FFD700"/><rect x="14" y="4" width="4" height="4" fill="#FFD700"/>
+                <rect x="2" y="6" width="4" height="4" fill="#FFD700"/><rect x="6" y="6" width="4" height="4" fill="#FFD700"/>
+                <rect x="10" y="6" width="4" height="4" fill="#FFD700"/><rect x="14" y="6" width="4" height="4" fill="#FFD700"/>
+                <rect x="4" y="8" width="4" height="4" fill="#FFD700"/><rect x="8" y="8" width="4" height="4" fill="#FFD700"/>
+                <rect x="12" y="8" width="4" height="4" fill="#FFD700"/><rect x="6" y="10" width="4" height="4" fill="#FFD700"/>
+                <rect x="10" y="10" width="4" height="4" fill="#FFD700"/><rect x="8" y="12" width="4" height="4" fill="#FFD700"/>
+            </svg>
+        </button>
+    </div>
+</div>
 
-      </div>
-    </main>
-  </section>
+<!-- ==================== ЭКРАН 2: РАБОЧИЙ СТОЛ ==================== -->
+<div id="desktop-screen" class="screen">
+    <!-- Верхняя панель -->
+    <div class="top-bar">
+        <button class="top-btn" id="btn-back" title="Назад к автомату">
+            <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                <rect x="8" y="2" width="4" height="4" fill="#FFF"/><rect x="4" y="6" width="4" height="4" fill="#FFF"/>
+                <rect x="8" y="10" width="4" height="4" fill="#FFF"/>
+            </svg>
+            <span>HOME</span>
+        </button>
+        <button class="top-btn" id="btn-menu" title="Меню">
+            <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                <rect x="2" y="4" width="12" height="2" fill="#FFF"/><rect x="2" y="8" width="12" height="2" fill="#FFF"/>
+                <rect x="2" y="12" width="12" height="2" fill="#FFF"/>
+            </svg>
+            <span>MENU</span>
+        </button>
+        <div class="top-bar-title">♡ ELF-OS v1.0 ♡</div>
+    </div>
 
-
-  <!-- ==================== ЭКРАН 2: РЕТРО-КОМПЬЮТЕР ==================== -->
-  <section id="desktop-screen" class="screen">
-    <!-- ... (Код рабочего стола остается прежним, я сократил его здесь для удобства чтения, 
-         но в полном файле он присутствует без изменений) ... -->
-    <header class="top-bar">
-      <button id="homeBtn" class="bar-btn" aria-label="На главный экран">🏠</button>
-      <button id="menuBtn" class="bar-btn" aria-label="Меню тем">☰</button>
-      <span class="bar-label">elf-arcade</span>
-      <nav class="menu" id="menu">
-        <p class="menu-title">Доступные темы</p>
+    <!-- Выдвижное меню тем -->
+    <div class="slide-menu" id="slide-menu">
+        <div class="slide-menu-header">✧ TOPICS ✧</div>
         <button class="menu-item" data-theme="birthday">🎂 День рождения</button>
-        <button class="menu-item secret" data-theme="newyear">🎄 Новый год</button>
-      </nav>
-    </header>
+        <button class="menu-item" data-theme="memories">📸 Воспоминания</button>
+        <button class="menu-item" data-theme="wishes">💌 Пожелания</button>
+        <button class="menu-item" data-theme="music">🎵 Музыка</button>
+        <button class="menu-item hidden-theme" data-theme="newyear">❄️ Новый год ✨</button>
+    </div>
 
-    <main class="desktop-area">
-      <div class="desktop-scroll">
-        <div class="folders">
-          <button class="folder" data-theme="birthday">
-            <span class="folder-icon">📁</span>
-            <span class="folder-name">День рождения</span>
-          </button>
-          <button class="folder" data-theme="newyear">
-            <span class="folder-icon">📁</span>
-            <span class="folder-name">Новый год</span>
-          </button>
+    <!-- Рабочая область -->
+    <div class="desktop-area">
+        <!-- Папки -->
+        <div class="folder" data-theme="birthday">
+            <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="12" height="4" fill="#EB9CA9"/><rect x="2" y="12" width="28" height="18" fill="#F5C6D0"/><rect x="2" y="12" width="28" height="4" fill="#EB9CA9"/>
+            </svg>
+            <span class="folder-label">birthday</span>
         </div>
-      </div>
-      <button class="trash" id="trashBin">
-        <span class="trash-icon">🗑️</span>
-        <span class="trash-name">Корзина</span>
-      </button>
-    </main>
+        <div class="folder" data-theme="memories">
+            <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="12" height="4" fill="#9BB8E8"/><rect x="2" y="12" width="28" height="18" fill="#C5D8F5"/><rect x="2" y="12" width="28" height="4" fill="#9BB8E8"/>
+            </svg>
+            <span class="folder-label">memories</span>
+        </div>
+        <div class="folder" data-theme="wishes">
+            <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="12" height="4" fill="#B8E8B8"/><rect x="2" y="12" width="28" height="18" fill="#D0F0D0"/><rect x="2" y="12" width="28" height="4" fill="#B8E8B8"/>
+            </svg>
+            <span class="folder-label">wishes</span>
+        </div>
+        <div class="folder" data-theme="music">
+            <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="12" height="4" fill="#E8D09B"/><rect x="2" y="12" width="28" height="18" fill="#F5E8C5"/><rect x="2" y="12" width="28" height="4" fill="#E8D09B"/>
+            </svg>
+            <span class="folder-label">music</span>
+        </div>
 
-    <footer class="bottom-bar">
-      <span class="credits">Сделано не в коммерческих целях. Разработано the general peko</span>
-      <button id="powerBtn" class="power-btn" aria-label="Выключить">⏻</button>
-    </footer>
-  </section>
+        <!-- Корзина -->
+        <div class="trash-bin" id="trash-bin">
+            <svg viewBox="0 0 32 32" width="40" height="40" shape-rendering="crispEdges">
+                <rect x="8" y="4" width="16" height="4" fill="#999"/><rect x="4" y="8" width="24" height="4" fill="#AAA"/>
+                <rect x="6" y="12" width="20" height="4" fill="#BBB"/><rect x="6" y="16" width="20" height="4" fill="#BBB"/>
+                <rect x="6" y="20" width="20" height="4" fill="#BBB"/><rect x="8" y="24" width="16" height="4" fill="#AAA"/>
+                <rect x="10" y="28" width="12" height="2" fill="#999"/>
+            </svg>
+            <span class="trash-label">trash</span>
+        </div>
+    </div>
 
-  <!-- Модалки (выключение, ошибка, окно тем) остаются прежними -->
-  <div class="window" id="themeWindow"><div class="window-bar" id="windowBar"><span id="windowTitle">Тема</span><button id="windowClose">✕</button></div><div class="window-content" id="windowContent"></div></div>
-  <div class="modal-overlay" id="powerModal"><div class="modal"><p class="modal-title">Ты уверен?</p><div class="modal-buttons"><button id="powerConfirm" class="modal-btn modal-yes">Выход</button><button id="powerCancel" class="modal-btn modal-no">Отмена</button></div></div></div>
-  <div class="error-screen" id="errorScreen"><div class="error-box"><div class="error-title">Ошибка подключения</div><div class="error-body"><span class="error-icon">⚠️</span><p>Не удаётся подключиться к сети.<br>Проверьте соединение и попробуйте снова.</p></div><button id="reloadBtn" class="modal-btn modal-yes">Обновить страницу</button></div></div>
-  <div class="toast" id="toast"></div>
+    <!-- Нижняя панель -->
+    <div class="bottom-bar">
+        <span class="bottom-text">Сделано не в коммерческих целях. Разработано the general peko ♡</span>
+        <button class="shutdown-btn" id="btn-shutdown">
+            <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                <rect x="6" y="2" width="4" height="4" fill="#FFF"/><rect x="6" y="6" width="4" height="2" fill="#FFF"/>
+                <rect x="2" y="6" width="4" height="4" fill="#FFF"/><rect x="10" y="6" width="4" height="4" fill="#FFF"/>
+                <rect x="2" y="10" width="4" height="4" fill="#FFF"/><rect x="10" y="10" width="4" height="4" fill="#FFF"/>
+                <rect x="4" y="12" width="8" height="2" fill="#FFF"/>
+            </svg>
+            <span>OFF</span>
+        </button>
+    </div>
 
-  <!-- ==================== СКРИПТ ==================== -->
-  <script>
-    /* ==================== ССЫЛКИ НА ЭЛЕМЕНТЫ ==================== */
-    const arcadeScreen   = document.getElementById('arcade-screen');
-    const desktopScreen  = document.getElementById('desktop-screen');
-    const errorScreen    = document.getElementById('errorScreen');
-    
-    const clawArm        = document.getElementById('clawArm');
-    const startBtn       = document.getElementById('startBtn');
-    const scoreCounter   = document.getElementById('scoreCounter');
-    const moveLeftBtn    = document.getElementById('moveLeftBtn');
-    const moveRightBtn   = document.getElementById('moveRightBtn');
-    const coinSlot       = document.getElementById('coinSlot');
-    
-    const homeBtn        = document.getElementById('homeBtn');
-    const menuBtn        = document.getElementById('menuBtn');
-    const menu           = document.getElementById('menu');
-    
-    const powerBtn       = document.getElementById('powerBtn');
-    const powerModal     = document.getElementById('powerModal');
-    const powerConfirm   = document.getElementById('powerConfirm');
-    const powerCancel    = document.getElementById('powerCancel');
-    const reloadBtn      = document.getElementById('reloadBtn');
-    
-    const trashBin       = document.getElementById('trashBin');
-    const toast          = document.getElementById('toast');
-    
-    const themeWindow    = document.getElementById('themeWindow');
-    const windowBar      = document.getElementById('windowBar');
-    const windowTitle    = document.getElementById('windowTitle');
-    const windowContent  = document.getElementById('windowContent');
-    const windowClose    = document.getElementById('windowClose');
+    <!-- Окна тем -->
+    <div class="theme-window" id="window-birthday">
+        <div class="window-titlebar"><span class="window-title">🎂 birthday.txt</span><button class="window-close" data-window="window-birthday">✕</button></div>
+        <div class="window-content">
+            <h2>🎉 С Днём Рождения! 🎉</h2>
+            <p>Сегодня особенный день, и этот маленький автомат создан специально для тебя!</p>
+            <p>Пусть этот год принесёт тебе столько радости, сколько звёздочек на этом экране ✦✦✦</p>
+            <div class="window-decoration"><span>🎂</span><span>🎈</span><span>🎁</span><span>✨</span><span>🌸</span></div>
+        </div>
+    </div>
 
-    /* ==================== УТИЛИТЫ ==================== */
-    let toastTimer = null;
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
-    }
+    <div class="theme-window" id="window-memories">
+        <div class="window-titlebar"><span class="window-title">📸 memories.log</span><button class="window-close" data-window="window-memories">✕</button></div>
+        <div class="window-content">
+            <h2>📸 Воспоминания</h2>
+            <p>Здесь скоро появятся самые тёплые моменты...</p>
+            <p class="placeholder-text">[ раздел в разработке ]</p>
+        </div>
+    </div>
 
-    /* ==================== МЕХАНИКА АВТОМАТА (КЛЕШНЯ) ==================== */
-    let clawX = 50; // Позиция в процентах (от 10 до 90)
-    let isAnimating = false;
+    <div class="theme-window" id="window-wishes">
+        <div class="window-titlebar"><span class="window-title">💌 wishes.md</span><button class="window-close" data-window="window-wishes">✕</button></div>
+        <div class="window-content">
+            <h2>💌 Пожелания</h2>
+            <p>Здесь будут самые искренние слова...</p>
+            <p class="placeholder-text">[ раздел в разработке ]</p>
+        </div>
+    </div>
+
+    <div class="theme-window" id="window-music">
+        <div class="window-titlebar"><span class="window-title">🎵 music.wav</span><button class="window-close" data-window="window-music">✕</button></div>
+        <div class="window-content">
+            <h2>🎵 Музыка</h2>
+            <p>Плейлист для настроения скоро будет здесь!</p>
+            <p class="placeholder-text">[ раздел в разработке ]</p>
+        </div>
+    </div>
+
+    <div class="theme-window" id="window-newyear">
+        <div class="window-titlebar"><span class="window-title">❄️ newyear.exe</span><button class="window-close" data-window="window-newyear">✕</button></div>
+        <div class="window-content">
+            <h2>❄️ С Новым Годом! ✨</h2>
+            <p>Секретная тема активирована!</p>
+            <p class="placeholder-text">[ раздел в разработке ]</p>
+        </div>
+    </div>
+
+    <!-- Диалог выключения -->
+    <div class="dialog-overlay" id="shutdown-dialog">
+        <div class="dialog-box">
+            <div class="dialog-titlebar"><span>⚠ system.exe</span></div>
+            <div class="dialog-content">
+                <p>Ты уверен?</p>
+                <div class="dialog-buttons">
+                    <button class="dialog-btn" id="btn-confirm-exit">Выход</button>
+                    <button class="dialog-btn" id="btn-cancel-exit">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фейковая ошибка -->
+    <div class="error-screen" id="error-screen">
+        <div class="error-box">
+            <div class="error-icon">
+                <svg viewBox="0 0 32 32" width="64" height="64" shape-rendering="crispEdges">
+                    <rect x="12" y="2" width="8" height="4" fill="#FF4444"/><rect x="8" y="6" width="4" height="4" fill="#FF4444"/>
+                    <rect x="20" y="6" width="4" height="4" fill="#FF4444"/><rect x="4" y="10" width="4" height="4" fill="#FF4444"/>
+                    <rect x="24" y="10" width="4" height="4" fill="#FF4444"/><rect x="4" y="14" width="4" height="4" fill="#FF4444"/>
+                    <rect x="24" y="14" width="4" height="4" fill="#FF4444"/><rect x="4" y="18" width="4" height="4" fill="#FF4444"/>
+                    <rect x="24" y="18" width="4" height="4" fill="#FF4444"/><rect x="8" y="22" width="4" height="4" fill="#FF4444"/>
+                    <rect x="20" y="22" width="4" height="4" fill="#FF4444"/><rect x="12" y="26" width="8" height="4" fill="#FF4444"/>
+                    <rect x="14" y="8" width="4" height="8" fill="#FFF"/><rect x="14" y="20" width="4" height="4" fill="#FFF"/>
+                </svg>
+            </div>
+            <p class="error-title">CONNECTION LOST</p>
+            <p class="error-text">No signal detected.</p>
+            <p class="error-text">Please check your cable and restart the system.</p>
+            <p class="error-hint">[ refresh page to reconnect ]</p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== СКРИПТЫ ==================== -->
+<script>
+    // --- Переменные и элементы ---
     let playsCount = 1;
-
-    function updateClawPosition() {
-      clawArm.style.left = clawX + '%';
-    }
-
-    // Движение влево/вправо
-    function moveClaw(direction) {
-      if (isAnimating) return;
-      clawX += direction * 5; // Шаг 5%
-      // Ограничители
-      if (clawX < 10) clawX = 10;
-      if (clawX > 90) clawX = 90;
-      updateClawPosition();
-    }
-
-    // Обработчики кнопок
-    moveLeftBtn.addEventListener('pointerdown', () => moveClaw(-1));
-    moveRightBtn.addEventListener('pointerdown', () => moveClaw(1));
-    // Поддержка удержания (интервал)
+    let clawPosition = 50;
+    let isAnimating = false;
     let moveInterval;
-    function startMoving(dir) {
-      moveClaw(dir);
-      moveInterval = setInterval(() => moveClaw(dir), 100);
-    }
-    function stopMoving() { clearInterval(moveInterval); }
+
+    const arcadeScreen = document.getElementById('arcade-screen');
+    const desktopScreen = document.getElementById('desktop-screen');
+    const clawContainer = document.getElementById('claw-container');
+    const clawRope = document.getElementById('claw-rope');
+    const clawHead = document.getElementById('claw-head');
+    const playsDisplay = document.getElementById('plays-count');
+    const prizeItem = document.getElementById('prize-item');
     
-    moveLeftBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startMoving(-1); });
-    moveRightBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startMoving(1); });
-    moveLeftBtn.addEventListener('pointerup', stopMoving);
-    moveRightBtn.addEventListener('pointerup', stopMoving);
-    moveLeftBtn.addEventListener('pointerleave', stopMoving);
-    moveRightBtn.addEventListener('pointerleave', stopMoving);
+    const slideMenu = document.getElementById('slide-menu');
+    const shutdownDialog = document.getElementById('shutdown-dialog');
+    const errorScreen = document.getElementById('error-screen');
+
+    // --- Движение клешни (Pointer Events) ---
+    function moveClaw(direction) {
+        if (isAnimating) return;
+        clawPosition += direction * 4; 
+        clawPosition = Math.max(10, Math.min(90, clawPosition));
+        clawContainer.style.left = clawPosition + '%';
+    }
+
+    function startMoving(dir) {
+        moveClaw(dir);
+        clearInterval(moveInterval);
+        moveInterval = setInterval(() => moveClaw(dir), 80); // Плавное зажатие
+    }
+
+    function stopMoving() {
+        clearInterval(moveInterval);
+    }
+
+    // Кнопки влево/вправо
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+
+    btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); startMoving(-1); });
+    btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); startMoving(1); });
+    
+    btnLeft.addEventListener('pointerup', stopMoving);
+    btnRight.addEventListener('pointerup', stopMoving);
+    btnLeft.addEventListener('pointerleave', stopMoving);
+    btnRight.addEventListener('pointerleave', stopMoving);
 
     // Управление с клавиатуры
     document.addEventListener('keydown', (e) => {
-      if (arcadeScreen.classList.contains('active')) {
+        if (!arcadeScreen.classList.contains('active') || isAnimating) return;
         if (e.key === 'ArrowLeft') moveClaw(-1);
         if (e.key === 'ArrowRight') moveClaw(1);
-        if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'Enter') startGame();
-      }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startGame(); }
     });
 
-    // Клик по монетке
-    coinSlot.addEventListener('click', () => {
-      if (isAnimating) return;
-      playsCount++;
-      scoreCounter.textContent = playsCount;
-      showToast('+1 монета');
-      coinSlot.classList.add('wiggle');
-      setTimeout(() => coinSlot.classList.remove('wiggle'), 300);
+    // --- Монетоприемник ---
+    document.getElementById('btn-coin').addEventListener('click', function() {
+        if (isAnimating) return;
+        playsCount++;
+        playsDisplay.textContent = playsCount;
+        this.classList.add('coin-inserted');
+        setTimeout(() => this.classList.remove('coin-inserted'), 400);
     });
 
-    // Запуск игры (Опускание клешни)
+    // --- Главная кнопка запуска (Анимация) ---
+    document.getElementById('btn-start').addEventListener('click', startGame);
+
     function startGame() {
-      if (isAnimating || playsCount <= 0) return;
-      
-      isAnimating = true;
-      playsCount--;
-      scoreCounter.textContent = playsCount;
-      
-      // 1. Клешня опускается
-      clawArm.classList.add('descending');
-      
-      // 2. Захват
-      setTimeout(() => {
-        clawArm.classList.add('grabbing');
-      }, 800);
+        if (isAnimating || playsCount <= 0) return;
 
-      // 3. Клешня поднимается
-      setTimeout(() => {
-        clawArm.classList.remove('grabbing');
-      }, 1200);
+        isAnimating = true;
+        playsCount--;
+        playsDisplay.textContent = playsCount;
 
-      // 4. Переход на рабочий стол
-      setTimeout(() => {
-        clawArm.classList.remove('descending');
+        const startBtn = document.getElementById('btn-start');
+        startBtn.classList.add('pressed');
+
+        // 1. Клешня опускается (удлиняем трос)
+        clawRope.style.height = '120px';
+        clawHead.classList.add('claw-down');
+
+        setTimeout(() => {
+            // 2. Захват (сжимаем лапки)
+            clawHead.classList.add('claw-grab');
+
+            setTimeout(() => {
+                // 3. Поднимаем клешню
+                clawRope.style.height = '0px';
+                clawHead.classList.remove('claw-down');
+
+                setTimeout(() => {
+                    // 4. Показываем приз
+                    const prizes = ['🐰', '🍓', '🐱', '🧸', '⭐', '🌸'];
+                    const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+                    prizeItem.textContent = randomPrize;
+                    prizeItem.classList.add('prize-show');
+
+                    setTimeout(() => {
+                        transitionToDesktop();
+                    }, 1200);
+                }, 800);
+            }, 500);
+        }, 1000);
+    }
+
+    // --- Переход на рабочий стол ---
+    function transitionToDesktop() {
+        arcadeScreen.classList.add('fade-out');
+        setTimeout(() => {
+            arcadeScreen.classList.remove('active', 'fade-out');
+            desktopScreen.classList.add('active');
+            resetArcade();
+        }, 600);
+    }
+
+    function resetArcade() {
         isAnimating = false;
-        showDesktop();
-      }, 1800);
+        clawPosition = 50;
+        clawContainer.style.left = clawPosition + '%';
+        clawRope.style.height = '0px';
+        clawHead.classList.remove('claw-down', 'claw-grab');
+        document.getElementById('btn-start').classList.remove('pressed');
+        prizeItem.classList.remove('prize-show');
     }
 
-    startBtn.addEventListener('click', startGame);
+    // --- Возврат к автомату ---
+    document.getElementById('btn-back').addEventListener('click', function() {
+        closeAllWindows();
+        closeMenu();
+        desktopScreen.classList.remove('active');
+        arcadeScreen.classList.add('active');
+    });
 
-    /* ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ==================== */
-    function showArcade() {
-      desktopScreen.classList.remove('active');
-      errorScreen.classList.remove('open');
-      arcadeScreen.classList.add('active');
-      hideAllWindows();
-      menu.classList.remove('open');
-      isAnimating = false;
-      clawArm.classList.remove('descending', 'grabbing');
-      clawX = 50;
-      updateClawPosition();
+    // --- Меню рабочего стола ---
+    let menuOpen = false;
+    document.getElementById('btn-menu').addEventListener('click', function(e) {
+        e.stopPropagation();
+        menuOpen = !menuOpen;
+        slideMenu.classList.toggle('open', menuOpen);
+    });
+
+    function closeMenu() {
+        menuOpen = false;
+        slideMenu.classList.remove('open');
     }
 
-    function showDesktop() {
-      arcadeScreen.classList.remove('active');
-      desktopScreen.classList.add('active');
+    // --- Папки и Меню ---
+    document.querySelectorAll('.folder, .menu-item').forEach(function(el) {
+        el.addEventListener('click', function() {
+            const theme = this.getAttribute('data-theme');
+            openThemeWindow(theme);
+            closeMenu();
+        });
+    });
+
+    // --- Открытие/закрытие окон ---
+    function openThemeWindow(themeName) {
+        const winEl = document.getElementById('window-' + themeName);
+        if (winEl) {
+            winEl.classList.add('window-open');
+            centerWindow(winEl);
+        }
     }
 
-    /* ==================== РАБОЧИЙ СТОЛ: ЛОГИКА ==================== */
-    homeBtn.addEventListener('click', showArcade);
-
-    menuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      menu.classList.toggle('open');
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target) && e.target !== menuBtn) {
-        menu.classList.remove('open');
-      }
-    });
-
-    const THEMES = {
-      birthday: { title: '🎂 День рождения', content: '<h3>С Днём Рождения!</h3><p>Здесь будет твоё персональное поздравление.</p>' },
-      newyear: { title: '🎄 Новый год', content: '<h3>С Новым Годом!</h3><p>Скрытая тема. Здесь будет новогоднее поздравление.</p>' }
-    };
-
-    function openTheme(themeKey) {
-      const theme = THEMES[themeKey];
-      if (!theme) return;
-      windowTitle.textContent = theme.title;
-      windowContent.innerHTML = theme.content;
-      themeWindow.style.left = '50%';
-      themeWindow.style.top = '50%';
-      themeWindow.style.transform = 'translate(-50%, -50%)';
-      themeWindow.classList.add('open');
-      menu.classList.remove('open');
+    function centerWindow(winEl) {
+        const area = document.querySelector('.desktop-area');
+        const areaRect = area.getBoundingClientRect();
+        const winWidth = Math.min(400, areaRect.width - 40);
+        const winHeight = Math.min(300, areaRect.height - 40);
+        winEl.style.width = winWidth + 'px';
+        winEl.style.left = (areaRect.left + (areaRect.width - winWidth) / 2) + 'px';
+        winEl.style.top = (areaRect.top + (areaRect.height - winHeight) / 2) + 'px';
     }
 
-    document.querySelectorAll('.folder, .menu-item').forEach(el => {
-      el.addEventListener('click', () => openTheme(el.dataset.theme));
+    document.querySelectorAll('.window-close').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const windowId = this.getAttribute('data-window');
+            document.getElementById(windowId).classList.remove('window-open');
+        });
     });
 
-    windowClose.addEventListener('click', () => themeWindow.classList.remove('open'));
+    function closeAllWindows() {
+        document.querySelectorAll('.theme-window').forEach(function(w) {
+            w.classList.remove('window-open');
+        });
+    }
 
-    // Перетаскивание окна (Pointer Events)
-    let isDragging = false, dragStartX = 0, dragStartY = 0, windowStartX = 0, windowStartY = 0;
-    windowBar.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#windowClose')) return;
-      const rect = themeWindow.getBoundingClientRect();
-      isDragging = true;
-      dragStartX = e.clientX; dragStartY = e.clientY;
-      windowStartX = rect.left; windowStartY = rect.top;
-      themeWindow.style.left = rect.left + 'px';
-      themeWindow.style.top = rect.top + 'px';
-      themeWindow.style.transform = 'none';
-      windowBar.setPointerCapture(e.pointerId);
+    // --- Перетаскивание окон (Pointer Events) ---
+    let dragWindow = null;
+    let dragOffsetX = 0, dragOffsetY = 0;
+
+    document.querySelectorAll('.window-titlebar').forEach(function(titlebar) {
+        titlebar.addEventListener('pointerdown', function(e) {
+            if (e.target.closest('.window-close')) return;
+            dragWindow = this.closest('.theme-window');
+            const rect = dragWindow.getBoundingClientRect();
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+            
+            this.setPointerCapture(e.pointerId);
+            this.addEventListener('pointermove', doDrag);
+            this.addEventListener('pointerup', stopDrag);
+        });
     });
 
-    windowBar.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      let newLeft = windowStartX + (e.clientX - dragStartX);
-      let newTop = windowStartY + (e.clientY - dragStartY);
-      themeWindow.style.left = Math.max(0, Math.min(newLeft, window.innerWidth - themeWindow.offsetWidth)) + 'px';
-      themeWindow.style.top = Math.max(0, Math.min(newTop, window.innerHeight - 40)) + 'px';
+    function doDrag(e) {
+        if (!dragWindow) return;
+        let newLeft = e.clientX - dragOffsetX;
+        let newTop = e.clientY - dragOffsetY;
+        
+        // Ограничение по границам экрана
+        newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - dragWindow.offsetWidth));
+        newTop = Math.max(0, Math.min(newTop, window.innerHeight - dragWindow.offsetHeight));
+        
+        dragWindow.style.left = newLeft + 'px';
+        dragWindow.style.top = newTop + 'px';
+    }
+
+    function stopDrag(e) {
+        dragWindow = null;
+        this.removeEventListener('pointermove', doDrag);
+        this.removeEventListener('pointerup', stopDrag);
+    }
+
+    // --- Корзина ---
+    document.getElementById('trash-bin').addEventListener('click', function() {
+        this.classList.add('trash-shake');
+        setTimeout(() => this.classList.remove('trash-shake'), 500);
     });
 
-    windowBar.addEventListener('pointerup', (e) => {
-      isDragging = false;
-      if (windowBar.hasPointerCapture(e.pointerId)) windowBar.releasePointerCapture(e.pointerId);
+    // --- Выключение ---
+    document.getElementById('btn-shutdown').addEventListener('click', function() {
+        shutdownDialog.classList.add('dialog-visible');
     });
 
-    trashBin.addEventListener('click', () => {
-      trashBin.classList.add('shake');
-      setTimeout(() => trashBin.classList.remove('shake'), 400);
-      showToast('Корзина пуста');
+    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
     });
 
-    powerBtn.addEventListener('click', () => powerModal.classList.add('open'));
-    powerCancel.addEventListener('click', () => powerModal.classList.remove('open'));
-
-    powerConfirm.addEventListener('click', () => {
-      powerModal.classList.remove('open');
-      hideAllWindows();
-      showArcade();
-      setTimeout(() => arcadeScreen.classList.add('closing'), 400);
-      setTimeout(() => {
-        arcadeScreen.classList.remove('active', 'closing');
-        errorScreen.classList.add('open');
-      }, 1200);
+    document.getElementById('btn-confirm-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+        closeAllWindows();
+        closeMenu();
+        
+        // Сначала показываем автомат (имитация)
+        desktopScreen.classList.remove('active');
+        arcadeScreen.classList.add('active');
+        
+        // Затем "выключаем" экран
+        setTimeout(() => {
+            arcadeScreen.classList.remove('active');
+            errorScreen.classList.add('error-visible');
+        }, 800);
     });
 
-    reloadBtn.addEventListener('click', () => location.reload());
-    function hideAllWindows() { themeWindow.classList.remove('open'); }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideAllWindows(); });
-
-  </script>
+</script>
 </body>
 </html>
