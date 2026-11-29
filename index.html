@@ -289,52 +289,131 @@
         </button>
     </div>
 
-    <!-- Окна тем -->
+    <!-- ==================== ОКНА ТЕМ ==================== -->
+    <!-- 1. День рождения -->
     <div class="theme-window" id="window-birthday">
-        <div class="window-titlebar"><span class="window-title">🎂 birthday.txt</span><button class="window-close" data-window="window-birthday">✕</button></div>
+        <div class="window-titlebar">
+            <span class="window-title">🎂 birthday.exe</span>
+            <button class="window-close" data-window="window-birthday">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">CARD</span>
+            <div class="toolbar-address">C:\ELF-OS\Celebration\HBD.txt</div>
+        </div>
         <div class="window-content">
             <h2>🎉 С Днём Рождения! 🎉</h2>
-            <p>Сегодня особенный день, и этот маленький автомат создан специально для тебя!</p>
-            <p>Пусть этот год принесёт тебе столько радости, сколько звёздочек на этом экране ✦✦✦</p>
+            <div class="bday-card">
+                <!-- Заглушка под будущий портрет Элизии -->
+                <div class="bday-portrait-frame" id="elysia-portrait-slot">
+                    <div class="bday-portrait-placeholder">🧚‍♀️</div>
+                    <div class="bday-portrait-caption">ELYSIA<br>PORTRAIT</div>
+                </div>
+                <div class="bday-text-area">
+                    <p>Сегодня особенный день, и этот маленький игровой автомат создан специально для тебя!</p>
+                    <p>Пусть этот год принесёт столько радости, тепла и чудес, сколько звёздочек на этом экране ✦</p>
+                </div>
+            </div>
             <div class="window-decoration"><span>🎂</span><span>🎈</span><span>🎁</span><span>✨</span><span>🌸</span></div>
         </div>
     </div>
 
+    <!-- 2. Воспоминания -->
     <div class="theme-window" id="window-memories">
-        <div class="window-titlebar"><span class="window-title">📸 memories.log</span><button class="window-close" data-window="window-memories">✕</button></div>
+        <div class="window-titlebar">
+            <span class="window-title">📸 memories.log</span>
+            <button class="window-close" data-window="window-memories">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">LOG</span>
+            <div class="toolbar-address">C:\ELF-OS\Archive\Memories</div>
+        </div>
         <div class="window-content">
-            <h2>📸 Воспоминания</h2>
-            <p>Здесь скоро появятся самые тёплые моменты...</p>
-            <p class="placeholder-text">[ раздел в разработке ]</p>
+            <h2>📸 Тёплые воспоминания</h2>
+            <div class="retro-card">
+                <div class="retro-card-title">★ МОМЕНТ #01 — [Впиши дату]</div>
+                <p>Здесь можно описать вашу первую встречу или любимую совместную историю.</p>
+            </div>
+            <div class="pixel-divider"></div>
+            <div class="retro-card">
+                <div class="retro-card-title">★ МОМЕНТ #02 — [Впиши дату]</div>
+                <p>А сюда добавить ещё одно яркое воспоминание или смешную цитату.</p>
+            </div>
         </div>
     </div>
 
+    <!-- 3. Пожелания -->
     <div class="theme-window" id="window-wishes">
-        <div class="window-titlebar"><span class="window-title">💌 wishes.md</span><button class="window-close" data-window="window-wishes">✕</button></div>
+        <div class="window-titlebar">
+            <span class="window-title">💌 wishes.md</span>
+            <button class="window-close" data-window="window-wishes">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">TXT</span>
+            <div class="toolbar-address">C:\ELF-OS\Heart\Wishes.md</div>
+        </div>
         <div class="window-content">
-            <h2>💌 Пожелания</h2>
-            <p>Здесь будут самые искренние слова...</p>
-            <p class="placeholder-text">[ раздел в разработке ]</p>
+            <h2>💌 Мои пожелания</h2>
+            <ul class="wish-list">
+                <li>Пусть каждый день приносит повод для искренней улыбки</li>
+                <li>Вдохновения, лёгкости и исполнения самых заветных желаний</li>
+                <li>[Сюда легко добавить твоё личное пожелание]</li>
+            </ul>
         </div>
     </div>
 
+    <!-- 4. Музыка (Пиксельный мини-плеер) -->
     <div class="theme-window" id="window-music">
-        <div class="window-titlebar"><span class="window-title">🎵 music.wav</span><button class="window-close" data-window="window-music">✕</button></div>
+        <div class="window-titlebar">
+            <span class="window-title">🎵 music.wav</span>
+            <button class="window-close" data-window="window-music">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">WAV</span>
+            <div class="toolbar-address">C:\ELF-OS\Audio\Elf_Player.exe</div>
+        </div>
         <div class="window-content">
-            <h2>🎵 Музыка</h2>
-            <p>Плейлист для настроения скоро будет здесь!</p>
-            <p class="placeholder-text">[ раздел в разработке ]</p>
+            <h2>🎵 ELF-Player v1.0</h2>
+            <div class="retro-player" id="retro-player">
+                <div class="player-display">
+                    <div class="track-info">
+                        <div class="track-status" id="player-status">■ PAUSED</div>
+                        <div class="track-name" id="track-name">01. Pink_Arcade_Theme.wav</div>
+                    </div>
+                    <div class="equalizer">
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                    </div>
+                </div>
+                <div class="player-controls">
+                    <button class="player-btn" id="btn-prev-track" aria-label="Назад">⏮</button>
+                    <button class="player-btn" id="btn-play-pause" aria-label="Играть / Пауза">▶ PLAY</button>
+                    <button class="player-btn" id="btn-next-track" aria-label="Вперёд">⏭</button>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- 5. Новый год (Секретная тема) -->
     <div class="theme-window" id="window-newyear">
-        <div class="window-titlebar"><span class="window-title">❄️ newyear.exe</span><button class="window-close" data-window="window-newyear">✕</button></div>
+        <div class="window-titlebar">
+            <span class="window-title">❄️ newyear.exe</span>
+            <button class="window-close" data-window="window-newyear">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">SECRET</span>
+            <div class="toolbar-address">C:\ELF-OS\Hidden\Winter_Magic.exe</div>
+        </div>
         <div class="window-content">
-            <h2>❄️ С Новым Годом! ✨</h2>
-            <p>Секретная тема активирована!</p>
-            <p class="placeholder-text">[ раздел в разработке ]</p>
+            <h2>❄️ Секретный зимний файл ✨</h2>
+            <div class="retro-card">
+                <div class="retro-card-title">✧ СЮРПРИЗ ОТКРЫТ ✧</div>
+                <p>Ты нашла тайную тему! Пусть даже в холодные дни на душе всегда будет уютно и волшебно.</p>
+            </div>
         </div>
     </div>
+    <!-- ==================== КОНЕЦ ОКОН ТЕМ ==================== -->
 
     <!-- Диалог выключения -->
     <div class="dialog-overlay" id="shutdown-dialog">
