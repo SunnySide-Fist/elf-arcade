@@ -606,6 +606,14 @@
         setTimeout(() => this.classList.remove('trash-shake'), 500);
     });
 
+    // --- Выключение ---
+    document.getElementById('btn-shutdown').addEventListener('click', function() {
+        shutdownDialog.classList.add('dialog-visible');
+    });
+
+    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+    });
         document.getElementById('btn-confirm-exit').addEventListener('click', function() {
         shutdownDialog.classList.remove('dialog-visible');
         closeAllWindows();
