@@ -425,27 +425,28 @@ button {
 @keyframes errorPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 .error-title { font-family: var(--font-pixel); font-size: 18px; color: #FF4444; margin-bottom: 16px; text-shadow: 0 0 10px #FF4444; }
 .error-text { font-family: var(--font-pixel); font-size: 10px; color: #CC8888; margin-bottom: 8px; }
-.error-retry-btn {
+.error-screen .error-retry-btn {
+    display: inline-block;
     margin-top: 32px;
     padding: 12px 24px;
     font-family: var(--font-pixel);
     font-size: 9px;
     color: #FF8888;
-    background: #2A1018;
+    background-color: #2A1018;
     border: 3px solid #FF4444;
     box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
     cursor: pointer;
-    transition: transform 0.1s, background 0.2s, color 0.2s;
+    transition: transform 0.1s, background-color 0.2s, color 0.2s;
     animation: hintBlink 1.5s ease-in-out infinite;
 }
 
-.error-retry-btn:hover {
-    background: #FF4444;
+.error-screen .error-retry-btn:hover {
+    background-color: #FF4444;
     color: #FFFFFF;
-    animation: none; /* Останавливаем мигание при наведении */
+    animation: none;
 }
 
-.error-retry-btn:active {
+.error-screen .error-retry-btn:active {
     transform: translate(2px, 2px);
     box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
 }
