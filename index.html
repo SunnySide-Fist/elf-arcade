@@ -222,8 +222,10 @@
             </svg>
             <span>MENU</span>
         </button>
-        <div class="top-bar-title">♡ ELF-OS v1.0 ♡</div>
-    </div>
+        <div class="top-bar-right">
+            <div class="top-bar-title">♡ ELF-OS v1.0 ♡</div>
+            <div class="top-clock" id="os-clock">00:00</div>
+        </div>
 
     <!-- Выдвижное меню тем -->
     <div class="slide-menu" id="slide-menu">
@@ -406,6 +408,13 @@
             <div class="toolbar-address">C:\ELF-OS\Hidden\Winter_Magic.exe</div>
         </div>
         <div class="window-content">
+            <div class="snowflakes-layer" aria-hidden="true">
+                <span class="snowflake">❄</span>
+                <span class="snowflake">✦</span>
+                <span class="snowflake">❄</span>
+                <span class="snowflake">✦</span>
+                <span class="snowflake">❄</span>
+            </div>
             <h2>❄️ Секретный зимний файл ✨</h2>
             <div class="retro-card">
                 <div class="retro-card-title">✧ СЮРПРИЗ ОТКРЫТ ✧</div>
@@ -784,6 +793,18 @@
         }
     });
 
+        // --- Живые пиксельные часы в верхней панели ---
+    function updateOSClock() {
+        const clockEl = document.getElementById('os-clock');
+        if (!clockEl) return;
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        clockEl.textContent = hours + ':' + minutes;
+    }
+    updateOSClock();
+    setInterval(updateOSClock, 15000);
+    
 </script>
 </body>
 </html>
