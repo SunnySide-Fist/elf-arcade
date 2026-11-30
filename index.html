@@ -699,11 +699,25 @@
         void elysiaHelper.offsetWidth;
         elysiaHelper.classList.add('is-happy');
 
-        // 2. Через 0.9 сек чиби прячется, появляется Элизия в полный рост
+         // 2. Через 0.9 сек чиби прячется, большая Элизия прилипает прямо к окну
         winterTimers.push(setTimeout(() => {
             elysiaHelper.style.opacity = '0';
             elysiaHelper.style.pointerEvents = 'none';
-            fullText.textContent = "Чего подглядываем? Число видел на календаре? 👀❄";
+
+            // Ставим большую Элизию прямо поверх зимнего окна
+            const winRect = nyWin.getBoundingClientRect();
+            let leftPos = winRect.left + (winRect.width / 2) - 135;
+            let topPos = winRect.top - 25;
+
+            leftPos = Math.max(8, Math.min(leftPos, window.innerWidth - 280));
+            topPos = Math.max(42, Math.min(topPos, window.innerHeight - 360));
+
+            fullScene.style.left = leftPos + 'px';
+            fullScene.style.top = topPos + 'px';
+            fullScene.style.right = 'auto';
+            fullScene.style.bottom = 'auto';
+
+            fullText.textContent = "Чего подглядываем? Число видел на календаре? ❄";
             fullScene.classList.add('active');
         }, 900));
 
@@ -786,6 +800,24 @@
         elysiaHelper.style.pointerEvents = 'auto';
     }
 
+    // --- Перетаскивание окон (Pointer Events) ---
+    let dragWindow = null;
+    let dragOffsetX = 0, dragOffsetY = 0;
+
+    document.querySelectorAll('.window-titlebar').forEach(function(titlebar) {
+        titlebar.addEventListener('pointerdown', function(e) {
+            if (e.target.closest('.window-close')) return;
+            dragWindow = this.closest('.theme-window');
+            const rect = dragWindow.getBoundingClientRect();
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+            
+            this.setPointerCapture(e.pointerId);
+            this.addEventListener('pointermove', doDrag);
+            this.addEventListener('pointerup', stopDrag);
+        });
+    });
+    
     function doDrag(e) {
         if (!dragWindow) return;
         let newLeft = e.clientX - dragOffsetX;
