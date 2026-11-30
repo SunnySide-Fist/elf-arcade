@@ -884,14 +884,82 @@
     }
 
     // Клик по самой Элизии
-    elysiaSprite.addEventListener('click', function() {
-        const phrases = [
-            "Хи-хи, щекотно! С днём рождения ещё раз! 🌸",
-            "Нужна помощь? Открой любую папку на рабочем столе ✨",
-            "Какой чудесный день, правда? ♡"
-        ];
-        const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
-        triggerElysiaHappy(randomPhrase);
+    // --- Перетаскивание Элизии по экрану и клик ---
+    let isDraggingElysia = false;
+    let hasMovedElysia = false;
+    let elysiaStartX = 0, elysiaStartY = 0;
+    let elysiaInitialLeft = 0, elysiaInitialTop = 0;
+
+    elysiaSprite.addEventListener('pointerdown', function(e) {
+        e.preventDefault();
+        isDraggingElysia = true;
+        hasMovedElysia = false;
+
+        const rect = elysiaHelper.getBoundingClientRect();
+        elysiaStartX = e.clientX;
+        elysiaStartY = e.clientY;
+        elysiaInitialLeft = rect.left;
+        elysiaInitialTop = rect.top;
+
+        // Переключаем позиционирование с bottom/right на left/top для свободного движения
+        elysiaHelper.style.left = rect.left + 'px';
+        elysiaHelper.style.top = rect.top + 'px';
+        elysiaHelper.style.right = 'auto';
+        elysiaHelper.style.bottom = 'auto';
+
+        elysiaHelper.classList.add('is-dragging');
+        elysiaSprite.setPointerCapture(e.pointerId);
+    });
+
+    elysiaSprite.addEventListener('pointermove', function(e) {
+        if (!isDraggingElysia) return;
+
+        const dx = e.clientX - elysiaStartX;
+        const dy = e.clientY - elysiaStartY;
+
+        // Считаем это перетаскиванием, только если сдвинули больше чем на 5 пикселей
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+            hasMovedElysia = true;
+        }
+
+        if (hasMovedElysia) {
+            let newLeft = elysiaInitialLeft + dx;
+            let newTop = elysiaInitialTop + dy;
+
+            // Не даём утащить персонажа за границы экрана
+            newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - elysiaHelper.offsetWidth));
+            newTop = Math.max(40, Math.min(newTop, window.innerHeight - elysiaHelper.offsetHeight - 36));
+
+            elysiaHelper.style.left = newLeft + 'px';
+            elysiaHelper.style.top = newTop + 'px';
+        }
+    });
+
+        elysiaSprite.addEventListener('pointerup', function(e) {
+        if (!isDraggingElysia) return;
+        isDraggingElysia = false;
+        elysiaHelper.classList.remove('is-dragging');
+        elysiaSprite.releasePointerCapture(e.pointerId);
+
+        // Если это был обычный короткий клик (без перетаскивания) — радуемся
+        if (!hasMovedElysia) {
+            const phrases = [
+                "Хи-хи, щекотно! С днём рождения ещё раз! 🌸",
+                "Нужна помощь? Открой любую папку на рабочем столе ✨",
+                "Какой чудесный день, правда? ♡"
+            ];
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            triggerElysiaHappy(randomPhrase);
+        } else {
+            // Реакция после перетаскивания (3 фразы на выбор)
+            const dragPhrases = [
+                "Ой, я неудобно стою? Извини! 🌸",
+                "Вжух! Теперь отсюда всё гораздо лучше видно ✨",
+                "Хе-хе, спасибо, что перенёс меня на новое местечко! ♡"
+            ];
+            const randomDragPhrase = dragPhrases[Math.floor(Math.random() * dragPhrases.length)];
+            showElysiaSpeech([randomDragPhrase]);
+        }
     });
 
     // Реакция на открытие папок и пунктов меню
