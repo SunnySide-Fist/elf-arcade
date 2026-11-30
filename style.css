@@ -803,10 +803,12 @@ button {
     position: fixed;
     bottom: 52px;
     right: 85px;
+    width: 115px;
+    height: 115px;
     z-index: 150;
-    display: none !important; /* Жестко скрыта по умолчанию везде */
-    flex-direction: column;
+    display: none !important;
     align-items: center;
+    justify-content: center;
     user-select: none;
     touch-action: none;
     animation: elysiaFloat 4s ease-in-out infinite;
@@ -857,14 +859,17 @@ body:has(#desktop-screen.active) .elysia-helper {
 
 /* Розовое пиксельное диалоговое облачко над головой */
 .elysia-bubble {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 8px;
     background: linear-gradient(180deg, #FFF5F5 0%, #F8E9EA 100%);
     border: 3px solid var(--pink-bright);
     box-shadow: 0 0 0 2px var(--pink-dark), 4px 4px 0px rgba(92, 61, 74, 0.2);
     padding: 8px 10px;
-    margin-bottom: 8px;
     width: 220px;
     max-width: 65vw;
-    position: relative;
     display: none;
 }
 
@@ -874,8 +879,8 @@ body:has(#desktop-screen.active) .elysia-helper {
 }
 
 @keyframes bubblePop {
-    from { transform: scale(0.85); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .elysia-bubble-text {
@@ -1117,6 +1122,8 @@ html, body, .screen {
     .elysia-helper {
         bottom: 46px;
         right: 68px;
+        width: 90px; 
+        height: 90px;
     }
     .elysia-sprite {
         width: 90px;
@@ -1130,8 +1137,20 @@ html, body, .screen {
         font-size: 13px;
     }
 
-.elysia-full-scene { right: 50%; transform: translateX(50%); } 
-    .elysia-full-img { height: 270px; }
+    .elysia-full-scene {
+        left: 50% !important;
+        right: auto !important;
+        bottom: 42px !important;
+        top: auto !important;
+        transform: translateX(-50%);
+    }
+    .elysia-full-img {
+        height: 230px;
+    }
+    .elysia-full-bubble {
+        width: 86vw;
+        max-width: 310px;
+    }
     
 } /* <-- Это закрывающая скобка блока @media (max-width: 640px) */
 
