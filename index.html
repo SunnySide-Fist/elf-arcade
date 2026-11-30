@@ -1014,13 +1014,30 @@
     let happyTimeout;
     let speechAutoTimeout; // Таймер для автоматического исчезновения облачка
 
+    // Авто-выравнивание облачка, чтобы на телефоне не уходило за левый и правый края
+    function adjustBubblePosition() {
+        elysiaBubble.style.left = '50%';
+        elysiaBubble.style.transform = 'translateX(-50%)';
+
+        const rect = elysiaBubble.getBoundingClientRect();
+        const padding = 10;
+
+        if (rect.left < padding) {
+            elysiaBubble.style.left = '0px';
+            elysiaBubble.style.transform = `translateX(${padding - elysiaHelper.getBoundingClientRect().left}px)`;
+        } else if (rect.right > window.innerWidth - padding) {
+            const overflowRight = rect.right - (window.innerWidth - padding);
+            elysiaBubble.style.transform = `translateX(calc(-50% - ${overflowRight}px))`;
+        }
+    }
+
     // Показать текст в облачке (с авто-перелистыванием и авто-исчезновением)
     function showElysiaSpeech(pagesArray, durationPerSlide = 4500) {
         clearTimeout(speechAutoTimeout);
         currentDialogue = pagesArray;
         dialogueStep = 0;
-        renderDialogueStep(durationPerSlide);
         elysiaBubble.classList.add('visible');
+        renderDialogueStep(durationPerSlide);
     }
 
     function renderDialogueStep(durationPerSlide = 4500) {
@@ -1034,6 +1051,8 @@
             elysiaNextBtn.style.display = 'inline-block';
             elysiaNextBtn.textContent = 'Ок ♡';
         }
+
+        adjustBubblePosition();
 
         // Автоматически переходим на следующую фразу или прячем облачко
         speechAutoTimeout = setTimeout(() => {
