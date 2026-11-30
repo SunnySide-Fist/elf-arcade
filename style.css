@@ -763,9 +763,20 @@ body:has(#desktop-screen.active) .elysia-helper {
     width: 115px;
     height: 115px;
     object-fit: contain;
-    cursor: pointer;
+    cursor: grab;
+    -webkit-user-drag: none; /* Запрещаем стандартное перетаскивание картинки браузером */
     filter: drop-shadow(3px 3px 0px rgba(184, 107, 139, 0.35));
     transition: transform 0.2s ease;
+}
+
+.elysia-helper.is-dragging {
+    animation: none; /* На время перетаскивания ставим левитацию на паузу, чтобы не дёргалась */
+    z-index: 250;
+}
+
+.elysia-helper.is-dragging .elysia-sprite {
+    cursor: grabbing;
+    transform: scale(1.06);
 }
 
 /* Подпрыгивание при радости */
