@@ -688,6 +688,7 @@ button {
     0% { transform: translateY(-10px); opacity: 0.8; }
     100% { transform: translateY(240px); opacity: 0; }
 }
+
 /* ==================== КОНЕЦ БЛОКА ОКОН ==================== */
 
 /* Диалог и Ошибка */
