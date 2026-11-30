@@ -522,26 +522,32 @@ button {
 /* --- Открытка: День рождения --- */
 .bday-card {
     display: flex;
-    gap: 16px;
+    flex-direction: column;
+    gap: 12px;
     align-items: center;
     background: var(--white);
     border: 3px dashed var(--pink-bright);
-    padding: 14px;
+    padding: 12px;
 }
 .bday-portrait-frame {
-    width: 130px;
-    height: 150px;
-    flex-shrink: 0;
+    width: 100%;
+    max-width: 340px;
     background: var(--pink-light);
     border: 4px solid var(--pink-dark);
-    box-shadow: 3px 3px 0px var(--pink-pastel);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 6px;
+    box-shadow: 4px 4px 0px var(--pink-pastel);
+    overflow: hidden;
+    line-height: 0;
 }
+.bday-portrait-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.bday-text-area {
+    width: 100%;
+    text-align: center;
+}
+
 .bday-portrait-placeholder { font-size: 42px; margin-bottom: 6px; }
 .bday-portrait-caption {
     font-family: var(--font-pixel);
