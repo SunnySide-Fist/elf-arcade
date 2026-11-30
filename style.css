@@ -1012,11 +1012,6 @@ html, body, .screen {
         flex-direction: column;
         text-align: center;
     }
-    .bday-portrait-frame {
-        width: 110px;
-        height: 125px;
-    }
-    
         /* Элизия на экране смартфона */
     .elysia-helper {
         bottom: 46px;
