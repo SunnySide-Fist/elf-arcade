@@ -834,17 +834,21 @@
     let currentDialogue = [];
     let dialogueStep = 0;
     let happyTimeout;
+    let speechAutoTimeout; // Таймер для автоматического исчезновения облачка
 
-    // Показать текст в облачке (с листанием, если страниц несколько)
-    function showElysiaSpeech(pagesArray) {
+    // Показать текст в облачке (с авто-перелистыванием и авто-исчезновением)
+    function showElysiaSpeech(pagesArray, durationPerSlide = 4500) {
+        clearTimeout(speechAutoTimeout);
         currentDialogue = pagesArray;
         dialogueStep = 0;
-        renderDialogueStep();
+        renderDialogueStep(durationPerSlide);
         elysiaBubble.classList.add('visible');
     }
 
-    function renderDialogueStep() {
+    function renderDialogueStep(durationPerSlide = 4500) {
+        clearTimeout(speechAutoTimeout);
         elysiaText.textContent = currentDialogue[dialogueStep];
+
         if (dialogueStep < currentDialogue.length - 1) {
             elysiaNextBtn.style.display = 'inline-block';
             elysiaNextBtn.textContent = 'Далее ▶';
@@ -852,10 +856,21 @@
             elysiaNextBtn.style.display = 'inline-block';
             elysiaNextBtn.textContent = 'Ок ♡';
         }
+
+        // Автоматически переходим на следующую фразу или прячем облачко
+        speechAutoTimeout = setTimeout(() => {
+            if (dialogueStep < currentDialogue.length - 1) {
+                dialogueStep++;
+                renderDialogueStep(durationPerSlide);
+            } else {
+                elysiaBubble.classList.remove('visible');
+            }
+        }, durationPerSlide);
     }
 
     elysiaNextBtn.addEventListener('click', function(e) {
         e.stopPropagation();
+        clearTimeout(speechAutoTimeout);
         if (dialogueStep < currentDialogue.length - 1) {
             dialogueStep++;
             renderDialogueStep();
