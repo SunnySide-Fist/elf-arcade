@@ -689,6 +689,64 @@ button {
     100% { transform: translateY(240px); opacity: 0; }
 }
 
+/* --- Железная рольставня (как закрытие магазина) для зимнего окна --- */
+.winter-lock-overlay {
+    position: absolute;
+    inset: 0;
+    /* Полосатая металлическая шторка */
+    background: repeating-linear-gradient(
+        180deg,
+        #5C6475 0px,
+        #5C6475 14px,
+        #3E4554 14px,
+        #3E4554 18px
+    );
+    border-top: 6px solid #2A303D;
+    border-bottom: 8px solid #2A303D;
+    box-shadow: inset 0 -6px 0 #7E8799, 0 6px 12px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    text-align: center;
+    padding: 12px;
+    /* Плавное опускание рольставни сверху вниз */
+    animation: shutterDrop 0.55s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes shutterDrop {
+    0% { transform: translateY(-100%); }
+    80% { transform: translateY(4px); }
+    100% { transform: translateY(0); }
+}
+
+.winter-lock-icon {
+    font-size: 32px;
+    background: #2A303D;
+    border: 3px solid #9BA4B5;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.4);
+    animation: lockHang 1.8s ease-in-out infinite;
+}
+
+@keyframes lockHang {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-7deg); }
+    75% { transform: rotate(7deg); }
+}
+
+.winter-lock-text {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    color: #FFFFFF;
+    background: rgba(26, 32, 44, 0.85);
+    border: 2px solid #9BA4B5;
+    padding: 6px 10px;
+    line-height: 1.5;
+}
+
 /* ==================== КОНЕЦ БЛОКА ОКОН ==================== */
 
 /* Диалог и Ошибка */
@@ -858,8 +916,6 @@ body:has(#desktop-screen.active) .elysia-helper {
 /* --- Полноростовая Элизия (сценка для зимнего окна) --- */
 .elysia-full-scene {
     position: fixed;
-    bottom: 36px;
-    right: 20px;
     z-index: 450;
     display: none;
     flex-direction: column;
