@@ -908,17 +908,8 @@
         setTimeout(() => this.classList.remove('trash-shake'), 500);
     });
 
-   // --- Выключение ---
-    document.getElementById('btn-shutdown').addEventListener('click', function() {
-        shutdownDialog.classList.add('dialog-visible');
-    });
-
-    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
-        shutdownDialog.classList.remove('dialog-visible');
-    });
-
-    document.getElementById('btn-confirm-exit').addEventListener('click', function() {
-        shutdownDialog.classList.remove('dialog-visible');
+    // --- Выключение (с паникой и прощанием Элизии) ---
+    function executeSystemShutdown() {
         closeAllWindows();
         closeMenu();
 
@@ -936,6 +927,54 @@
             arcadeScreen.classList.remove('active', 'closing');
             errorScreen.classList.add('error-visible');
         }, 1200);
+    }
+
+    document.getElementById('btn-shutdown').addEventListener('click', function() {
+        shutdownDialog.classList.add('dialog-visible');
+
+        // Если Элизия не выброшена в корзину — включает панику!
+        if (!isElysiaDeleted) {
+            clearTimeout(happyTimeout);
+            elysiaSprite.src = 'images/elysia-panic.png';
+            elysiaHelper.classList.remove('is-happy', 'is-angry', 'is-thinking');
+            elysiaHelper.classList.add('is-panic');
+
+            // Подвигаем её ближе к левому нижнему углу, чтобы точно не перекрывалась диалогом на телефоне
+            elysiaHelper.style.left = '16px';
+            elysiaHelper.style.bottom = '48px';
+            elysiaHelper.style.right = 'auto';
+            elysiaHelper.style.top = 'auto';
+
+            showElysiaSpeech(["А-а-а! Ты правда хочешь выключить систему?! 💦"], 10000);
+        }
+    });
+
+    document.getElementById('btn-cancel-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+
+        if (!isElysiaDeleted) {
+            elysiaHelper.classList.remove('is-panic');
+            triggerElysiaHappy("Фух, слава богу! Не пугай меня так больше ♡");
+        }
+    });
+
+    document.getElementById('btn-confirm-exit').addEventListener('click', function() {
+        shutdownDialog.classList.remove('dialog-visible');
+
+        // Если Элизию уже выбросили в корзину — выключаем сразу
+        if (isElysiaDeleted) {
+            executeSystemShutdown();
+            return;
+        }
+
+        // Прощание Элизии перед выключением
+        elysiaHelper.classList.remove('is-panic');
+        elysiaSprite.src = 'images/elysia-happy.png';
+        showElysiaSpeech(["Пока-пока! Ещё раз с днём рождения, солнышко! 🌸♡"], 1600);
+
+        setTimeout(() => {
+            executeSystemShutdown();
+        }, 1600);
     });
 
         // --- Закрытие по клавише Esc ---
