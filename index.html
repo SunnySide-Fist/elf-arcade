@@ -457,6 +457,20 @@
         </div>
     </div>
 
+        <!-- Диалог удаления Элизии в корзину -->
+    <div class="dialog-overlay" id="trash-dialog">
+        <div class="dialog-box">
+            <div class="dialog-titlebar"><span>🗑 recycle_bin.exe</span></div>
+            <div class="dialog-content">
+                <p>Ты уверен? Удалить Элизию в корзину?</p>
+                <div class="dialog-buttons">
+                    <button class="dialog-btn" id="btn-confirm-trash" style="background:#CC4455;border-color:#992233;color:#FFF;">Выбросить</button>
+                    <button class="dialog-btn" id="btn-cancel-trash" style="background:var(--pink-pastel);border-color:var(--pink-dark);color:var(--text-dark);">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== ПЕРСОНАЖ ЭЛИЗИЯ ==================== -->
     <div class="elysia-helper" id="elysia-helper">
         <div class="elysia-bubble" id="elysia-bubble">
@@ -620,6 +634,13 @@
             arcadeScreen.classList.remove('active', 'fade-out');
             desktopScreen.classList.add('active');
             resetArcade();
+
+            // Возвращаем Элизию, если её раньше удаляли в корзину
+            isElysiaDeleted = false;
+            elysiaHelper.style.removeProperty('display');
+            elysiaSprite.src = 'images/elysia-idle.png';
+            elysiaHelper.classList.remove('is-angry', 'is-happy');
+
             // Приветствие Элизии при входе
             setTimeout(() => showElysiaSpeech(welcomePages), 400);
         }, 600);
@@ -1015,12 +1036,35 @@
         }, 1600);
     }
 
-    // Клик по самой Элизии
-    // --- Перетаскивание Элизии по экрану и клик ---
+    // --- Перетаскивание Элизии по экрану, клик и корзина ---
     let isDraggingElysia = false;
     let hasMovedElysia = false;
     let elysiaStartX = 0, elysiaStartY = 0;
     let elysiaInitialLeft = 0, elysiaInitialTop = 0;
+
+    const trashBin = document.getElementById('trash-bin');
+    const trashDialog = document.getElementById('trash-dialog');
+    let trashHoverTimer = null;
+    let isElysiaDeleted = false;
+
+    // Проверка, наведена ли Элизия на корзину
+    function isOverTrash() {
+        const eRect = elysiaHelper.getBoundingClientRect();
+        const tRect = trashBin.getBoundingClientRect();
+        return !(
+            eRect.right < tRect.left + 10 ||
+            eRect.left > tRect.right - 10 ||
+            eRect.bottom < tRect.top + 10 ||
+            eRect.top > tRect.bottom - 10
+        );
+    }
+
+    // Сброс подсветки и таймера удержания
+    function stopTrashHold() {
+        clearTimeout(trashHoverTimer);
+        trashHoverTimer = null;
+        trashBin.classList.remove('trash-target');
+    }
 
     elysiaSprite.addEventListener('pointerdown', function(e) {
         e.preventDefault();
@@ -1033,7 +1077,6 @@
         elysiaInitialLeft = rect.left;
         elysiaInitialTop = rect.top;
 
-        // Переключаем позиционирование с bottom/right на left/top для свободного движения
         elysiaHelper.style.left = rect.left + 'px';
         elysiaHelper.style.top = rect.top + 'px';
         elysiaHelper.style.right = 'auto';
@@ -1044,12 +1087,11 @@
     });
 
     elysiaSprite.addEventListener('pointermove', function(e) {
-        if (!isDraggingElysia) return;
+        if (!isDraggingElysia || isElysiaDeleted) return;
 
         const dx = e.clientX - elysiaStartX;
         const dy = e.clientY - elysiaStartY;
 
-        // Считаем это перетаскиванием, только если сдвинули больше чем на 5 пикселей
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
             hasMovedElysia = true;
         }
@@ -1058,22 +1100,46 @@
             let newLeft = elysiaInitialLeft + dx;
             let newTop = elysiaInitialTop + dy;
 
-            // Не даём утащить персонажа за границы экрана
             newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - elysiaHelper.offsetWidth));
             newTop = Math.max(40, Math.min(newTop, window.innerHeight - elysiaHelper.offsetHeight - 36));
 
             elysiaHelper.style.left = newLeft + 'px';
             elysiaHelper.style.top = newTop + 'px';
+
+            // Если задержали над корзиной
+            if (isOverTrash()) {
+                trashBin.classList.add('trash-target');
+                if (!trashHoverTimer) {
+                    elysiaSprite.src = 'images/elysia-angry.png';
+                    elysiaHelper.classList.add('is-angry');
+                    showElysiaSpeech(["Эй!! Ты что задумал?! Положи на место! 💢"], 3000);
+
+                    trashHoverTimer = setTimeout(() => {
+                        isDraggingElysia = false;
+                        elysiaHelper.classList.remove('is-dragging');
+                        trashBin.classList.remove('trash-target');
+                        try { elysiaSprite.releasePointerCapture(e.pointerId); } catch(err) {}
+                        trashDialog.classList.add('dialog-visible');
+                    }, 800);
+                }
+            } else {
+                if (trashHoverTimer) {
+                    stopTrashHold();
+                    elysiaSprite.src = 'images/elysia-idle.png';
+                    elysiaHelper.classList.remove('is-angry');
+                }
+            }
         }
     });
 
-        elysiaSprite.addEventListener('pointerup', function(e) {
+    elysiaSprite.addEventListener('pointerup', function(e) {
         if (!isDraggingElysia) return;
         isDraggingElysia = false;
         elysiaHelper.classList.remove('is-dragging');
-        elysiaSprite.releasePointerCapture(e.pointerId);
+        stopTrashHold();
+        try { elysiaSprite.releasePointerCapture(e.pointerId); } catch(err) {}
 
-        // Если это был обычный короткий клик (без перетаскивания) — радуемся
+        // Обычный короткий клик — радуемся
         if (!hasMovedElysia) {
             const phrases = [
                 "Хи-хи, щекотно! С днём рождения ещё раз! 🌸",
@@ -1082,18 +1148,55 @@
             ];
             const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
             triggerElysiaHappy(randomPhrase);
-        } else {
-            // Реакция после перетаскивания (3 фразы на выбор)
-            const dragPhrases = [
-                "Ой, я неудобно стою? Извини! 🌸",
-                "Вжух! Теперь отсюда всё гораздо лучше видно ✨",
-                "Хе-хе, спасибо, что перенёс меня на новое местечко! ♡"
-            ];
-            const randomDragPhrase = dragPhrases[Math.floor(Math.random() * dragPhrases.length)];
-            showElysiaSpeech([randomDragPhrase]);
+            return;
         }
+
+        // Если отпустили раньше 0.8 сек — возвращаем обычный вид и фразу перемещения
+        elysiaSprite.src = 'images/elysia-idle.png';
+        elysiaHelper.classList.remove('is-angry');
+
+        const dragPhrases = [
+            "Ой, я неудобно стою? Извини! 🌸",
+            "Вжух! Теперь отсюда всё гораздо лучше видно ✨",
+            "Хе-хе, спасибо, что перенёс меня на новое местечко! ♡"
+        ];
+        const randomDragPhrase = dragPhrases[Math.floor(Math.random() * dragPhrases.length)];
+        showElysiaSpeech([randomDragPhrase]);
     });
-    
+
+    // Кнопка "Отмена" в диалоге корзины
+    document.getElementById('btn-cancel-trash').addEventListener('click', function() {
+        trashDialog.classList.remove('dialog-visible');
+        trashHoverTimer = null;
+
+        const tRect = trashBin.getBoundingClientRect();
+        const safeLeft = Math.max(12, tRect.left - elysiaHelper.offsetWidth - 16);
+        elysiaHelper.style.left = safeLeft + 'px';
+
+        showElysiaSpeech(["Хмпф! Вот и правильно, нечего меня в корзину пихать! 😤"], 3500);
+        clearTimeout(happyTimeout);
+        happyTimeout = setTimeout(() => {
+            elysiaSprite.src = 'images/elysia-idle.png';
+            elysiaHelper.classList.remove('is-angry');
+        }, 3000);
+    });
+
+    // Кнопка "Выбросить" в диалоге корзины — Элизия исчезает!
+    document.getElementById('btn-confirm-trash').addEventListener('click', function() {
+        trashDialog.classList.remove('dialog-visible');
+        trashHoverTimer = null;
+        isElysiaDeleted = true;
+
+        trashBin.classList.remove('trash-shake');
+        void trashBin.offsetWidth;
+        trashBin.classList.add('trash-shake');
+
+        showElysiaSpeech(["Н-ну и ладно! Сам теперь справляйся, бука! 💢"], 1800);
+
+        setTimeout(() => {
+            elysiaHelper.style.setProperty('display', 'none', 'important');
+        }, 1600);
+    });
 </script>
 </body>
 </html>
