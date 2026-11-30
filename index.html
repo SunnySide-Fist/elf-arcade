@@ -457,6 +457,29 @@
         <img src="images/elysia-idle.png" alt="Элизия" class="elysia-sprite" id="elysia-sprite">
     </div>
 
+    <!-- ==================== ПЕРСОНАЖ ЭЛИЗИЯ ==================== -->
+    <div class="elysia-helper" id="elysia-helper">
+        <div class="elysia-bubble" id="elysia-bubble">
+            <div class="elysia-bubble-text" id="elysia-text">hii!~</div>
+            <div class="elysia-bubble-footer">
+                <span class="elysia-name-tag">✧ ELYSIA ✧</span>
+                <button class="elysia-next-btn" id="elysia-next-btn">Далее ▶</button>
+            </div>
+        </div>
+        <img src="images/elysia-idle.png" alt="Элизия" class="elysia-sprite" id="elysia-sprite">
+    </div>
+
+    <!-- Полноростовая Элизия для зимней сценки -->
+    <div class="elysia-full-scene" id="elysia-full-scene">
+        <div class="elysia-full-bubble">
+            <div class="elysia-full-text" id="elysia-full-text">Чего подглядываем?</div>
+            <div class="elysia-bubble-footer">
+                <span class="elysia-name-tag">✧ ELYSIA ✧</span>
+            </div>
+        </div>
+        <img src="images/elysia-full.png" alt="Элизия" class="elysia-full-img">
+    </div>
+    
 </div> <!-- <-- ЗАКРЫВАЕТ #desktop-screen (если этот тег стоял выше Элизии, перенеси его сюда) -->
     
 <!-- Фейковая ошибка (ТЕПЕРЬ НА ОДНОМ УРОВНЕ С ЭКРАНАМИ) -->
@@ -654,51 +677,54 @@
         });
     });
 
-    // --- Особая сценка для секретного зимнего окна ---
+    // --- Особая сценка для секретного зимнего окна (с полноростовой Элизией) ---
+    let winterTimers = [];
+
     function triggerWinterScene() {
         const nyWin = document.getElementById('window-newyear');
-        if (!nyWin) return;
+        const fullScene = document.getElementById('elysia-full-scene');
+        const fullText = document.getElementById('elysia-full-text');
+        if (!nyWin || !fullScene) return;
 
-        // 1. Ставим Элизию в правый верхний/нижний уголок зимнего окна поверх него
-        const winRect = nyWin.getBoundingClientRect();
-        let targetLeft = winRect.right - 95;
-        let targetTop = winRect.top - 30;
+        // Очищаем предыдущие таймеры сценки, если окно открыли повторно
+        winterTimers.forEach(t => clearTimeout(t));
+        winterTimers = [];
+        clearTimeout(speechAutoTimeout);
+        elysiaBubble.classList.remove('visible');
 
-        // Ограничиваем, чтобы на телефоне она не ушла за край экрана
-        targetLeft = Math.max(10, Math.min(targetLeft, window.innerWidth - 125));
-        targetTop = Math.max(45, Math.min(targetTop, window.innerHeight - 150));
-
-        elysiaHelper.style.left = targetLeft + 'px';
-        elysiaHelper.style.top = targetTop + 'px';
-        elysiaHelper.style.right = 'auto';
-        elysiaHelper.style.bottom = 'auto';
-        elysiaHelper.style.zIndex = topZIndex + 10; // Поверх зимнего окна
-
-        // 2. Подпрыгивает и задумчиво смотрит
-        clearTimeout(happyTimeout);
-        elysiaSprite.src = 'images/elysia-idle.png';
+        // 1. Чиби подпрыгивает на своём текущем месте
+        elysiaHelper.style.opacity = '1';
+        elysiaHelper.style.pointerEvents = 'auto';
         elysiaHelper.classList.remove('is-happy', 'is-thinking');
         void elysiaHelper.offsetWidth;
-        elysiaHelper.classList.add('is-happy', 'is-thinking');
+        elysiaHelper.classList.add('is-happy');
 
-        // 3. Показываем диалог из 2 реплик
-        const winterDialog = [
-            "Чего подглядываем? Число видел на календаре? ❄",
-            "Я тоже очень любопытная, люблю открывать подарки раньше времени. Но если будешь проказничать, вместо подарков будет уголь, хе-хе! ✨"
-        ];
-        showElysiaSpeech(winterDialog, 4800);
+        // 2. Через 0.9 сек чиби прячется, появляется Элизия в полный рост
+        winterTimers.push(setTimeout(() => {
+            elysiaHelper.style.opacity = '0';
+            elysiaHelper.style.pointerEvents = 'none';
+            fullText.textContent = "Чего подглядываем? Число видел на календаре? 👀❄";
+            fullScene.classList.add('active');
+        }, 900));
 
-        // 4. Через 1.3 сек меняем задумчивость на хитрую счастливую версию
-        setTimeout(() => {
-            elysiaHelper.classList.remove('is-thinking');
-            elysiaSprite.src = 'images/elysia-happy.png';
-        }, 1300);
+        // 3. Вторая реплика
+        winterTimers.push(setTimeout(() => {
+            fullText.textContent = "Я тоже очень любопытная, люблю открывать подарки раньше времени. Но если будешь проказничать, вместо подарков будет уголь, хе-хе! ✨";
+        }, 4800));
 
-        // 5. Возвращаем обычный спрайт после окончания диалога
-        happyTimeout = setTimeout(() => {
-            elysiaSprite.src = 'images/elysia-idle.png';
+        // 4. Третья реплика перед закрытием
+        winterTimers.push(setTimeout(() => {
+            fullText.textContent = "Ну всё, не заставляй меня повторять дважды! 🎀";
+        }, 10000));
+
+        // 5. Сама закрывает тему, полноростовая исчезает, чиби возвращается на место
+        winterTimers.push(setTimeout(() => {
+            nyWin.classList.remove('window-open');
+            fullScene.classList.remove('active');
             elysiaHelper.classList.remove('is-happy');
-        }, 9500);
+            elysiaHelper.style.opacity = '1';
+            elysiaHelper.style.pointerEvents = 'auto';
+        }, 13000));
     }
     
     // --- Подъём активного окна наверх (z-index) ---
@@ -739,6 +765,14 @@
             e.stopPropagation();
             const windowId = this.getAttribute('data-window');
             document.getElementById(windowId).classList.remove('window-open');
+
+            // Если закрыли зимнее окно вручную — сразу убираем большую Элизию и возвращаем чиби
+            if (windowId === 'window-newyear') {
+                winterTimers.forEach(t => clearTimeout(t));
+                document.getElementById('elysia-full-scene').classList.remove('active');
+                elysiaHelper.style.opacity = '1';
+                elysiaHelper.style.pointerEvents = 'auto';
+            }
         });
     });
 
@@ -746,25 +780,11 @@
         document.querySelectorAll('.theme-window').forEach(function(w) {
             w.classList.remove('window-open');
         });
+        winterTimers.forEach(t => clearTimeout(t));
+        document.getElementById('elysia-full-scene').classList.remove('active');
+        elysiaHelper.style.opacity = '1';
+        elysiaHelper.style.pointerEvents = 'auto';
     }
-
-    // --- Перетаскивание окон (Pointer Events) ---
-    let dragWindow = null;
-    let dragOffsetX = 0, dragOffsetY = 0;
-
-    document.querySelectorAll('.window-titlebar').forEach(function(titlebar) {
-        titlebar.addEventListener('pointerdown', function(e) {
-            if (e.target.closest('.window-close')) return;
-            dragWindow = this.closest('.theme-window');
-            const rect = dragWindow.getBoundingClientRect();
-            dragOffsetX = e.clientX - rect.left;
-            dragOffsetY = e.clientY - rect.top;
-            
-            this.setPointerCapture(e.pointerId);
-            this.addEventListener('pointermove', doDrag);
-            this.addEventListener('pointerup', stopDrag);
-        });
-    });
 
     function doDrag(e) {
         if (!dragWindow) return;
