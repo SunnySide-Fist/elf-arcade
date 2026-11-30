@@ -896,6 +896,22 @@ body:has(#desktop-screen.active) .elysia-helper {
     75% { transform: translateX(5px) rotate(4deg); }
 }
 
+/* Паника при нажатии на кнопку выключения OFF */
+.elysia-helper.is-panic {
+    z-index: 550 !important; /* Поднимаем поверх тёмного фона диалога */
+    animation: none;
+}
+
+.elysia-helper.is-panic .elysia-sprite {
+    animation: elysiaPanicJump 0.35s ease-in-out infinite;
+}
+
+@keyframes elysiaPanicJump {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-14px) rotate(-5deg); }
+    75% { transform: translateY(-14px) rotate(5deg); }
+}
+
 /* Розовое пиксельное диалоговое облачко над головой */
 .elysia-bubble {
     position: absolute;
