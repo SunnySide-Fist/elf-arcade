@@ -912,6 +912,12 @@ body:has(#desktop-screen.active) .elysia-helper {
     75% { transform: translateY(-14px) rotate(5deg); }
 }
 
+/* Выравниваем облачко по левому краю Элизии во время паники, чтобы не обрезалось за экраном */
+.elysia-helper.is-panic .elysia-bubble {
+    left: 0;
+    transform: none;
+}
+
 /* Розовое пиксельное диалоговое облачко над головой */
 .elysia-bubble {
     position: absolute;
