@@ -634,14 +634,71 @@
     }
 
     // --- Папки и Меню ---
-    document.querySelectorAll('.folder, .menu-item').forEach(function(el) {
-        el.addEventListener('click', function() {
+    // Реакция на открытие папок и пунктов меню
+    document.querySelectorAll('.folder, .menu-item').forEach(function(item) {
+        item.addEventListener('click', function() {
             const theme = this.getAttribute('data-theme');
-            openThemeWindow(theme);
-            closeMenu();
+            if (theme === 'newyear') {
+                triggerWinterScene();
+                return;
+            }
+            const themeReactions = {
+                birthday: "Ура, праздничная открытка! Загляни внутрь 🎂",
+                memories: "О, давай посмотрим тёплые воспоминания! 📸",
+                wishes: "Самые искренние слова специально для тебя 💌",
+                music: "Включай музыку для настроения! 🎵"
+            };
+            triggerElysiaHappy(themeReactions[theme] || "Отличный выбор! ✨");
         });
     });
 
+    // --- Особая сценка для секретного зимнего окна ---
+    function triggerWinterScene() {
+        const nyWin = document.getElementById('window-newyear');
+        if (!nyWin) return;
+
+        // 1. Ставим Элизию в правый верхний/нижний уголок зимнего окна поверх него
+        const winRect = nyWin.getBoundingClientRect();
+        let targetLeft = winRect.right - 95;
+        let targetTop = winRect.top - 30;
+
+        // Ограничиваем, чтобы на телефоне она не ушла за край экрана
+        targetLeft = Math.max(10, Math.min(targetLeft, window.innerWidth - 125));
+        targetTop = Math.max(45, Math.min(targetTop, window.innerHeight - 150));
+
+        elysiaHelper.style.left = targetLeft + 'px';
+        elysiaHelper.style.top = targetTop + 'px';
+        elysiaHelper.style.right = 'auto';
+        elysiaHelper.style.bottom = 'auto';
+        elysiaHelper.style.zIndex = topZIndex + 10; // Поверх зимнего окна
+
+        // 2. Подпрыгивает и задумчиво смотрит
+        clearTimeout(happyTimeout);
+        elysiaSprite.src = 'images/elysia-idle.png';
+        elysiaHelper.classList.remove('is-happy', 'is-thinking');
+        void elysiaHelper.offsetWidth;
+        elysiaHelper.classList.add('is-happy', 'is-thinking');
+
+        // 3. Показываем диалог из 2 реплик
+        const winterDialog = [
+            "Чего подглядываем? Число видел на календаре? ❄",
+            "Я тоже очень любопытная, люблю открывать подарки раньше времени. Но если будешь проказничать, вместо подарков будет уголь, хе-хе! ✨"
+        ];
+        showElysiaSpeech(winterDialog, 4800);
+
+        // 4. Через 1.3 сек меняем задумчивость на хитрую счастливую версию
+        setTimeout(() => {
+            elysiaHelper.classList.remove('is-thinking');
+            elysiaSprite.src = 'images/elysia-happy.png';
+        }, 1300);
+
+        // 5. Возвращаем обычный спрайт после окончания диалога
+        happyTimeout = setTimeout(() => {
+            elysiaSprite.src = 'images/elysia-idle.png';
+            elysiaHelper.classList.remove('is-happy');
+        }, 9500);
+    }
+    
     // --- Подъём активного окна наверх (z-index) ---
     let topZIndex = 200;
     function bringWindowToFront(winEl) {
