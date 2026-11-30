@@ -1244,3 +1244,22 @@ html, body, .screen {
     background: var(--pink-bright);
     border: 2px solid var(--pink-dark);
 }
+
+/* Исправление выхода текста за границы окна на телефоне */
+.theme-window.window-open {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.window-titlebar,
+.window-toolbar {
+    flex-shrink: 0; /* Шапка и панель адреса не сжимаются */
+}
+
+.window-content {
+    flex: 1;
+    min-height: 0;      /* Обязательно для работы скролла внутри flex-окна */
+    max-height: none;   /* Убираем конфликт высот 80vh и 75dvh */
+    overflow-y: auto;
+}
