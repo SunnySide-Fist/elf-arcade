@@ -634,10 +634,12 @@
     }
 
     // --- Папки и Меню ---
-    // Реакция на открытие папок и пунктов меню
     document.querySelectorAll('.folder, .menu-item').forEach(function(item) {
         item.addEventListener('click', function() {
             const theme = this.getAttribute('data-theme');
+            openThemeWindow(theme); // <-- ДОБАВИЛИ ЭТУ СТРОЧКУ (открывает окно)
+            closeMenu();            // <-- И ЭТУ СТРОЧКУ (закрывает выдвижное меню)
+
             if (theme === 'newyear') {
                 triggerWinterScene();
                 return;
@@ -1038,21 +1040,6 @@
             const randomDragPhrase = dragPhrases[Math.floor(Math.random() * dragPhrases.length)];
             showElysiaSpeech([randomDragPhrase]);
         }
-    });
-
-    // Реакция на открытие папок и пунктов меню
-    document.querySelectorAll('.folder, .menu-item').forEach(function(item) {
-        item.addEventListener('click', function() {
-            const theme = this.getAttribute('data-theme');
-            const themeReactions = {
-                birthday: "Ура, праздничная открытка! Загляни внутрь 🎂",
-                memories: "О, давай посмотрим тёплые воспоминания! 📸",
-                wishes: "Самые искренние слова специально для тебя 💌",
-                music: "Включай музыку для настроения! 🎵",
-                newyear: "Ого! Ты нашла секретный зимний файл! ❄️✨"
-            };
-            triggerElysiaHappy(themeReactions[theme] || "Отличный выбор! ✨");
-        });
     });
     
 </script>
