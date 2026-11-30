@@ -854,6 +854,50 @@ body:has(#desktop-screen.active) .elysia-helper {
 .elysia-next-btn:active {
     transform: translate(1px, 1px);
 }
+
+/* --- Полноростовая Элизия (сценка для зимнего окна) --- */
+.elysia-full-scene {
+    position: fixed;
+    bottom: 36px;
+    right: 20px;
+    z-index: 450;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+}
+.elysia-full-scene.active {
+    display: flex;
+    animation: fullElysiaAppear 0.35s ease-out;
+}
+@keyframes fullElysiaAppear {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.elysia-full-img {
+    height: 360px;
+    max-height: 55vh;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(4px 4px 0px rgba(92, 61, 74, 0.35));
+}
+.elysia-full-bubble {
+    background: linear-gradient(180deg, #FFF5F5 0%, #F8E9EA 100%);
+    border: 4px solid var(--pink-bright);
+    box-shadow: 0 0 0 3px var(--pink-dark), 5px 5px 0px rgba(92, 61, 74, 0.25);
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    width: 280px;
+    max-width: 86vw;
+    pointer-events: auto;
+}
+.elysia-full-text {
+    font-family: var(--font-pixel-sans);
+    font-size: 15px;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+
 /* ==================== КОНЕЦ БЛОКА ЭЛИЗИИ ==================== */
 
 /* ==================== УНИВЕРСАЛЬНАЯ АДАПТИВНОСТЬ ==================== */
@@ -1029,6 +1073,10 @@ html, body, .screen {
     .elysia-bubble-text {
         font-size: 13px;
     }
+
+.elysia-full-scene { right: 50%; transform: translateX(50%); } 
+    .elysia-full-img { height: 270px; }
+    
 } /* <-- Это закрывающая скобка блока @media (max-width: 640px) */
 
 /* 4. Очень узкие экраны (меньше 350px) */
