@@ -1401,12 +1401,22 @@ html, body, .screen {
 }
 .globe-glass {
     position: relative;
-    width: 240px;
-    min-height: 115px;
-    background: linear-gradient(180deg, #E8F2FF 0%, #FFF0F5 100%);
-    border: 4px solid var(--pink-dark);
-    box-shadow: inset 0 0 0 3px #FFFFFF, 4px 4px 0px var(--pink-pastel);
-    padding: 12px;
+    width: 215px;
+    height: 215px;
+    background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E8F2FF 55%, #F8E9EA 100%);
+    /* Круглый пиксельный контур, обходящий запрет border-radius */
+    clip-path: polygon(
+        30% 0%, 70% 0%,
+        85% 6%, 94% 15%,
+        100% 30%, 100% 70%,
+        94% 85%, 85% 94%,
+        70% 100%, 30% 100%,
+        15% 94%, 6% 85%,
+        0% 70%, 0% 30%,
+        6% 15%, 15% 6%
+    );
+    box-shadow: inset 0 0 0 5px var(--pink-dark), inset 0 0 0 9px #FFFFFF;
+    padding: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1468,14 +1478,97 @@ html, body, .screen {
     100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 .globe-base {
-    width: 170px;
+    width: 150px;
+    margin-top: -6px;
+    z-index: 3;
     background: var(--pink-dark);
     border: 3px solid #8B4D6B;
-    border-top: none;
     color: var(--white);
     font-family: var(--font-pixel);
     font-size: 7px;
     text-align: center;
-    padding: 5px 0;
-    box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+    padding: 6px 0;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.18);
+}
+
+/* ==================== СНЕГ В АВТОМАТЕ, ЁЛОЧКА И СУГРОБ ==================== */
+/* Снежинки за стеклом игрового автомата */
+.arcade-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+}
+.arcade-snow span {
+    position: absolute;
+    top: -15px;
+    color: #FFFFFF;
+    text-shadow: 1px 1px 0px var(--pink-bright);
+    font-size: 12px;
+    animation: arcadeSnowFall 6s linear infinite;
+}
+.arcade-snow span:nth-child(1) { left: 15%; animation-duration: 5.5s; }
+.arcade-snow span:nth-child(2) { left: 35%; animation-duration: 7s; animation-delay: 1.5s; color: var(--pink-bright); }
+.arcade-snow span:nth-child(3) { left: 55%; animation-duration: 6s; animation-delay: 0.5s; }
+.arcade-snow span:nth-child(4) { left: 75%; animation-duration: 7.5s; animation-delay: 2.5s; color: var(--pink-bright); }
+.arcade-snow span:nth-child(5) { left: 88%; animation-duration: 5.8s; animation-delay: 1s; }
+@keyframes arcadeSnowFall {
+    0% { transform: translateY(-10px); opacity: 0; }
+    20% { opacity: 0.85; }
+    100% { transform: translateY(65vh); opacity: 0; }
+}
+
+/* Пастельный сугробик вдоль нижней панели рабочего стола */
+.desktop-snowdrift {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: #FFFFFF;
+    border-top: 3px solid var(--pink-pastel);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Маленькая пиксельная ёлочка на рабочем столе */
+.desktop-tree {
+    position: absolute;
+    bottom: 58px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px;
+    z-index: 5;
+    transition: transform 0.15s;
+}
+.desktop-tree:hover { transform: scale(1.06); }
+.desktop-tree:active { transform: scale(0.95); }
+.tree-label {
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    color: var(--text-dark);
+    background: rgba(255,255,255,0.8);
+    padding: 3px 6px;
+    border: 2px solid var(--pink-pastel);
+}
+.tree-ornament {
+    animation: treeLights 1.4s infinite alternate;
+}
+.tree-ornament:nth-child(odd) { animation-delay: 0.5s; }
+@keyframes treeLights {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+.desktop-tree.tree-sparkle {
+    animation: treeBounce 0.45s ease;
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+}
+@keyframes treeBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.14); }
 }
