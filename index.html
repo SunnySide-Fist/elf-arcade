@@ -223,7 +223,7 @@
             <span>MENU</span>
         </button>
         <div class="top-bar-right">
-            <div class="top-bar-title">♡ ELF-OS v1.0 ♡</div>
+            <div class="top-bar-title">♡ ELF-OS v2.7 ♡</div>
             <div class="top-clock" id="os-clock">00:00</div>
         </div>
     </div> <!-- <-- ВОТ ЭТОЙ СТРОЧКИ НЕ ХВАТАЛО (закрывает .top-bar) -->
@@ -907,8 +907,11 @@
     document.getElementById('trash-bin').addEventListener('click', function() {
         this.classList.add('trash-shake');
         setTimeout(() => this.classList.remove('trash-shake'), 500);
+        if (!isElysiaDeleted) {
+            triggerElysiaHappy("Там только прошлогодние обиды и фантики от конфет! Нечего там копаться ❄️");
+        }
     });
-
+    
     // --- Выключение (с паникой и прощанием Элизии) ---
     function executeSystemShutdown() {
         closeAllWindows();
