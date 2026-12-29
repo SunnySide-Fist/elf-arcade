@@ -1440,17 +1440,14 @@ html, body, .screen {
     50% { transform: translateY(35px) scale(1.2); }
     100% { transform: translateY(70px) scale(0.9); }
 }
-/* Эффект морозного пара на стекле */
+/* Эффект морозного пара строго по форме стекла шара */
 .globe-fog {
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.82);
     opacity: 0;
     transition: opacity 0.9s ease;
     pointer-events: none;
 }
 .globe-fog.revealed {
-    opacity: 0.35;
+    opacity: 0.45;
 }
 .globe-prediction {
     position: relative;
@@ -1477,8 +1474,8 @@ html, body, .screen {
     100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 .globe-base {
-    width: 116px;
-    margin-top: -8px;
+    width: 118px;
+    margin-top: -12px;
     z-index: 3;
     background: var(--pink-dark);
     border: 3px solid #8B4D6B;
