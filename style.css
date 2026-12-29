@@ -664,12 +664,13 @@ button {
 }
 .wish-list li::before { content: "♡ "; color: var(--pink-dark); }
 
-/* --- Снежинки в окне Нового года --- */
-#window-newyear .window-content {
+/* --- Зимний фон и снежинки во всех окнах тем --- */
+.theme-window .window-content {
     position: relative;
-    overflow: hidden;
-    background: linear-gradient(180deg, #F0F6FF 0%, var(--cream) 100%);
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #FFF5F8 0%, #F4F8FF 50%, var(--cream) 100%);
 }
+
 .snowflakes-layer {
     position: absolute;
     inset: 0;
@@ -1302,4 +1303,179 @@ html, body, .screen {
     min-height: 0;      /* Обязательно для работы скролла внутри flex-окна */
     max-height: none;   /* Убираем конфликт высот 80vh и 75dvh */
     overflow-y: auto;
+}
+
+/* ==================== ЭТАП 2: НОВОГОДНИЙ ДЕКОР И СНЕЖНЫЙ ШАР ==================== */
+/* Бантик на наклейке автомата */
+.sticker-bow {
+    position: absolute;
+    top: -10px;
+    right: -12px;
+    transform: rotate(18deg);
+    z-index: 12;
+    filter: drop-shadow(2px 2px 0px rgba(92, 61, 74, 0.3));
+}
+
+/* Пиксельная гирлянда под верхней панелью */
+.pixel-garland {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    right: 0;
+    height: 12px;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 95;
+}
+.pixel-garland .bulb {
+    width: 8px;
+    height: 10px;
+    border: 2px solid var(--pink-dark);
+    background: #FFF;
+    animation: garlandBlink 1.5s infinite alternate;
+}
+.pixel-garland .bulb:nth-child(odd) { background: var(--pink-bright); animation-delay: 0.4s; }
+.pixel-garland .bulb:nth-child(3n) { background: #FFE58F; animation-delay: 0.8s; }
+@keyframes garlandBlink {
+    0% { opacity: 0.45; transform: translateY(0); }
+    100% { opacity: 1; transform: translateY(2px); box-shadow: 0 2px 6px rgba(235, 156, 169, 0.85); }
+}
+
+/* Пастельный снег на рабочем столе */
+.desktop-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+.desktop-snow span {
+    position: absolute;
+    top: -20px;
+    color: var(--pink-bright);
+    font-size: 14px;
+    opacity: 0.6;
+    animation: desktopSnowFall 8s linear infinite;
+}
+.desktop-snow span:nth-child(1) { left: 8%; animation-duration: 7s; }
+.desktop-snow span:nth-child(2) { left: 22%; animation-duration: 9s; animation-delay: 2s; color: #FFF; }
+.desktop-snow span:nth-child(3) { left: 38%; animation-duration: 6.5s; animation-delay: 1s; }
+.desktop-snow span:nth-child(4) { left: 52%; animation-duration: 8.5s; animation-delay: 3.5s; color: #FFF; }
+.desktop-snow span:nth-child(5) { left: 67%; animation-duration: 7.5s; animation-delay: 0.5s; }
+.desktop-snow span:nth-child(6) { left: 79%; animation-duration: 9.5s; animation-delay: 2.5s; color: #FFF; }
+.desktop-snow span:nth-child(7) { left: 89%; animation-duration: 6.8s; animation-delay: 4s; }
+.desktop-snow span:nth-child(8) { left: 95%; animation-duration: 8.2s; animation-delay: 1.5s; }
+@keyframes desktopSnowFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.65; }
+    85% { opacity: 0.65; }
+    100% { transform: translateY(90vh) rotate(180deg); opacity: 0; }
+}
+
+/* Интерактивный снежный шар */
+.snowglobe-section {
+    width: 100%;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--pink-pastel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.snowglobe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+.snowglobe.shaking {
+    animation: globeShake 0.35s ease-in-out infinite;
+}
+@keyframes globeShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-6deg); }
+    75% { transform: rotate(6deg); }
+}
+.globe-glass {
+    position: relative;
+    width: 240px;
+    min-height: 115px;
+    background: linear-gradient(180deg, #E8F2FF 0%, #FFF0F5 100%);
+    border: 4px solid var(--pink-dark);
+    box-shadow: inset 0 0 0 3px #FFFFFF, 4px 4px 0px var(--pink-pastel);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.globe-snow {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--pink-bright);
+    opacity: 0.6;
+    pointer-events: none;
+}
+.globe-glass.blizzard .globe-snow {
+    animation: blizzardSwirl 0.25s linear infinite;
+    opacity: 1;
+}
+@keyframes blizzardSwirl {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(35px) scale(1.2); }
+    100% { transform: translateY(70px) scale(0.9); }
+}
+/* Эффект морозного пара на стекле */
+.globe-fog {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.82);
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+}
+.globe-fog.revealed {
+    opacity: 0.35;
+}
+.globe-prediction {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-pixel-sans);
+    font-size: 14px;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.35;
+    transition: opacity 0.8s ease, filter 0.8s ease;
+}
+.globe-prediction.shuffling {
+    opacity: 0.55;
+    filter: blur(1px);
+}
+.globe-prediction.visible {
+    opacity: 1;
+    filter: blur(0);
+    animation: frostReveal 0.9s ease;
+}
+@keyframes frostReveal {
+    0% { opacity: 0; transform: scale(0.94); filter: blur(3px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.globe-base {
+    width: 170px;
+    background: var(--pink-dark);
+    border: 3px solid #8B4D6B;
+    border-top: none;
+    color: var(--white);
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    text-align: center;
+    padding: 5px 0;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
 }
