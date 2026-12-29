@@ -500,14 +500,22 @@
                 </div>
 
                 <!-- Интерактивный снежный шар -->
-                <div class="snowglobe-section">
                     <div class="snowglobe" id="snowglobe">
-                        <div class="snowglobe-rim">
-                            <div class="globe-glass" id="globe-glass">
+                        <div class="globe-glass" id="globe-glass">
+                            <svg class="globe-pixel-bg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+                                <!-- Внешняя тёмно-розовая пиксельная рамка -->
+                                <path fill="#B86B8B" d="M11 0h10v1h3v1h2v1h2v2h1v2h1v3h1v12h-1v3h-1v2h-1v2h-2v1h-2v1h-3v1H11v-1H8v-1H6v-1H4v-2H3v-2H2v-3H1V10h1V7h1V5h1V3h2V2h2V1h3V0z"/>
+                                <!-- Внутреннее пастельно-ледяное стекло -->
+                                <path fill="#F4F8FF" d="M11 1h10v1h3v1h2v2h1v2h1v3h1v12h-1v3h-1v2h-1v2h-2v1h-3v1H11v-1H8v-1H6v-2H5v-2H4v-2H3v-3H2V10h1V7h1V5h2V3h2V2h3V1z"/>
+                                <!-- Мягкая розовая тень снизу стекла -->
+                                <path fill="#F8E9EA" d="M4 23h24v2h-1v2h-1v2h-2v1h-3v1H11v-1H8v-1H6v-2H5v-2H4v-2z"/>
+                                <!-- Пиксельный блик слева сверху -->
+                                <rect x="7" y="5" width="3" height="2" fill="#FFFFFF"/>
+                                <rect x="6" y="7" width="2" height="3" fill="#FFFFFF"/>
+                            </svg>
                             <div class="globe-snow" id="globe-snow">❄ ✦ ❄ ✦ ❄</div>
                             <div class="globe-fog" id="globe-fog"></div>
                             <div class="globe-prediction" id="globe-prediction">Нажми на шар, чтобы заглянуть в 2027 год ✨</div>
-                            </div>
                         </div>
                         <div class="globe-base">✧ 2027 ✧</div>
                     </div>
