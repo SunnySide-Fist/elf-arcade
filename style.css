@@ -754,6 +754,7 @@ button {
 }
 
 /* Обязательно, чтобы шторка держалась строго внутри окна */
+#window-birthday .window-content,
 #window-memories .window-content,
 #window-music .window-content {
     position: relative;
