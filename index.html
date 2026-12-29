@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎀 ELF-ARCADE 🎀</title>
+    <title>❄️ ELF-ARCADE ❄️</title>
     <!-- Подключение пиксельных шрифтов -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,22 +230,22 @@
 
     <!-- Выдвижное меню тем -->
     <div class="slide-menu" id="slide-menu">
-        <div class="slide-menu-header">✧ TOPICS ✧</div>
-        <button class="menu-item" data-theme="birthday">🎂 День рождения</button>
+        <div class="slide-menu-header">❄️ WINTER TOPICS ❄️</div>
+        <button class="menu-item" data-theme="newyear">🎄 Новый год</button>
         <button class="menu-item" data-theme="memories">📸 Воспоминания</button>
         <button class="menu-item" data-theme="wishes">💌 Пожелания</button>
         <button class="menu-item" data-theme="music">🎵 Музыка</button>
-        <button class="menu-item hidden-theme" data-theme="newyear">❄️ Новый год ✨</button>
+        <button class="menu-item hidden-theme" data-theme="birthday">🎂 День рождения ✨</button>
     </div>
 
     <!-- Рабочая область -->
     <div class="desktop-area">
         <!-- Папки -->
-        <div class="folder" data-theme="birthday">
+        <div class="folder" data-theme="newyear">
             <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
                 <rect x="2" y="8" width="12" height="4" fill="#EB9CA9"/><rect x="2" y="12" width="28" height="18" fill="#F5C6D0"/><rect x="2" y="12" width="28" height="4" fill="#EB9CA9"/>
             </svg>
-            <span class="folder-label">birthday</span>
+            <span class="folder-label">new_year</span>
         </div>
         <div class="folder" data-theme="memories">
             <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
@@ -293,17 +293,22 @@
     </div>
 
     <!-- ==================== ОКНА ТЕМ ==================== -->
-    <!-- 1. День рождения -->
+    <!-- 1. День рождения (Секретная тема) -->
     <div class="theme-window" id="window-birthday">
         <div class="window-titlebar">
             <span class="window-title">🎂 birthday.exe</span>
             <button class="window-close" data-window="window-birthday">✕</button>
         </div>
         <div class="window-toolbar">
-            <span class="toolbar-badge">CARD</span>
-            <div class="toolbar-address">C:\ELF-OS\Celebration\HBD.txt</div>
+            <span class="toolbar-badge">SECRET</span>
+            <div class="toolbar-address">C:\ELF-OS\Archive\HBD_Secret.exe</div>
         </div>
         <div class="window-content">
+            <!-- Железная шторка блокировки -->
+            <div class="winter-lock-overlay">
+                <div class="winter-lock-icon">🔒</div>
+                <div class="winter-lock-text">ACCESS DENIED<br>АРХИВ ДНЯ РОЖДЕНИЯ 🎂</div>
+            </div>
             <h2>🎉 С Днём Рождения! 🎉</h2>
             <div class="bday-card">
                 <!-- Портрет Элизии для открытки -->
@@ -409,15 +414,15 @@
         </div>
     </div>
 
-    <!-- 5. Новый год (Секретная тема) -->
+    <!-- 5. Новый год (Главная праздничная открытка) -->
     <div class="theme-window" id="window-newyear">
         <div class="window-titlebar">
-            <span class="window-title">❄️ newyear.exe</span>
+            <span class="window-title">🎄 newyear_2027.exe</span>
             <button class="window-close" data-window="window-newyear">✕</button>
         </div>
         <div class="window-toolbar">
-            <span class="toolbar-badge">SECRET</span>
-            <div class="toolbar-address">C:\ELF-OS\Hidden\Winter_Magic.exe</div>
+            <span class="toolbar-badge">2027</span>
+            <div class="toolbar-address">C:\ELF-OS\Winter_Magic\NewYear.txt</div>
         </div>
         <div class="window-content">
             <div class="snowflakes-layer" aria-hidden="true">
@@ -428,18 +433,21 @@
                 <span class="snowflake">❄</span>
             </div>
             
-            <!-- Плашка блокировки поверх текста -->
-            <div class="winter-lock-overlay">
-                <div class="winter-lock-icon">🔒</div>
-                <div class="winter-lock-text">ACCESS DENIED<br>ДОСТУПНО В ДЕКАБРЕ ❄</div>
+            <h2>❄️ С Новым 2027 Годом! ✨</h2>
+            <div class="bday-card">
+                <div class="bday-portrait-frame">
+                    <img src="images/elysia-portrait.png" alt="С Новым Годом!" class="bday-portrait-img">
+                </div>
+                <div class="bday-text-area">
+                    <p>Вот и наступает новый год, и я решила обновить твой личный игровой автомат <strong>ELF-ARCADE</strong> специально к этому зимнему празднику!</p>
+                    <p>Пусть в 2027 году у тебя будет как можно больше поводов для искреннего смеха, уютных вечеров с гирляндами и моментов, когда на душе легко и спокойно ✦</p>
+                    <p>Даже если за окном холодно или год подкидывает странные квесты — помни, что рядом всегда есть люди, которым ты по-настоящему дорога. Не забывай отдыхать, радовать себя мелочами и заглядывать в эту розовую вселенную, когда захочется капельки тепла.</p>
+                    <p><strong>С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!! 🎄♥</strong></p>
+                </div>
             </div>
-            
-            <h2>❄️ Секретный зимний файл ✨</h2>
-            <div class="retro-card">
-                <div class="retro-card-title">✧ СЮРПРИЗ ОТКРЫТ ✧</div>
-                <p>Ты нашла тайную тему! Пусть даже в холодные дни на душе всегда будет уютно и волшебно.</p>
-            </div>
+            <div class="window-decoration"><span>🎄</span><span>❄️</span><span>🎁</span><span>🥂</span><span>✨</span></div>
         </div>
+    </div>
     </div>
     <!-- ==================== КОНЕЦ ОКОН ТЕМ ==================== -->
 
@@ -614,7 +622,7 @@
 
                 setTimeout(() => {
                     // 4. Показываем приз
-                    const prizes = ['🐰', '🍓', '🐱', '🧸', '⭐', '🌸'];
+                    const prizes = ['❄️', '🎄', '🎁', '⛄', '✨', '🧸'];
                     const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
                     prizeItem.textContent = randomPrize;
                     prizeItem.classList.add('prize-show');
@@ -684,49 +692,45 @@
             openThemeWindow(theme); // <-- ДОБАВИЛИ ЭТУ СТРОЧКУ (открывает окно)
             closeMenu();            // <-- И ЭТУ СТРОЧКУ (закрывает выдвижное меню)
 
-            if (theme === 'newyear') {
-                triggerWinterScene();
+            if (theme === 'birthday') {
+                triggerSecretBirthdayScene();
                 return;
             }
             const themeReactions = {
-                birthday: "Ура, праздничная открытка! Загляни внутрь 🎂",
-                memories: "Тсс! Там пока закрыто на ремонт, заглянем чуть позже 🚧",
-                wishes: "Самые искренние слова специально для тебя 💌",
-                music: "Ой, диджей ещё настраивает пластинки! Раздел в разработке 🚧"
+                newyear: "Ура, новогодняя открытка! Скорее читай поздравление 🎄✨",
+                memories: "Тсс! Там пока закрыто на зимний ремонт, заглянем позже 🚧",
+                wishes: "Самые тёплые зимние пожелания специально для тебя 💌",
+                music: "Ой, эльфы-диджеи ещё настраивают пластинки! Раздел в разработке 🚧"
             };
             triggerElysiaHappy(themeReactions[theme] || "Отличный выбор! ✨");
         });
     });
 
-    // --- Особая сценка для секретного зимнего окна (с полноростовой Элизией) ---
+    // --- Особая сценка для секретного окна Дня Рождения (с полноростовой Элизией) ---
     let winterTimers = [];
 
-    function triggerWinterScene() {
-        const nyWin = document.getElementById('window-newyear');
+    function triggerSecretBirthdayScene() {
+        const bdayWin = document.getElementById('window-birthday');
         const fullScene = document.getElementById('elysia-full-scene');
         const fullText = document.getElementById('elysia-full-text');
-        if (!nyWin || !fullScene) return;
+        if (!bdayWin || !fullScene) return;
 
-        // Очищаем предыдущие таймеры сценки, если окно открыли повторно
         winterTimers.forEach(t => clearTimeout(t));
         winterTimers = [];
         clearTimeout(speechAutoTimeout);
         elysiaBubble.classList.remove('visible');
 
-        // 1. Чиби подпрыгивает на своём текущем месте
         elysiaHelper.style.opacity = '1';
         elysiaHelper.style.pointerEvents = 'auto';
         elysiaHelper.classList.remove('is-happy', 'is-thinking');
         void elysiaHelper.offsetWidth;
         elysiaHelper.classList.add('is-happy');
 
-         // 2. Через 0.9 сек чиби прячется, большая Элизия прилипает прямо к окну
         winterTimers.push(setTimeout(() => {
             elysiaHelper.style.opacity = '0';
             elysiaHelper.style.pointerEvents = 'none';
 
-            // Ставим большую Элизию прямо поверх зимнего окна
-            const winRect = nyWin.getBoundingClientRect();
+            const winRect = bdayWin.getBoundingClientRect();
             let leftPos = winRect.left + (winRect.width / 2) - 135;
             let topPos = winRect.top - 25;
 
@@ -738,23 +742,20 @@
             fullScene.style.right = 'auto';
             fullScene.style.bottom = 'auto';
 
-            fullText.textContent = "Чего подглядываем? Число видел на календаре? ❄";
+            fullText.textContent = "Чего подглядываем? День рождения уже прошёл, сейчас время гирлянд и снежинок! ❄";
             fullScene.classList.add('active');
         }, 900));
 
-        // 3. Вторая реплика
         winterTimers.push(setTimeout(() => {
-            fullText.textContent = "Я тоже очень любопытная, люблю открывать подарки раньше времени. Но если будешь проказничать, вместо подарков будет уголь, хе-хе! ✨";
+            fullText.textContent = "Этот архив закрыт под замок до следующего года. Не хулигань, а то Дед Мороз принесёт уголёк, хе-хе! ✨";
         }, 4800));
 
-        // 4. Третья реплика перед закрытием
         winterTimers.push(setTimeout(() => {
-            fullText.textContent = "Ну всё, не заставляй меня повторять дважды! 🎀";
+            fullText.textContent = "Ну всё, закрываю секретный файл! Возвращайся к ёлке 🎀";
         }, 10000));
 
-        // 5. Сама закрывает тему, полноростовая исчезает, чиби возвращается на место
         winterTimers.push(setTimeout(() => {
-            nyWin.classList.remove('window-open');
+            bdayWin.classList.remove('window-open');
             fullScene.classList.remove('active');
             elysiaHelper.classList.remove('is-happy');
             elysiaHelper.style.opacity = '1';
@@ -802,7 +803,7 @@
             document.getElementById(windowId).classList.remove('window-open');
 
             // Если закрыли зимнее окно вручную — сразу убираем большую Элизию и возвращаем чиби
-            if (windowId === 'window-newyear') {
+            if (windowId === 'window-birthday') {
                 winterTimers.forEach(t => clearTimeout(t));
                 document.getElementById('elysia-full-scene').classList.remove('active');
                 elysiaHelper.style.opacity = '1';
@@ -860,10 +861,11 @@
 
 // --- Пиксельный мини-плеер ---
     const tracks = [
-        '01. Pink_Arcade_Theme.wav',
-        '02. Birthday_Starlight.wav',
-        '03. Pastel_Memories.wav'
+        '01. Pink_Snowfall.wav',
+        '02. Jingle_Elves_8bit.wav',
+        '03. Winter_Starlight.wav'
     ];
+
     let currentTrackIndex = 0;
     let isPlaying = false;
 
@@ -967,10 +969,10 @@
             return;
         }
 
-        // Прощание Элизии перед выключением
+                // Прощание Элизии перед выключением
         elysiaHelper.classList.remove('is-panic');
         elysiaSprite.src = 'images/elysia-happy.png';
-        showElysiaSpeech(["Пока-пока! Ещё раз с днём рождения, солнышко! 🌸♡"], 1600);
+        showElysiaSpeech(["Пока-пока! Волшебного Нового года, солнышко! ❄️♡"], 1600);
 
         setTimeout(() => {
             executeSystemShutdown();
@@ -1005,10 +1007,11 @@
     const elysiaText = document.getElementById('elysia-text');
     const elysiaNextBtn = document.getElementById('elysia-next-btn');
 
-    const welcomePages = [
-        "hii!~ Меня зовут Элизия, я рада приветствовать тебя здесь! Я буду твоим милым эльфом-путеводителем на один день.",
-        "Птички нашептали, что у тебя сегодня день рождения! Нажимай на розовые папки или меню сверху, чтобы всё посмотреть ✦"
+        const welcomePages = [
+        "hii!~ С наступающим Новым годом! Я Элизия — твой праздничный зимний эльф-путеводитель ❄️",
+        "Я уже украсила рабочий стол к празднику! Нажимай на розовую папку new_year или меню сверху, там тебя ждёт поздравление ✨"
     ];
+
     let currentDialogue = [];
     let dialogueStep = 0;
     let happyTimeout;
@@ -1200,9 +1203,10 @@
         // Обычный короткий клик — радуемся
         if (!hasMovedElysia) {
             const phrases = [
-                "Хи-хи, щекотно! С днём рождения ещё раз! 🌸",
+                "Хи-хи, щекотно! С Новым годом ещё раз! ❄️",
                 "Нужна помощь? Открой любую папку на рабочем столе ✨",
                 "Какой чудесный день, правда? ♡"
+                "Какая волшебная зимняя атмосфера, правда? ✨♡"
             ];
             const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
             triggerElysiaHappy(randomPhrase);
