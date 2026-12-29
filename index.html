@@ -18,6 +18,13 @@
     <!-- Наклейка ELF-ARCADE (криво приклеенная на скотче) -->
     <div class="arcade-sticker">
         <div class="sticker-tape"></div>
+        <!-- Пиксельный бантик -->
+        <svg class="sticker-bow" viewBox="0 0 16 12" width="32" height="24" shape-rendering="crispEdges">
+            <rect x="2" y="2" width="4" height="8" fill="#EB9CA9"/><rect x="10" y="2" width="4" height="8" fill="#EB9CA9"/>
+            <rect x="6" y="4" width="4" height="4" fill="#B86B8B"/><rect x="4" y="10" width="2" height="2" fill="#EB9CA9"/>
+            <rect x="10" y="10" width="2" height="2" fill="#EB9CA9"/>
+        </svg>
+
         <div class="sticker-content">
             <span class="sticker-star">★</span>
             <span class="sticker-text">ELF-ARCADE</span>
@@ -228,8 +235,16 @@
         </div>
     </div> <!-- <-- ВОТ ЭТОЙ СТРОЧКИ НЕ ХВАТАЛО (закрывает .top-bar) -->
 
+    <!-- Пиксельная гирлянда -->
+    <div class="pixel-garland" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
     <!-- Выдвижное меню тем -->
     <div class="slide-menu" id="slide-menu">
+
         <div class="slide-menu-header">❄️ WINTER TOPICS ❄️</div>
         <button class="menu-item" data-theme="newyear">🎄 Новый год</button>
         <button class="menu-item" data-theme="memories">📸 Воспоминания</button>
@@ -240,6 +255,9 @@
 
     <!-- Рабочая область -->
     <div class="desktop-area">
+        <div class="desktop-snow" aria-hidden="true">
+            <span>❄</span><span>✦</span><span>❄</span><span>✦</span><span>❄</span><span>✦</span><span>❄</span><span>✦</span>
+        </div>
         <!-- Папки -->
         <div class="folder" data-theme="newyear">
             <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
@@ -343,6 +361,7 @@
             <div class="winter-lock-overlay">
                 <div class="wip-stamp">🚧 В РАЗРАБОТКЕ 🚧</div>
             </div>
+            <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
             <h2>📸 Тёплые воспоминания</h2>
             <div class="retro-card">
                 <div class="retro-card-title">★ МОМЕНТ #01 — [Впиши дату]</div>
@@ -367,6 +386,7 @@
             <div class="toolbar-address">C:\ELF-OS\Heart\Wishes.md</div>
         </div>
         <div class="window-content">
+            <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
             <h2>💌 Мои пожелания</h2>
             <ul class="wish-list">
                 <li>Пусть каждый день приносит повод для искренней улыбки</li>
@@ -391,6 +411,7 @@
             <div class="winter-lock-overlay">
                 <div class="wip-stamp">🚧 В РАЗРАБОТКЕ 🚧</div>
             </div>
+            <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
             <h2>🎵 ELF-Player v1.0</h2>
             <div class="retro-player" id="retro-player">
                 <div class="player-display">
@@ -442,7 +463,20 @@
                     <p>Вот и наступает новый год, и я решила обновить твой личный игровой автомат <strong>ELF-ARCADE</strong> специально к этому зимнему празднику!</p>
                     <p>Пусть в 2027 году у тебя будет как можно больше поводов для искреннего смеха, уютных вечеров с гирляндами и моментов, когда на душе легко и спокойно ✦</p>
                     <p>Даже если за окном холодно или год подкидывает странные квесты — помни, что рядом всегда есть люди, которым ты по-настоящему дорога. Не забывай отдыхать, радовать себя мелочами и заглядывать в эту розовую вселенную, когда захочется капельки тепла.</p>
-                    <p><strong>С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!! 🎄♥</strong></p>
+                <p><strong>С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!! 🎄♥</strong></p>
+                </div>
+
+                <!-- Интерактивный снежный шар -->
+                <div class="snowglobe-section">
+                    <div class="snowglobe" id="snowglobe">
+                        <div class="globe-glass" id="globe-glass">
+                            <div class="globe-snow" id="globe-snow">❄ ✦ ❄ ✦ ❄</div>
+                            <div class="globe-fog" id="globe-fog"></div>
+                            <div class="globe-prediction" id="globe-prediction">Нажми на шар, чтобы заглянуть в 2027 год ✨</div>
+                        </div>
+                        <div class="globe-base">✧ 2027 ✧</div>
+                    </div>
+                    <button class="player-btn" id="btn-shake-globe">🔮 Потрясти шар</button>
                 </div>
             </div>
             <div class="window-decoration"><span>🎄</span><span>❄️</span><span>🎁</span><span>🥂</span><span>✨</span></div>
@@ -1261,6 +1295,67 @@
             elysiaHelper.style.setProperty('display', 'none', 'important');
         }, 1600);
     });
+
+    // ==================== ИНТЕРАКТИВНЫЙ СНЕЖНЫЙ ШАР ====================
+    const globePredictions = [
+        { text: "В 2027 году тебя ждёт неожиданная поездка, полная ярких эмоций! ✈️", comment: "Ого! Пора собирать чемоданы и фотик! ✨" },
+        { text: "Год принесёт море уютных вечеров и самых тёплых встреч 💖", comment: "Какое милое предсказание, прям в сердечко! ♡" },
+        { text: "Одна твоя давняя мечта исполнится самым волшебным образом 🌟", comment: "Я знала! Звёзды в этом году на твоей стороне! ❄️" },
+        { text: "В новом году тебя ждёт крутой повод по-настоящему гордиться собой 🏆", comment: "Ты вообще умничка, так что я даже не сомневалась! 🎀" },
+        { text: "Удача будет ловить тебя на каждом шагу — смело пробуй новое! 🍀", comment: "Ура-ура! Год обещает быть легендарным! ✨" }
+    ];
+
+    let isShakingGlobe = false;
+    const snowglobeEl = document.getElementById('snowglobe');
+    const globeGlass = document.getElementById('globe-glass');
+    const globeFog = document.getElementById('globe-fog');
+    const globePredEl = document.getElementById('globe-prediction');
+    const btnShakeGlobe = document.getElementById('btn-shake-globe');
+
+    function shakeSnowGlobe() {
+        if (isShakingGlobe) return;
+        isShakingGlobe = true;
+
+        snowglobeEl.classList.add('shaking');
+        globeGlass.classList.add('blizzard');
+        globeFog.classList.remove('revealed');
+        globePredEl.classList.remove('visible');
+        globePredEl.textContent = "Гадаем на шаре...";
+
+        let shuffleCount = 0;
+        const shuffleTimer = setInterval(() => {
+            const temp = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+            globePredEl.textContent = temp.text;
+            globePredEl.classList.add('shuffling');
+            shuffleCount++;
+
+            if (shuffleCount >= 12) {
+                clearInterval(shuffleTimer);
+                snowglobeEl.classList.remove('shaking');
+                globePredEl.classList.remove('shuffling');
+
+                // Выбираем финальное предсказание и проявляем сквозь морозный пар
+                const finalItem = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+                globePredEl.textContent = finalItem.text;
+                globeFog.classList.add('revealed');
+                globePredEl.classList.add('visible');
+
+                setTimeout(() => {
+                    globeGlass.classList.remove('blizzard');
+                    isShakingGlobe = false;
+                }, 800);
+
+                if (!isElysiaDeleted) {
+                    triggerElysiaHappy(finalItem.comment);
+                }
+            }
+        }, 140);
+    }
+
+    if (snowglobeEl && btnShakeGlobe) {
+        snowglobeEl.addEventListener('click', shakeSnowGlobe);
+        btnShakeGlobe.addEventListener('click', shakeSnowGlobe);
+    }
 </script>
 </body>
 </html>
