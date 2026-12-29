@@ -1402,9 +1402,9 @@ html, body, .screen {
 /* Контейнер круглого пиксельного шара */
 .globe-glass {
     position: relative;
-    width: 224px;
-    height: 224px;
-    padding: 32px;
+    width: 172px;
+    height: 172px;
+    padding: 20px 18px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1456,12 +1456,13 @@ html, body, .screen {
     position: relative;
     z-index: 2;
     font-family: var(--font-pixel-sans);
-    font-size: 14px;
+    font-size: 12px;
     color: var(--text-dark);
     text-align: center;
-    line-height: 1.35;
+    line-height: 1.25;
     transition: opacity 0.8s ease, filter 0.8s ease;
 }
+
 .globe-prediction.shuffling {
     opacity: 0.55;
     filter: blur(1px);
@@ -1476,8 +1477,8 @@ html, body, .screen {
     100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 .globe-base {
-    width: 150px;
-    margin-top: -6px;
+    width: 116px;
+    margin-top: -8px;
     z-index: 3;
     background: var(--pink-dark);
     border: 3px solid #8B4D6B;
