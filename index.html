@@ -42,10 +42,13 @@
 
     <!-- Основное игровое окно -->
     <div class="arcade-main-window">
-        <!-- Пиксельные блики на стекле -->
+        <!-- Пиксельные блики и снежок на стекле -->
         <div class="glass-glare glare-1"></div>
         <div class="glass-glare glare-2"></div>
         <div class="glass-glare glare-3"></div>
+        <div class="arcade-snow" aria-hidden="true">
+            <span>❄</span><span>✦</span><span>❄</span><span>✦</span><span>❄</span>
+        </div>
 
         <!-- Рельса для клешни -->
         <div class="claw-rail">
@@ -282,6 +285,36 @@
                 <rect x="2" y="8" width="12" height="4" fill="#E8D09B"/><rect x="2" y="12" width="28" height="18" fill="#F5E8C5"/><rect x="2" y="12" width="28" height="4" fill="#E8D09B"/>
             </svg>
             <span class="folder-label">music</span>
+        </div>
+
+        <!-- Снежный сугроб вдоль нижней панели -->
+        <div class="desktop-snowdrift" aria-hidden="true"></div>
+
+        <!-- Маленькая интерактивная пиксельная ёлочка -->
+        <div class="desktop-tree" id="desktop-tree" title="Нажми на ёлочку ✨">
+            <svg viewBox="0 0 32 36" width="52" height="58" shape-rendering="crispEdges">
+                <!-- Звезда -->
+                <rect x="14" y="0" width="4" height="4" fill="#FFD700"/>
+                <!-- Верхний ярус -->
+                <rect x="14" y="4" width="4" height="4" fill="#7BC67B"/>
+                <rect x="10" y="8" width="12" height="4" fill="#7BC67B"/>
+                <!-- Средний ярус -->
+                <rect x="12" y="12" width="8" height="4" fill="#68B368"/>
+                <rect x="8" y="16" width="16" height="4" fill="#7BC67B"/>
+                <!-- Нижний ярус -->
+                <rect x="10" y="20" width="12" height="4" fill="#68B368"/>
+                <rect x="6" y="24" width="20" height="4" fill="#7BC67B"/>
+                <rect x="4" y="28" width="24" height="4" fill="#68B368"/>
+                <!-- Ствол -->
+                <rect x="12" y="32" width="8" height="4" fill="#CEA59F"/>
+                <!-- Игрушки -->
+                <rect class="tree-ornament" x="12" y="10" width="2" height="2" fill="#EB9CA9"/>
+                <rect class="tree-ornament" x="18" y="16" width="2" height="2" fill="#FFF"/>
+                <rect class="tree-ornament" x="10" y="22" width="2" height="2" fill="#FFD700"/>
+                <rect class="tree-ornament" x="20" y="26" width="2" height="2" fill="#EB9CA9"/>
+                <rect class="tree-ornament" x="8" y="28" width="2" height="2" fill="#FFF"/>
+            </svg>
+            <span class="tree-label">tree</span>
         </div>
 
         <!-- Корзина -->
@@ -1305,7 +1338,21 @@
         { text: "Удача будет ловить тебя на каждом шагу — смело пробуй новое! 🍀", comment: "Ура-ура! Год обещает быть легендарным! ✨" }
     ];
 
+    // --- Интерактивная ёлочка на рабочем столе ---
+    const desktopTree = document.getElementById('desktop-tree');
+    if (desktopTree) {
+        desktopTree.addEventListener('click', function() {
+            this.classList.remove('tree-sparkle');
+            void this.offsetWidth;
+            this.classList.add('tree-sparkle');
+            if (!isElysiaDeleted) {
+                triggerElysiaHappy("Смотри, как красиво зажглись огоньки на нашей мини-ёлочке! 🎄✨");
+            }
+        });
+    }
+
     let isShakingGlobe = false;
+    let globeShakeCount = 0;
     const snowglobeEl = document.getElementById('snowglobe');
     const globeGlass = document.getElementById('globe-glass');
     const globeFog = document.getElementById('globe-fog');
@@ -1335,7 +1382,18 @@
                 globePredEl.classList.remove('shuffling');
 
                 // Выбираем финальное предсказание и проявляем сквозь морозный пар
-                const finalItem = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+                globeShakeCount++;
+                let finalItem;
+
+                if (globeShakeCount === 3) {
+                    finalItem = {
+                        text: "✨ СЕКРЕТ 2027: Всё, за что ты возьмёшься с душой в новом году, обязательно получится! ✨",
+                        comment: "Эй, не тряси так сильно, а то у меня голова закружится! Ладно, держи самое главное предсказание 🎀"
+                    };
+                } else {
+                    finalItem = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+                }
+
                 globePredEl.textContent = finalItem.text;
                 globeFog.classList.add('revealed');
                 globePredEl.classList.add('visible');
