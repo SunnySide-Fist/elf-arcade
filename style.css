@@ -1399,79 +1399,24 @@ html, body, .screen {
     25% { transform: rotate(-6deg); }
     75% { transform: rotate(6deg); }
 }
-/* Внешняя тёмно-розовая пиксельная рамка шара */
-.snowglobe-rim {
-    width: 224px;
-    height: 224px;
-    background: var(--pink-dark);
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    clip-path: polygon(
-        32% 0%, 68% 0%,
-        68% 4%, 82% 4%,
-        82% 10%, 90% 10%,
-        90% 18%, 96% 18%,
-        96% 32%, 100% 32%,
-        100% 68%, 96% 68%,
-        96% 82%, 90% 82%,
-        90% 90%, 82% 90%,
-        82% 96%, 68% 96%,
-        68% 100%, 32% 100%,
-        32% 96%, 18% 96%,
-        18% 90%, 10% 90%,
-        10% 82%, 4% 82%,
-        4% 68%, 0% 68%,
-        0% 32%, 4% 32%,
-        4% 18%, 10% 18%,
-        10% 10%, 18% 10%,
-        18% 4%, 32% 4%
-    );
-}
-
-/* Внутреннее стекло шара (повторяет ступенчатый контур) */
+/* Контейнер круглого пиксельного шара */
 .globe-glass {
     position: relative;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #EBF3FF 58%, #FCECEF 100%);
-    clip-path: polygon(
-        32% 0%, 68% 0%,
-        68% 4%, 82% 4%,
-        82% 10%, 90% 10%,
-        90% 18%, 96% 18%,
-        96% 32%, 100% 32%,
-        100% 68%, 96% 68%,
-        96% 82%, 90% 82%,
-        90% 90%, 82% 90%,
-        82% 96%, 68% 96%,
-        68% 100%, 32% 100%,
-        32% 96%, 18% 96%,
-        18% 90%, 10% 90%,
-        10% 82%, 4% 82%,
-        4% 68%, 0% 68%,
-        0% 32%, 4% 32%,
-        4% 18%, 10% 18%,
-        10% 10%, 18% 10%,
-        18% 4%, 32% 4%
-    );
-    padding: 24px;
+    width: 224px;
+    height: 224px;
+    padding: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
 
-/* Пиксельный блик на стекле шара */
-.globe-glass::before {
-    content: "";
+.globe-pixel-bg {
     position: absolute;
-    top: 24px;
-    left: 34px;
-    width: 18px;
-    height: 10px;
-    background: rgba(255, 255, 255, 0.85);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
     pointer-events: none;
 }
 
