@@ -468,7 +468,7 @@
         </div>
     </div>
 
-    <!-- 5. Новый год (Главная праздничная открытка) -->
+    <!-- 5. Новый год (3 мира под паролем + Game Over) -->
     <div class="theme-window" id="window-newyear">
         <div class="window-titlebar">
             <span class="window-title">🎄 newyear_2027.exe</span>
@@ -476,9 +476,90 @@
         </div>
         <div class="window-toolbar">
             <span class="toolbar-badge">2027</span>
-            <div class="toolbar-address">C:\ELF-OS\Winter_Magic\NewYear.txt</div>
+            <div class="toolbar-address" id="ny-address-bar">C:\ELF-OS\Winter_Magic\Select_World.exe</div>
         </div>
-        <div class="window-content">
+
+        <!-- Угловатые вкладки под адресной строкой (появляются при открытии мира) -->
+        <div class="ny-world-tabs" id="ny-world-tabs" style="display: none;">
+            <button class="ny-tab-btn" data-world="1">МИР 1</button>
+            <button class="ny-tab-btn" data-world="2">МИР 2</button>
+            <button class="ny-tab-btn" data-world="3">МИР 3</button>
+        </div>
+
+        <div class="window-content" id="ny-window-content">
+            <!-- ЭКРАН А: ВЫБОР МИРА (в стиле игрового меню) -->
+            <div class="ny-subscreen" id="ny-select-screen">
+                <h2>❄️ Выбери свой мир ✨</h2>
+                <div class="worlds-list">
+                    <div class="world-slot-card" data-world="1">
+                        <div class="world-slot-icon">🎄</div>
+                        <div class="world-slot-info">
+                            <div class="world-slot-name">Мир #01 — Снежная сказка</div>
+                            <div class="world-slot-meta" id="world-status-1">🔒 Требуется пароль</div>
+                        </div>
+                        <div class="world-slot-play">▶</div>
+                    </div>
+                    <div class="world-slot-card" data-world="2">
+                        <div class="world-slot-icon">🎁</div>
+                        <div class="world-slot-info">
+                            <div class="world-slot-name">Мир #02 — Зимнее чудо</div>
+                            <div class="world-slot-meta" id="world-status-2">🔒 Требуется пароль</div>
+                        </div>
+                        <div class="world-slot-play">▶</div>
+                    </div>
+                    <div class="world-slot-card" data-world="3">
+                        <div class="world-slot-icon">✨</div>
+                        <div class="world-slot-info">
+                            <div class="world-slot-name">Мир #03 — Звёздная ночь</div>
+                            <div class="world-slot-meta" id="world-status-3">🔒 Требуется пароль</div>
+                        </div>
+                        <div class="world-slot-play">▶</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЭКРАН Б: ОКНО ВВОДА ПАРОЛЯ (по референсу LOGIN) -->
+            <div class="ny-subscreen" id="ny-login-screen" style="display: none;">
+                <div class="login-card-box">
+                    <div class="login-avatar-circle">
+                        <!-- ЗАГЛУШКА ДЛЯ АВАТАРКИ В ОКНЕ ВХОДА -->
+                        <img src="images/elysia-idle.png" alt="Login" class="login-avatar-img">
+                    </div>
+                    <div class="login-heading">LOGIN</div>
+                    <div class="login-user-pill" id="login-world-label">Мир #01</div>
+
+                    <div class="login-pass-wrapper">
+                        <input type="password" id="ny-pass-input" class="login-pass-input" placeholder="введи пароль..." autocomplete="off">
+                        <button type="button" id="btn-toggle-pass" class="login-eye-btn" title="Показать пароль">👁</button>
+                    </div>
+
+                    <div class="login-hearts" id="login-hearts">♥ ♥ ♥</div>
+                    <div class="login-error-msg" id="login-error-msg"></div>
+
+                    <div class="login-actions">
+                        <button type="button" class="player-btn" id="btn-login-back">◀ Миры</button>
+                        <button type="button" class="player-btn login-submit-btn" id="btn-login-submit">→</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЭКРАН В: GAME OVER (по референсу) -->
+            <div class="ny-subscreen" id="ny-gameover-screen" style="display: none;">
+                <div class="gameover-card">
+                    <span class="go-dot d1">✦</span><span class="go-dot d2">•</span><span class="go-dot d3">✦</span>
+                    <div class="gameover-title">GAME<br>OVER</div>
+                    <div class="gameover-subtitle">PLAY AGAIN?</div>
+                    <div class="gameover-buttons">
+                        <button type="button" class="go-btn" id="btn-go-retry">▶ Попробовать снова</button>
+                        <button type="button" class="go-btn" id="btn-go-worlds">☰ Вернуться к выбору</button>
+                        <button type="button" class="go-btn" id="btn-go-home">✕ На главный экран</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЭКРАН Г: ОТКРЫТОЕ ПОЗДРАВЛЕНИЕ -->
+            <div class="ny-subscreen" id="ny-card-screen" style="display: none;">
+
             <div class="snowflakes-layer" aria-hidden="true">
                 <span class="snowflake">❄</span>
                 <span class="snowflake">✦</span>
@@ -525,6 +606,7 @@
                 </div>
             </div>
             <div class="window-decoration"><span>🎄</span><span>❄️</span><span>🎁</span><span>🥂</span><span>✨</span></div>
+            </div> <!-- Конец #ny-card-screen -->
         </div>
     </div>
     <!-- ==================== КОНЕЦ ОКОН ТЕМ ==================== -->
@@ -858,6 +940,9 @@
     function openThemeWindow(themeName) {
         const winEl = document.getElementById('window-' + themeName);
         if (winEl) {
+            if (themeName === 'newyear') {
+                resetNewYearToSelect();
+            }
             winEl.classList.add('window-open');
             bringWindowToFront(winEl);
             centerWindow(winEl);
@@ -1427,6 +1512,153 @@
         snowglobeEl.addEventListener('click', shakeSnowGlobe);
         btnShakeGlobe.addEventListener('click', shakeSnowGlobe);
     }
+
+    // ==================== СИСТЕМА 3 МИРОВ ПОД ПАРОЛЕМ + GAME OVER ====================
+    // ЗДЕСЬ ТЫ МОЖЕШЬ ПОМЕНЯТЬ ПАРОЛИ И НАЗВАНИЯ МИРОВ:
+    const worldsData = {
+        1: { title: "Мир #01 — Снежная сказка", password: "111" },
+        2: { title: "Мир #02 — Зимнее чудо", password: "222" },
+        3: { title: "Мир #03 — Звёздная ночь", password: "333" }
+    };
+
+    const unlockedWorlds = { 1: false, 2: false, 3: false };
+    let selectedWorldId = 1;
+    let passwordAttemptsLeft = 3;
+
+    const nySelectScreen = document.getElementById('ny-select-screen');
+    const nyLoginScreen = document.getElementById('ny-login-screen');
+    const nyGameoverScreen = document.getElementById('ny-gameover-screen');
+    const nyCardScreen = document.getElementById('ny-card-screen');
+    const nyWorldTabs = document.getElementById('ny-world-tabs');
+    const nyAddressBar = document.getElementById('ny-address-bar');
+
+    const nyPassInput = document.getElementById('ny-pass-input');
+    const loginWorldLabel = document.getElementById('login-world-label');
+    const loginHeartsEl = document.getElementById('login-hearts');
+    const loginErrorMsg = document.getElementById('login-error-msg');
+
+    function showNySubscreen(screenName) {
+        nySelectScreen.style.display = (screenName === 'select') ? 'block' : 'none';
+        nyLoginScreen.style.display = (screenName === 'login') ? 'block' : 'none';
+        nyGameoverScreen.style.display = (screenName === 'gameover') ? 'block' : 'none';
+        nyCardScreen.style.display = (screenName === 'card') ? 'block' : 'none';
+
+        // Вкладки показываем на экране поздравления (и при переключении с него)
+        nyWorldTabs.style.display = (screenName === 'card') ? 'flex' : 'none';
+        document.getElementById('ny-window-content').scrollTop = 0;
+    }
+
+    function resetNewYearToSelect() {
+        updateWorldsStatusUI();
+        nyAddressBar.textContent = "C:\\ELF-OS\\Winter_Magic\\Select_World.exe";
+        showNySubscreen('select');
+    }
+
+    function updateWorldsStatusUI() {
+        [1, 2, 3].forEach(id => {
+            const statusEl = document.getElementById('world-status-' + id);
+            if (statusEl) {
+                statusEl.textContent = unlockedWorlds[id] ? "🔓 Открыто (нажми, чтобы войти)" : "🔒 Требуется пароль";
+            }
+        });
+    }
+
+    function updateTabsUI(activeId) {
+        document.querySelectorAll('.ny-tab-btn').forEach(btn => {
+            const wId = Number(btn.getAttribute('data-world'));
+            btn.classList.toggle('active-tab', wId === activeId);
+        });
+    }
+
+    function requestWorldAccess(worldId) {
+        selectedWorldId = Number(worldId);
+        if (unlockedWorlds[selectedWorldId]) {
+            openUnlockedWorld(selectedWorldId);
+            return;
+        }
+        passwordAttemptsLeft = 3;
+        nyPassInput.value = '';
+        nyPassInput.type = 'password';
+        loginErrorMsg.textContent = '';
+        loginWorldLabel.textContent = worldsData[selectedWorldId].title;
+        renderHearts();
+        nyAddressBar.textContent = `C:\\ELF-OS\\Auth\\World_0${selectedWorldId}.login`;
+        showNySubscreen('login');
+        setTimeout(() => nyPassInput.focus(), 100);
+    }
+
+    function renderHearts() {
+        const full = '♥ '.repeat(passwordAttemptsLeft).trim();
+        const empty = '♡ '.repeat(3 - passwordAttemptsLeft).trim();
+        loginHeartsEl.textContent = (full + ' ' + empty).trim();
+    }
+
+    function openUnlockedWorld(worldId) {
+        unlockedWorlds[worldId] = true;
+        updateWorldsStatusUI();
+        updateTabsUI(worldId);
+        nyAddressBar.textContent = `C:\\ELF-OS\\Winter_Magic\\World_0${worldId}.txt`;
+        showNySubscreen('card');
+    }
+
+    function checkWorldPassword() {
+        const entered = nyPassInput.value.trim();
+        const correct = worldsData[selectedWorldId].password;
+
+        if (entered === correct) {
+            openUnlockedWorld(selectedWorldId);
+            if (!isElysiaDeleted) {
+                triggerElysiaHappy("Ура! Пароль верный, добро пожаловать в твой зимний мир! 🎄✨");
+            }
+        } else {
+            passwordAttemptsLeft--;
+            renderHearts();
+            nyPassInput.value = '';
+
+            if (passwordAttemptsLeft <= 0) {
+                nyAddressBar.textContent = "C:\\ELF-OS\\System\\GAME_OVER.exe";
+                showNySubscreen('gameover');
+            } else {
+                loginErrorMsg.textContent = `Неверный пароль! Осталось попыток: ${passwordAttemptsLeft}`;
+            }
+        }
+    }
+
+    // Клики по карточкам миров и по угловатым вкладкам
+    document.querySelectorAll('.world-slot-card').forEach(card => {
+        card.addEventListener('click', function() {
+            requestWorldAccess(this.getAttribute('data-world'));
+        });
+    });
+
+    document.querySelectorAll('.ny-tab-btn').forEach(tab => {
+        tab.addEventListener('click', function() {
+            requestWorldAccess(this.getAttribute('data-world'));
+        });
+    });
+
+    // Кнопки экрана LOGIN
+    document.getElementById('btn-login-submit').addEventListener('click', checkWorldPassword);
+    nyPassInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkWorldPassword();
+    });
+    document.getElementById('btn-login-back').addEventListener('click', resetNewYearToSelect);
+
+    // Глазик показа пароля
+    document.getElementById('btn-toggle-pass').addEventListener('click', function() {
+        nyPassInput.type = (nyPassInput.type === 'password') ? 'text' : 'password';
+    });
+
+    // 3 кнопки экрана GAME OVER
+    document.getElementById('btn-go-retry').addEventListener('click', function() {
+        requestWorldAccess(selectedWorldId);
+    });
+    document.getElementById('btn-go-worlds').addEventListener('click', function() {
+        resetNewYearToSelect();
+    });
+    document.getElementById('btn-go-home').addEventListener('click', function() {
+        document.getElementById('window-newyear').classList.remove('window-open');
+    });
 </script>
 </body>
 </html>
