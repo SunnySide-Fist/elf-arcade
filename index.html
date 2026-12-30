@@ -867,11 +867,12 @@
     function centerWindow(winEl) {
         const area = document.querySelector('.desktop-area');
         const areaRect = area.getBoundingClientRect();
-        const winWidth = Math.min(400, areaRect.width - 40);
-        const winHeight = Math.min(300, areaRect.height - 40);
+        const winWidth = Math.min(390, areaRect.width - 32);
+        const winHeight = Math.min(410, areaRect.height - 32);
         winEl.style.width = winWidth + 'px';
-        winEl.style.left = (areaRect.left + (areaRect.width - winWidth) / 2) + 'px';
-        winEl.style.top = (areaRect.top + (areaRect.height - winHeight) / 2) + 'px';
+        winEl.style.height = winHeight + 'px';
+        winEl.style.left = Math.max(8, areaRect.left + (areaRect.width - winWidth) / 2) + 'px';
+        winEl.style.top = Math.max(44, areaRect.top + (areaRect.height - winHeight) / 2) + 'px';
     }
 
     document.querySelectorAll('.window-close').forEach(function(btn) {
