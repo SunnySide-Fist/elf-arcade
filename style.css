@@ -1295,11 +1295,13 @@ html, body, .screen {
     border: 2px solid var(--pink-dark);
 }
 
-/* Исправление выхода текста за границы окна на телефоне */
+/* Компактное окно с плавным скроллом и корректным перетаскиванием */
 .theme-window.window-open {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    height: 410px;
+    max-height: calc(100dvh - 96px);
 }
 
 .window-titlebar,
