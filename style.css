@@ -1579,3 +1579,226 @@ html, body, .screen {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.14); }
 }
+
+/* ==================== 3 МИРА, УГЛОВАТЫЕ ВКЛАДКИ, LOGIN И GAME OVER ==================== */
+/* 1. Угловатые вкладки под адресной строкой */
+.ny-world-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px 10px 0 10px;
+    background: var(--pink-light);
+    border-bottom: 3px solid var(--pink-dark);
+    flex-shrink: 0;
+    z-index: 15;
+}
+.ny-tab-btn {
+    flex: 1;
+    padding: 6px 4px;
+    background: var(--pink-pastel);
+    color: var(--text-dark);
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    /* Квадрат со скошенными к центру нижними/боковыми углами */
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 88% 100%, 12% 100%, 0 72%);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+.ny-tab-btn:hover {
+    background: var(--pink-bright);
+    color: var(--white);
+}
+.ny-tab-btn.active-tab {
+    background: var(--pink-dark);
+    color: var(--white);
+    /* Активная вкладка слегка выдвигается вниз */
+    transform: translateY(5px);
+}
+
+/* 2. Меню выбора 3 миров (в стиле игровых слотов) */
+.worlds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.world-slot-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    border: 3px solid var(--pink-dark);
+    box-shadow: 3px 3px 0px var(--pink-pastel);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+.world-slot-card:hover {
+    background: #FFF0F5;
+    transform: translateX(3px);
+}
+.world-slot-icon {
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+    background: var(--pink-light);
+    border: 2px solid var(--pink-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.world-slot-info {
+    flex: 1;
+    overflow: hidden;
+}
+.world-slot-name {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    color: var(--pink-dark);
+    margin-bottom: 4px;
+}
+.world-slot-meta {
+    font-family: var(--font-pixel-sans);
+    font-size: 13px;
+    color: var(--text-dark);
+}
+.world-slot-play {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    color: var(--pink-bright);
+}
+
+/* 3. Экран LOGIN (в стиле розового ретро-окна) */
+.login-card-box {
+    background: linear-gradient(180deg, #FFF5F8 0%, #F8E9EA 100%);
+    border: 3px solid var(--pink-bright);
+    box-shadow: inset 0 0 0 2px #FFF, 4px 4px 0px var(--pink-pastel);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+.login-avatar-circle {
+    width: 64px;
+    height: 64px;
+    background: var(--white);
+    border: 3px solid var(--pink-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.login-avatar-img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+}
+.login-heading {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    color: var(--pink-dark);
+    letter-spacing: 2px;
+}
+.login-user-pill {
+    background: var(--white);
+    border: 2px solid var(--pink-dusty);
+    padding: 4px 12px;
+    font-family: var(--font-pixel-sans);
+    font-size: 14px;
+    color: var(--text-dark);
+    width: 85%;
+}
+.login-pass-wrapper {
+    display: flex;
+    width: 85%;
+    border: 2px solid var(--pink-dark);
+    background: var(--white);
+}
+.login-pass-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 6px 8px;
+    font-family: var(--font-pixel-sans);
+    font-size: 15px;
+    color: var(--text-dark);
+    min-width: 0;
+}
+.login-eye-btn {
+    background: var(--pink-light);
+    border-left: 2px solid var(--pink-pastel);
+    padding: 0 8px;
+    font-size: 13px;
+}
+.login-hearts {
+    font-size: 14px;
+    color: #FF5C7C;
+    letter-spacing: 3px;
+}
+.login-error-msg {
+    font-family: var(--font-pixel-sans);
+    font-size: 13px;
+    color: #CC4455;
+    min-height: 16px;
+}
+.login-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+/* 4. Экран GAME OVER (розовый пиксельный референс) */
+.gameover-card {
+    position: relative;
+    background: linear-gradient(180deg, #F8D7E0 0%, #F3C4D1 100%);
+    border: 4px solid var(--pink-dark);
+    padding: 18px 12px;
+    text-align: center;
+    box-shadow: inset 0 0 0 3px #FCECEF;
+}
+.go-dot {
+    position: absolute;
+    color: #FFFFFF;
+    font-size: 11px;
+    pointer-events: none;
+}
+.go-dot.d1 { top: 8px; left: 50%; transform: translateX(-50%); }
+.go-dot.d2 { top: 45%; left: 10px; }
+.go-dot.d3 { bottom: 12px; right: 14px; }
+.gameover-title {
+    font-family: var(--font-pixel);
+    font-size: 20px;
+    line-height: 1.35;
+    color: #FFFFFF;
+    text-shadow: 3px 3px 0px var(--pink-bright), -1px -1px 0px var(--pink-dusty);
+    margin-bottom: 12px;
+}
+.gameover-subtitle {
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    color: #FFFFFF;
+    text-shadow: 2px 2px 0px var(--pink-dark);
+    margin-bottom: 14px;
+}
+.gameover-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+.go-btn {
+    width: 88%;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 2px solid var(--pink-dark);
+    color: var(--pink-dark);
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.go-btn:hover {
+    background: var(--pink-bright);
+    color: #FFFFFF;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 3px 3px 0px var(--pink-dark);
+    transform: scale(1.03);
+}
