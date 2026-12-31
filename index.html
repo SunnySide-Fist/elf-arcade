@@ -572,6 +572,12 @@
                 </div>
             </div>
 
+            <!-- Вспышка ACCESS GRANTED при верном пароле -->
+            <div class="access-granted-flash" id="access-granted-flash">
+                <div class="granted-stars">✨ ⭐ ✨</div>
+                <div class="granted-text">ACCESS GRANTED<br>ДОБРО ПОЖАЛОВАТЬ!</div>
+            </div>
+
             <!-- ЭКРАН Г: ОТКРЫТОЕ ПОЗДРАВЛЕНИЕ -->
             <div class="ny-subscreen" id="ny-card-screen" style="display: none;">
 
@@ -583,16 +589,14 @@
                 <span class="snowflake">❄</span>
             </div>
             
-            <h2>❄️ С Новым 2027 Годом! ✨</h2>
+            <h2 id="ny-card-heading">❄️ С Новым 2027 Годом! ✨</h2>
             <div class="bday-card">
                 <div class="bday-portrait-frame">
-                    <img src="images/elysia-portrait.png" alt="С Новым Годом!" class="bday-portrait-img">
+                    <!-- Картинка мира подставляется автоматически из worldsData -->
+                    <img id="ny-world-img" src="images/elysia-world-1.png" alt="С Новым Годом!" class="bday-portrait-img">
                 </div>
-                <div class="bday-text-area">
-                    <p>Вот и наступает новый год, и я решила обновить твой личный игровой автомат <strong>ELF-ARCADE</strong> специально к этому зимнему празднику!</p>
-                    <p>Пусть в 2027 году у тебя будет как можно больше поводов для искреннего смеха, уютных вечеров с гирляндами и моментов, когда на душе легко и спокойно ✦</p>
-                    <p>Даже если за окном холодно или год подкидывает странные квесты — помни, что рядом всегда есть люди, которым ты по-настоящему дорога. Не забывай отдыхать, радовать себя мелочами и заглядывать в эту розовую вселенную, когда захочется капельки тепла.</p>
-                <p><strong>С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!! 🎄♥</strong></p>
+                <div class="bday-text-area" id="ny-world-text">
+                    <!-- Индивидуальный текст поздравления подставляется из worldsData -->
                 </div>
 
                 <!-- Интерактивный снежный шар -->
@@ -668,6 +672,11 @@
 
     <!-- ==================== ПЕРСОНАЖ ЭЛИЗИЯ ==================== -->
     <div class="elysia-helper" id="elysia-helper">
+        <div class="elysia-zzz-layer" aria-hidden="true">
+            <span class="zzz-char">z</span>
+            <span class="zzz-char">Z</span>
+            <span class="zzz-char">z</span>
+        </div>
         <div class="elysia-bubble" id="elysia-bubble">
             <div class="elysia-bubble-text" id="elysia-text">hii!~</div>
             <div class="elysia-bubble-footer">
@@ -1394,8 +1403,12 @@
         stopTrashHold();
         try { elysiaSprite.releasePointerCapture(e.pointerId); } catch(err) {}
 
-        // Обычный короткий клик — радуемся
+        // Обычный короткий клик — если спала, будим; иначе радуемся
         if (!hasMovedElysia) {
+            if (isElysiaDrowsy || isElysiaSleeping) {
+                wakeUpElysia("Ой-ой! Я не сплю, я просто моргала! 🙈✨");
+                return;
+            }
             const phrases = [
                 "Хи-хи, щекотно! С Новым годом ещё раз! ❄️",
                 "Нужна помощь? Открой любую папку на рабочем столе ✨",
@@ -1454,14 +1467,75 @@
         }, 1600);
     });
 
-    // ==================== ИНТЕРАКТИВНЫЙ СНЕЖНЫЙ ШАР ====================
-    const globePredictions = [
-        { text: "В 2027 году тебя ждёт неожиданная поездка, полная ярких эмоций! ✈️", comment: "Ого! Пора собирать чемоданы и фотик! ✨" },
-        { text: "Год принесёт море уютных вечеров и самых тёплых встреч 💖", comment: "Какое милое предсказание, прям в сердечко! ♡" },
-        { text: "Одна твоя давняя мечта исполнится самым волшебным образом 🌟", comment: "Я знала! Звёзды в этом году на твоей стороне! ❄️" },
-        { text: "В новом году тебя ждёт крутой повод по-настоящему гордиться собой 🏆", comment: "Ты вообще умничка, так что я даже не сомневалась! 🎀" },
-        { text: "Удача будет ловить тебя на каждом шагу — смело пробуй новое! 🍀", comment: "Ура-ура! Год обещает быть легендарным! ✨" }
-    ];
+    // ==================== НАСТРОЙКА 3 МИРОВ (ПАРОЛИ, КАРТИНКИ, ТЕКСТЫ И ШАРЫ) ====================
+    // 💡 ПОДСКАЗКА: Меняй пароли, пути к картинкам, тексты открыток и предсказания прямо здесь!
+    const worldsData = {
+        1: {
+            title: "Мир #01 — Снежная сказка",
+            password: "111", // <-- Пароль для 1-го человека
+            image: "images/elysia-world-1.png", // <-- Арт для 1-го мира
+            heading: "❄️ С Новым 2027 Годом! ✨",
+            paragraphs: [
+                "Вот и наступает новый год, и я решила обновить твой личный игровой автомат <strong>ELF-ARCADE</strong> специально к этому зимнему празднику!",
+                "Пусть в 2027 году у тебя будет как можно больше поводов для искреннего смеха, уютных вечеров с гирляндами и моментов, когда на душе легко и спокойно ✦",
+                "Даже если за окном холодно или год подкидывает странные квесты — помни, что рядом всегда есть люди, которым ты по-настоящему дорога. Не забывай отдыхать и радовать себя мелочами!",
+                "<strong>С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!! 🎄♥</strong>"
+            ],
+            predictions: [
+                { text: "В 2027 году тебя ждёт неожиданная поездка, полная ярких эмоций! ✈️", comment: "Ого! Пора собирать чемоданы и фотик! ✨" },
+                { text: "Год принесёт море уютных вечеров и самых тёплых встреч 💖", comment: "Какое милое предсказание, прям в сердечко! ♡" },
+                { text: "Одна твоя давняя мечта исполнится самым волшебным образом 🌟", comment: "Я знала! Звёзды в этом году на твоей стороне! ❄️" }
+            ],
+            secretPrediction: {
+                text: "✨ СЕКРЕТ МИРА #01: Всё, за что ты возьмёшься с душой в 2027 году, обязательно получится! ✨",
+                comment: "Эй, не тряси так сильно, а то у меня голова закружится! Держи главный секрет твоего мира 🎀"
+            }
+        },
+        2: {
+            title: "Мир #02 — Зимнее чудо",
+            password: "222", // <-- Пароль для 2-го человека
+            image: "images/elysia-world-2.png", // <-- Арт для 2-го мира
+            heading: "🎁 Волшебного 2027 Года! ❄️",
+            paragraphs: [
+                "Добро пожаловать в твой персональный зимний мир внутри <strong>ELF-ARCADE</strong>! Этот секретный раздел открылся специально для тебя ✨",
+                "Пусть новый 2027 год принесёт тебе вдохновение, крутые идеи и побольше поводов гордиться собой каждый день!",
+                "Желаю, чтобы рядом всегда были верные люди, тёплый чай, любимая музыка и ощущение настоящего праздника 🎀",
+                "<strong>С НОВЫМ ГОДОМ, СОЛНЫШКО!! 🥂♥</strong>"
+            ],
+            predictions: [
+                { text: "В новом году тебя ждёт крутой повод по-настоящему гордиться собой 🏆", comment: "Ты вообще умничка, так что я даже не сомневалась! 🎀" },
+                { text: "В 2027 году тебя накроет волна вдохновения и крутых находок 🎨", comment: "Вау, звучит как начало чего-то потрясающего! ✨" },
+                { text: "Самые смелые планы начнут сбываться уже этой зимой ❄️", comment: "Звёзды подмигивают именно тебе! ♡" }
+            ],
+            secretPrediction: {
+                text: "✨ СЕКРЕТ МИРА #02: В 2027 году тебя ждёт сюрприз, который сделает тебя по-настоящему счастливой! ✨",
+                comment: "Ой-ой, снежная буря! Но ради тебя шар выдал свой главный секрет 🎁"
+            }
+        },
+        3: {
+            title: "Мир #03 — Звёздная ночь",
+            password: "333", // <-- Пароль для 3-го человека
+            image: "images/elysia-world-3.png", // <-- Арт для 3-го мира
+            heading: "🌟 Счастливого 2027 Года! 🎄",
+            paragraphs: [
+                "Ты разгадала шифр и попала в третий тайный мир <strong>ELF-ARCADE</strong>! С наступающим праздником! ✨",
+                "Пусть 2027 год будет полон приятных случайностей, лёгких дорог и моментов, от которых на душе становится тепло и радостно.",
+                "Береги себя, загадывай самые смелые желания под бой курантов и помни, что чудеса случаются там, где в них верят ❄️",
+                "<strong>С НАСТУПАЮЩИМ 2027 ГОДОМ!! ✨♥</strong>"
+            ],
+            predictions: [
+                { text: "Удача будет ловить тебя на каждом шагу — смело пробуй новое! 🍀", comment: "Ура-ура! Год обещает быть легендарным! ✨" },
+                { text: "В 2027 году тебя ждёт знакомство или событие, которое изменит всё к лучшему 🌠", comment: "Ого-го, вот это поворот судьбы! ❄️" },
+                { text: "Каждый месяц нового года принесёт свой маленький повод для счастья 🎀", comment: "Как же это мило, правда? ♡" }
+            ],
+            secretPrediction: {
+                text: "✨ СЕКРЕТ МИРА #03: Твоё самое заветное новогоднее желание уже в пути к исполнению! ✨",
+                comment: "Всё-всё, шар закружился! Лови свой звёздный секрет на 2027 год 🌟"
+            }
+        }
+    };
+
+    const globeShakeCounts = { 1: 0, 2: 0, 3: 0 };
 
     // --- Интерактивная ёлочка на рабочем столе ---
     const desktopTree = document.getElementById('desktop-tree');
@@ -1477,7 +1551,6 @@
     }
 
     let isShakingGlobe = false;
-    let globeShakeCount = 0;
     const snowglobeEl = document.getElementById('snowglobe');
     const globeGlass = document.getElementById('globe-glass');
     const globeFog = document.getElementById('globe-fog');
@@ -1488,6 +1561,9 @@
         if (isShakingGlobe) return;
         isShakingGlobe = true;
 
+        const currentWorld = worldsData[selectedWorldId] || worldsData[1];
+        const list = currentWorld.predictions;
+
         snowglobeEl.classList.add('shaking');
         globeGlass.classList.add('blizzard');
         globeFog.classList.remove('revealed');
@@ -1496,7 +1572,7 @@
 
         let shuffleCount = 0;
         const shuffleTimer = setInterval(() => {
-            const temp = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+            const temp = list[Math.floor(Math.random() * list.length)];
             globePredEl.textContent = temp.text;
             globePredEl.classList.add('shuffling');
             shuffleCount++;
@@ -1506,17 +1582,13 @@
                 snowglobeEl.classList.remove('shaking');
                 globePredEl.classList.remove('shuffling');
 
-                // Выбираем финальное предсказание и проявляем сквозь морозный пар
-                globeShakeCount++;
+                globeShakeCounts[selectedWorldId]++;
                 let finalItem;
 
-                if (globeShakeCount === 3) {
-                    finalItem = {
-                        text: "✨ СЕКРЕТ 2027: Всё, за что ты возьмёшься с душой в новом году, обязательно получится! ✨",
-                        comment: "Эй, не тряси так сильно, а то у меня голова закружится! Ладно, держи самое главное предсказание 🎀"
-                    };
+                if (globeShakeCounts[selectedWorldId] === 3) {
+                    finalItem = currentWorld.secretPrediction;
                 } else {
-                    finalItem = globePredictions[Math.floor(Math.random() * globePredictions.length)];
+                    finalItem = list[Math.floor(Math.random() * list.length)];
                 }
 
                 globePredEl.textContent = finalItem.text;
@@ -1540,25 +1612,27 @@
         btnShakeGlobe.addEventListener('click', shakeSnowGlobe);
     }
 
-    // ==================== СИСТЕМА 3 МИРОВ ПОД ПАРОЛЕМ + GAME OVER ====================
-    // ЗДЕСЬ ТЫ МОЖЕШЬ ПОМЕНЯТЬ ПАРОЛИ И НАЗВАНИЯ МИРОВ:
-    const worldsData = {
-        1: { title: "Мир #01 — Снежная сказка", password: "111" },
-        2: { title: "Мир #02 — Зимнее чудо", password: "222" },
-        3: { title: "Мир #03 — Звёздная ночь", password: "333" }
-    };
-
+    // ==================== СИСТЕМА 3 МИРОВ ПОД ПАРОЛЕМ + ЭМОЦИИ И СОН ЭЛИЗИИ ====================
     const unlockedWorlds = { 1: false, 2: false, 3: false };
     let selectedWorldId = 1;
     let passwordAttemptsLeft = 3;
 
-        const nySelectScreen = document.getElementById('ny-select-screen');
+    // Таймеры и флаги состояний Элизии на экране LOGIN
+    let loginIdleTimer = null;
+    let loginFallTimer = null;
+    let isElysiaTurned = false;
+    let isElysiaDrowsy = false;
+    let isElysiaSleeping = false;
+    let preSleepTop = null;
+
+    const nySelectScreen = document.getElementById('ny-select-screen');
     const nyLoginScreen = document.getElementById('ny-login-screen');
     const nyGameoverScreen = document.getElementById('ny-gameover-screen');
     const nyCardScreen = document.getElementById('ny-card-screen');
     const nyWorldTabs = document.getElementById('ny-world-tabs');
     const nyAddressBar = document.getElementById('ny-address-bar');
     const btnNyNavBack = document.getElementById('btn-ny-nav-back');
+    const accessGrantedFlash = document.getElementById('access-granted-flash');
 
     const nyPassInput = document.getElementById('ny-pass-input');
     const loginPassWrapper = document.getElementById('login-pass-wrapper');
@@ -1568,7 +1642,108 @@
     const eyeClosedSvg = document.getElementById('eye-closed-svg');
     const eyeOpenSvg = document.getElementById('eye-open-svg');
 
+    // Очистка таймеров сна
+    function clearLoginElysiaTimers() {
+        clearTimeout(loginIdleTimer);
+        clearTimeout(loginFallTimer);
+        loginIdleTimer = null;
+        loginFallTimer = null;
+        isElysiaTurned = false;
+        isElysiaDrowsy = false;
+        isElysiaSleeping = false;
+        elysiaHelper.classList.remove('is-drowsy', 'is-sleeping');
+        elysiaHelper.style.removeProperty('transition');
+    }
+
+    // Возврат Элизии из сна обратно на ноги
+    function restoreIdleElysia() {
+        const wasLow = (preSleepTop !== null);
+        const savedTop = preSleepTop;
+        preSleepTop = null;
+        clearLoginElysiaTimers();
+
+        if (wasLow) {
+            elysiaHelper.style.top = savedTop + 'px';
+        }
+        if (!isElysiaDeleted && !elysiaHelper.classList.contains('is-panic')) {
+            elysiaSprite.src = 'images/elysia-idle.png';
+        }
+    }
+
+    // Мгновенное пробуждение с фразой
+    function wakeUpElysia(phrase) {
+        const wasLow = (preSleepTop !== null);
+        const savedTop = preSleepTop;
+        preSleepTop = null;
+        clearLoginElysiaTimers();
+
+        if (wasLow) {
+            elysiaHelper.style.top = savedTop + 'px';
+        }
+        if (!isElysiaDeleted) {
+            triggerElysiaHappy(phrase);
+        }
+    }
+
+    // Задумчивый режим при входе в LOGIN
+    function setElysiaLoginThink() {
+        if (isElysiaDeleted) return;
+        restoreIdleElysia();
+        clearTimeout(happyTimeout);
+        elysiaHelper.classList.remove('is-happy', 'is-panic');
+        elysiaSprite.src = 'images/elysia-think.png';
+        showElysiaSpeech(["Хм-м, дай-ка вспомнить... какой же тут секретный шифр? 🤔"], 6000);
+        startLoginSleepTimer();
+    }
+
+    // Запуск цепочки: 15 сек бездействия -> клюёт носом стоя -> медленно падает вниз и спит
+    function startLoginSleepTimer() {
+        clearTimeout(loginIdleTimer);
+        clearTimeout(loginFallTimer);
+
+        loginIdleTimer = setTimeout(() => {
+            if (isElysiaDeleted || nyLoginScreen.style.display !== 'block') return;
+
+            // Фаза 1: стоит и клюёт носом
+            isElysiaDrowsy = true;
+            isElysiaTurned = false;
+            elysiaSprite.src = 'images/elysia-sleepy.png';
+            elysiaHelper.classList.add('is-drowsy');
+            showElysiaSpeech(["З-з-з... Ой! Ты ещё тут?.. Глазки сами закрываются... ❄️"], 3400);
+
+            // Фаза 2: через 3.5 секунды медленно опускается вниз и ложится спать
+            loginFallTimer = setTimeout(() => {
+                if (isElysiaDeleted || nyLoginScreen.style.display !== 'block' || !isElysiaDrowsy) return;
+
+                isElysiaDrowsy = false;
+                isElysiaSleeping = true;
+                elysiaHelper.classList.remove('is-drowsy');
+
+                // Фиксируем текущие координаты и плавно опускаем к нижней границе рабочего стола (над bottom-bar 36px)
+                const rect = elysiaHelper.getBoundingClientRect();
+                preSleepTop = rect.top;
+                const floorTop = window.innerHeight - elysiaHelper.offsetHeight - 40;
+
+                elysiaHelper.style.left = rect.left + 'px';
+                elysiaHelper.style.top = rect.top + 'px';
+                elysiaHelper.style.right = 'auto';
+                elysiaHelper.style.bottom = 'auto';
+                void elysiaHelper.offsetWidth;
+
+                elysiaHelper.classList.add('is-sleeping');
+                elysiaSprite.src = 'images/elysia-sleeping.png';
+                elysiaHelper.style.top = Math.max(rect.top, floorTop) + 'px';
+
+                showElysiaSpeech(["Хр-р-р... Не засыпай, я в тебя верю... z Z z... 💤"], 5000);
+            }, 3500);
+        }, 15000);
+    }
+
     function showNySubscreen(screenName) {
+        if (screenName !== 'login') {
+            clearLoginElysiaTimers();
+        }
+
         nySelectScreen.style.display = (screenName === 'select') ? 'block' : 'none';
         nyLoginScreen.style.display = (screenName === 'login') ? 'block' : 'none';
         nyCardScreen.style.display = (screenName === 'card') ? 'block' : 'none';
@@ -1582,15 +1757,13 @@
             nyGameoverScreen.classList.remove('active', 'flashing');
         }
 
-        // Стрелка "Назад" активна, когда мы внутри логина или открытого мира
         btnNyNavBack.disabled = (screenName === 'select');
-
-        // Вкладки показываем только на экране поздравления
         nyWorldTabs.style.display = (screenName === 'card') ? 'flex' : 'none';
         document.getElementById('ny-window-content').scrollTop = 0;
     }
 
     function resetNewYearToSelect() {
+        restoreIdleElysia();
         updateWorldsStatusUI();
         nyAddressBar.textContent = "C:\\ELF-OS\\Winter_Magic\\Select_World.exe";
         showNySubscreen('select');
@@ -1602,11 +1775,14 @@
         }
     });
 
+    // Сбрасываем сонливость Элизии при закрытии окна newyear
+    document.querySelector('[data-window="window-newyear"]').addEventListener('click', restoreIdleElysia);
+
     function updateWorldsStatusUI() {
         [1, 2, 3].forEach(id => {
             const statusEl = document.getElementById('world-status-' + id);
             if (statusEl) {
-                statusEl.textContent = unlockedWorlds[id] ? "🔓 Открыто (нажми, чтобы войти)" : "🔒 Требуется пароль";
+                statusEl.textContent = unlockedWorlds[id] ? "★ OPENED ★ (нажми, чтобы войти)" : "🔒 Требуется пароль";
             }
         });
     }
@@ -1618,13 +1794,23 @@
         });
     }
 
-    function requestWorldAccess(worldId) {
-        selectedWorldId = Number(worldId);
+    function requestWorldAccess(worldId, fromTab = false) {
+        const targetId = Number(worldId);
+
+                // Если уже открыт один мир и кликнули по ЗАКРЫТОЙ вкладке другого мира
+        if (fromTab && !unlockedWorlds[targetId] && !isElysiaDeleted) {
+            clearTimeout(happyTimeout);
+            elysiaSprite.src = 'images/elysia-happy.png';
+            showElysiaSpeech(["Ой-ой, а это уже чужой подарочек! Туда без своего пароля не пущу, хе-хе 🎀"], 4500);
+        }
+
+        selectedWorldId = targetId;
         if (unlockedWorlds[selectedWorldId]) {
             openUnlockedWorld(selectedWorldId);
             return;
         }
-                passwordAttemptsLeft = 3;
+
+        passwordAttemptsLeft = 3;
         nyPassInput.value = '';
         nyPassInput.type = 'password';
         eyeClosedSvg.style.display = 'block';
@@ -1635,7 +1821,12 @@
         nyAddressBar.textContent = `C:\\ELF-OS\\Auth\\World_0${selectedWorldId}.login`;
         showNySubscreen('login');
 
-        // Перезапуск анимации вздрагивания замка и плавного проявления формы
+        if (!fromTab) {
+            setElysiaLoginThink();
+        } else {
+            startLoginSleepTimer();
+        }
+
         const lockWrap = document.getElementById('login-lock-wrap');
         const fadeBody = document.getElementById('login-fade-body');
         lockWrap.classList.remove('lock-jiggle');
@@ -1647,14 +1838,58 @@
         setTimeout(() => nyPassInput.focus(), 350);
     }
 
+    // Реакция Элизии при начале ввода пароля (пробуждение / отворачивание)
+    nyPassInput.addEventListener('input', function() {
+        if (nyLoginScreen.style.display !== 'block' || isElysiaDeleted) return;
+
+        // Если Элизия дремала или спала — будим и возвращаем на прежнюю высоту
+        if (isElysiaDrowsy || isElysiaSleeping) {
+            const wasLow = (preSleepTop !== null);
+            const savedTop = preSleepTop;
+            preSleepTop = null;
+            clearLoginElysiaTimers();
+            if (wasLow) {
+                elysiaHelper.style.top = savedTop + 'px';
+            }
+        }
+
+        startLoginSleepTimer(); // Сбрасываем таймер сна при каждом нажатии
+
+        if (!isElysiaTurned && this.value.length > 0) {
+            isElysiaTurned = true;
+            clearTimeout(happyTimeout);
+            elysiaSprite.src = 'images/elysia-turn.png';
+            elysiaHelper.classList.remove('is-happy');
+            void elysiaHelper.offsetWidth;
+            elysiaHelper.classList.add('is-happy');
+            showElysiaSpeech(["Не смотрю, не смотрю! Вводи спокойно! 🙈"], 4500);
+        }
+    });
+
     function renderHearts() {
         const full = '♥ '.repeat(passwordAttemptsLeft).trim();
         const empty = '♡ '.repeat(3 - passwordAttemptsLeft).trim();
         loginHeartsEl.textContent = (full + ' ' + empty).trim();
     }
 
+    // Заполнение открытки индивидуальным контентом выбранного мира
+    function populateWorldContent(worldId) {
+        const data = worldsData[worldId];
+        document.getElementById('ny-card-heading').textContent = data.heading;
+        document.getElementById('ny-world-img').src = data.image;
+
+        const textContainer = document.getElementById('ny-world-text');
+        textContainer.innerHTML = data.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+        // Сброс снежного шара на приветствие текущего мира
+        globeFog.classList.remove('revealed');
+        globePredEl.classList.remove('visible');
+        globePredEl.textContent = "Нажми на шар, чтобы заглянуть в 2027 год ✨";
+    }
+
     function openUnlockedWorld(worldId) {
         unlockedWorlds[worldId] = true;
+        populateWorldContent(worldId);
         updateWorldsStatusUI();
         updateTabsUI(worldId);
         nyAddressBar.textContent = `C:\\ELF-OS\\Winter_Magic\\World_0${worldId}.txt`;
@@ -1666,27 +1901,52 @@
         const correct = worldsData[selectedWorldId].password;
 
         if (entered === correct) {
-            openUnlockedWorld(selectedWorldId);
+            restoreIdleElysia();
+
+            // Вспышка ACCESS GRANTED со звёздочками
+            accessGrantedFlash.classList.remove('active');
+            void accessGrantedFlash.offsetWidth;
+            accessGrantedFlash.classList.add('active');
+
             if (!isElysiaDeleted) {
                 triggerElysiaHappy("Ура! Пароль верный, добро пожаловать в твой зимний мир! 🎄✨");
             }
+
+            setTimeout(() => {
+                openUnlockedWorld(selectedWorldId);
+            }, 650);
         } else {
             passwordAttemptsLeft--;
             renderHearts();
             nyPassInput.value = '';
+            isElysiaTurned = false;
 
-                        // Дрожание поля ввода пароля при ошибке
             loginPassWrapper.classList.remove('input-shake');
             void loginPassWrapper.offsetWidth;
             loginPassWrapper.classList.add('input-shake');
 
             if (passwordAttemptsLeft <= 0) {
+                restoreIdleElysia();
                 setTimeout(() => {
                     nyAddressBar.textContent = "C:\\ELF-OS\\System\\GAME_OVER.exe";
                     showNySubscreen('gameover');
+
+                    // Паника Элизии на экране GAME OVER
+                    if (!isElysiaDeleted) {
+                        clearTimeout(happyTimeout);
+                        elysiaSprite.src = 'images/elysia-panic.png';
+                        elysiaHelper.classList.remove('is-happy', 'is-sleeping', 'is-drowsy');
+                        elysiaHelper.classList.add('is-panic');
+                        showElysiaSpeech(["Ой-ой, система заблокировала доступ! Но ничего, можно попробовать ещё разок! 💦"], 7000);
+                    }
                 }, 320);
             } else {
                 loginErrorMsg.textContent = `Неверный пароль! Осталось попыток: ${passwordAttemptsLeft}`;
+                if (!isElysiaDeleted) {
+                    elysiaSprite.src = 'images/elysia-think.png';
+                    showElysiaSpeech(["Ой, кажется не та комбинация... Попробуй ещё раз! 🤔"], 3500);
+                }
+                startLoginSleepTimer();
             }
         }
     }
@@ -1694,13 +1954,13 @@
     // Клики по карточкам миров и по угловатым вкладкам
     document.querySelectorAll('.world-slot-card').forEach(card => {
         card.addEventListener('click', function() {
-            requestWorldAccess(this.getAttribute('data-world'));
+            requestWorldAccess(this.getAttribute('data-world'), false);
         });
     });
 
     document.querySelectorAll('.ny-tab-btn').forEach(tab => {
         tab.addEventListener('click', function() {
-            requestWorldAccess(this.getAttribute('data-world'));
+            requestWorldAccess(this.getAttribute('data-world'), true);
         });
     });
 
@@ -1709,7 +1969,7 @@
     nyPassInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') checkWorldPassword();
     });
-    // Пиксельный розовый глазик показа пароля
+
     document.getElementById('btn-toggle-pass').addEventListener('click', function() {
         const isHidden = (nyPassInput.type === 'password');
         nyPassInput.type = isHidden ? 'text' : 'password';
@@ -1717,8 +1977,9 @@
         eyeOpenSvg.style.display = isHidden ? 'block' : 'none';
     });
 
-    // 3 кнопки экрана GAME OVER (с вспышкой при нажатии "Попробовать снова")
+    // 3 кнопки экрана GAME OVER
     document.getElementById('btn-go-retry').addEventListener('click', function() {
+        elysiaHelper.classList.remove('is-panic');
         const btnWorlds = document.getElementById('btn-go-worlds');
         const btnHome = document.getElementById('btn-go-home');
         btnWorlds.classList.add('hidden-btn');
@@ -1726,14 +1987,17 @@
         this.classList.add('flash-selected');
 
         setTimeout(() => {
-            requestWorldAccess(selectedWorldId);
+            requestWorldAccess(selectedWorldId, false);
         }, 550);
     });
     
     document.getElementById('btn-go-worlds').addEventListener('click', function() {
+        elysiaHelper.classList.remove('is-panic');
         resetNewYearToSelect();
     });
     document.getElementById('btn-go-home').addEventListener('click', function() {
+        elysiaHelper.classList.remove('is-panic');
+        restoreIdleElysia();
         document.getElementById('window-newyear').classList.remove('window-open');
     });
 </script>
