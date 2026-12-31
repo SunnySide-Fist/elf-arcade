@@ -923,6 +923,105 @@ body:has(#desktop-screen.active) .elysia-helper {
     75% { transform: translateY(-14px) rotate(5deg); }
 }
 
+/* ==================== ДВУХФАЗНЫЙ СОН ЭЛИЗИИ (ДРЕМОТА -> ПАДЕНИЕ -> ЛЁЖА) ==================== */
+/* Фаза 1: стоит и клюёт носом */
+.elysia-helper.is-drowsy {
+    animation: none;
+}
+.elysia-helper.is-drowsy .elysia-sprite {
+    animation: elysiaDrowsyNod 1.8s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+@keyframes elysiaDrowsyNod {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    35% { transform: rotate(-7deg) translateY(3px); }
+    70% { transform: rotate(5deg) translateY(2px); }
+}
+
+/* Фаза 2: плавно опустилась вниз рабочего стола и спит лёжа */
+.elysia-helper.is-sleeping {
+    animation: none;
+    transition: top 1.5s cubic-bezier(0.34, 1.2, 0.64, 1), left 0.4s ease;
+}
+.elysia-helper.is-sleeping .elysia-sprite {
+    animation: elysiaSleepBreath 2.6s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+@keyframes elysiaSleepBreath {
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    50% { transform: scaleY(0.95) scaleX(1.03); }
+}
+
+/* Всплывающие пиксельные буковки z Z z над спящей Элизией */
+.elysia-zzz-layer {
+    position: absolute;
+    top: -6px;
+    right: 10px;
+    pointer-events: none;
+    display: none;
+}
+.elysia-helper.is-sleeping .elysia-zzz-layer {
+    display: block;
+}
+.zzz-char {
+    position: absolute;
+    font-family: var(--font-pixel);
+    color: var(--pink-dark);
+    text-shadow: 1px 1px 0px var(--white);
+    opacity: 0;
+    animation: floatZzz 2.4s ease-out infinite;
+}
+.zzz-char:nth-child(1) { font-size: 8px; left: 0; animation-delay: 0s; }
+.zzz-char:nth-child(2) { font-size: 11px; left: 10px; animation-delay: 0.7s; }
+.zzz-char:nth-child(3) { font-size: 14px; left: 22px; animation-delay: 1.4s; }
+@keyframes floatZzz {
+    0% { transform: translate(0, 0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(12px, -28px); opacity: 0; }
+}
+
+/* Вспышка ACCESS GRANTED со звёздочками при верном пароле */
+.access-granted-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 240, 245, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    text-align: center;
+    pointer-events: none;
+}
+.access-granted-flash.active {
+    display: flex;
+    animation: grantedFade 1.15s ease forwards;
+}
+.granted-stars {
+    font-size: 22px;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+    animation: starsSpinPop 0.7s ease;
+}
+.granted-text {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: var(--pink-dark);
+    text-shadow: 2px 2px 0px var(--pink-pastel);
+    line-height: 1.5;
+}
+@keyframes starsSpinPop {
+    0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes grantedFade {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 /* Выравниваем облачко по левому краю Элизии во время паники, чтобы не обрезалось за экраном */
 .elysia-helper.is-panic .elysia-bubble {
     left: 0;
