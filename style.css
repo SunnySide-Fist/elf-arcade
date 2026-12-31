@@ -1803,17 +1803,22 @@ html, body, .screen {
     box-shadow: none;
 }
 
-/* 4. Полноэкранный GAME OVER поверх окна newyear с глитчем */
+/* 4. GAME OVER строго внутри окна newyear с глитчем */
 .gameover-fullscreen {
-    position: absolute;
-    inset: 0;
-    background: rgba(92, 45, 66, 0.92);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(390px, calc(100vw - 32px));
+    height: min(410px, calc(100dvh - 96px));
+    background: rgba(92, 45, 66, 0.94);
     backdrop-filter: blur(2px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 250;
     overflow: hidden;
+    border: 4px solid var(--pink-dark);
 }
 .gameover-fullscreen.active {
     display: flex;
