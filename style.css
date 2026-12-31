@@ -1804,8 +1804,9 @@ html, body, .screen {
 }
 
 /* 4. Полноэкранный GAME OVER поверх окна newyear с глитчем */
+/* 4. Полноэкранный GAME OVER поверх окна newyear с глитчем */
 .gameover-fullscreen {
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: rgba(92, 45, 66, 0.86);
     backdrop-filter: blur(2px);
