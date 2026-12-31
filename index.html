@@ -475,6 +475,7 @@
             <button class="window-close" data-window="window-newyear">✕</button>
         </div>
         <div class="window-toolbar">
+            <button type="button" class="toolbar-nav-btn" id="btn-ny-nav-back" title="Назад к выбору миров" disabled>◀</button>
             <span class="toolbar-badge">2027</span>
             <div class="toolbar-address" id="ny-address-bar">C:\ELF-OS\Winter_Magic\Select_World.exe</div>
         </div>
@@ -518,41 +519,55 @@
                 </div>
             </div>
 
-            <!-- ЭКРАН Б: ОКНО ВВОДА ПАРОЛЯ (по референсу LOGIN) -->
+                        <!-- ЭКРАН Б: ОКНО ВВОДА ПАРОЛЯ -->
             <div class="ny-subscreen" id="ny-login-screen" style="display: none;">
-                <div class="login-card-box">
-                    <div class="login-avatar-circle">
-                        <!-- ЗАГЛУШКА ДЛЯ АВАТАРКИ В ОКНЕ ВХОДА -->
-                        <img src="images/elysia-idle.png" alt="Login" class="login-avatar-img">
+                <div class="login-clean-box">
+                    <!-- Пиксельный розовый замочек -->
+                    <div class="login-lock-wrap" id="login-lock-wrap">
+                        <svg viewBox="0 0 16 18" width="36" height="40" shape-rendering="crispEdges">
+                            <rect x="5" y="1" width="6" height="2" fill="#B86B8B"/>
+                            <rect x="4" y="3" width="2" height="5" fill="#B86B8B"/>
+                            <rect x="10" y="3" width="2" height="5" fill="#B86B8B"/>
+                            <rect x="2" y="8" width="12" height="9" fill="#EB9CA9"/>
+                            <rect x="2" y="8" width="12" height="2" fill="#B86B8B"/>
+                            <rect x="2" y="15" width="12" height="2" fill="#B86B8B"/>
+                            <rect x="2" y="8" width="2" height="9" fill="#B86B8B"/>
+                            <rect x="12" y="8" width="2" height="9" fill="#B86B8B"/>
+                            <rect x="7" y="11" width="2" height="3" fill="#FFF"/>
+                        </svg>
                     </div>
-                    <div class="login-heading">LOGIN</div>
-                    <div class="login-user-pill" id="login-world-label">Мир #01</div>
 
-                    <div class="login-pass-wrapper">
-                        <input type="password" id="ny-pass-input" class="login-pass-input" placeholder="введи пароль..." autocomplete="off">
-                        <button type="button" id="btn-toggle-pass" class="login-eye-btn" title="Показать пароль">👁</button>
-                    </div>
+                    <!-- Плавно проявляющаяся форма под замком -->
+                    <div class="login-fade-body" id="login-fade-body">
+                        <div class="login-heading">LOGIN</div>
+                        <div class="login-user-pill" id="login-world-label">Мир #01</div>
 
-                    <div class="login-hearts" id="login-hearts">♥ ♥ ♥</div>
-                    <div class="login-error-msg" id="login-error-msg"></div>
+                        <div class="login-pass-wrapper" id="login-pass-wrapper">
+                            <input type="password" id="ny-pass-input" class="login-pass-input" placeholder="введи пароль..." autocomplete="off">
+                            <button type="button" id="btn-toggle-pass" class="login-eye-btn" title="Показать пароль">
+                                <!-- Закрытый глазик (по умолчанию) -->
+                                <svg id="eye-closed-svg" viewBox="0 0 16 12" width="20" height="15" shape-rendering="crispEdges">
+                                    <rect x="2" y="5" width="12" height="2" fill="#B86B8B"/>
+                                    <rect x="4" y="7" width="2" height="2" fill="#EB9CA9"/>
+                                    <rect x="7" y="7" width="2" height="2" fill="#EB9CA9"/>
+                                    <rect x="10" y="7" width="2" height="2" fill="#EB9CA9"/>
+                                </svg>
+                                <!-- Открытый глазик -->
+                                <svg id="eye-open-svg" viewBox="0 0 16 12" width="20" height="15" shape-rendering="crispEdges" style="display:none;">
+                                    <rect x="4" y="2" width="8" height="2" fill="#B86B8B"/>
+                                    <rect x="2" y="4" width="2" height="4" fill="#B86B8B"/>
+                                    <rect x="12" y="4" width="2" height="4" fill="#B86B8B"/>
+                                    <rect x="4" y="8" width="8" height="2" fill="#B86B8B"/>
+                                    <rect x="6" y="4" width="4" height="4" fill="#EB9CA9"/>
+                                    <rect x="7" y="5" width="2" height="2" fill="#5C3D4A"/>
+                                </svg>
+                            </button>
+                        </div>
 
-                    <div class="login-actions">
-                        <button type="button" class="player-btn" id="btn-login-back">◀ Миры</button>
-                        <button type="button" class="player-btn login-submit-btn" id="btn-login-submit">→</button>
-                    </div>
-                </div>
-            </div>
+                        <div class="login-hearts" id="login-hearts">♥ ♥ ♥</div>
+                        <div class="login-error-msg" id="login-error-msg"></div>
 
-            <!-- ЭКРАН В: GAME OVER (по референсу) -->
-            <div class="ny-subscreen" id="ny-gameover-screen" style="display: none;">
-                <div class="gameover-card">
-                    <span class="go-dot d1">✦</span><span class="go-dot d2">•</span><span class="go-dot d3">✦</span>
-                    <div class="gameover-title">GAME<br>OVER</div>
-                    <div class="gameover-subtitle">PLAY AGAIN?</div>
-                    <div class="gameover-buttons">
-                        <button type="button" class="go-btn" id="btn-go-retry">▶ Попробовать снова</button>
-                        <button type="button" class="go-btn" id="btn-go-worlds">☰ Вернуться к выбору</button>
-                        <button type="button" class="go-btn" id="btn-go-home">✕ На главный экран</button>
+                        <button type="button" class="login-enter-btn" id="btn-login-submit">ENTER ↵</button>
                     </div>
                 </div>
             </div>
@@ -605,8 +620,21 @@
                     <button class="player-btn" id="btn-shake-globe">🔮 Потрясти шар</button>
                 </div>
             </div>
-            <div class="window-decoration"><span>🎄</span><span>❄️</span><span>🎁</span><span>🥂</span><span>✨</span></div>
+                            <div class="window-decoration"><span>🎄</span><span>❄️</span><span>🎁</span><span>🥂</span><span>✨</span></div>
             </div> <!-- Конец #ny-card-screen -->
+        </div>
+
+        <!-- Полноэкранный оверлей GAME OVER поверх всего окна newyear -->
+        <div class="gameover-fullscreen" id="ny-gameover-screen">
+            <div class="gameover-inner" id="gameover-inner">
+                <div class="gameover-glitch-title" data-text="GAME OVER">GAME<br>OVER</div>
+                <div class="gameover-blink-sub">PLAY AGAIN?</div>
+                <div class="gameover-btn-group" id="gameover-btn-group">
+                    <button type="button" class="go-clean-btn" id="btn-go-retry">Попробовать снова</button>
+                    <button type="button" class="go-clean-btn" id="btn-go-worlds">Вернуться к выбору</button>
+                    <button type="button" class="go-clean-btn go-home-bright" id="btn-go-home">На главный экран</button>
+                </div>
+            </div>
         </div>
     </div>
     <!-- ==================== КОНЕЦ ОКОН ТЕМ ==================== -->
@@ -1525,25 +1553,40 @@
     let selectedWorldId = 1;
     let passwordAttemptsLeft = 3;
 
-    const nySelectScreen = document.getElementById('ny-select-screen');
+        const nySelectScreen = document.getElementById('ny-select-screen');
     const nyLoginScreen = document.getElementById('ny-login-screen');
     const nyGameoverScreen = document.getElementById('ny-gameover-screen');
     const nyCardScreen = document.getElementById('ny-card-screen');
     const nyWorldTabs = document.getElementById('ny-world-tabs');
     const nyAddressBar = document.getElementById('ny-address-bar');
+    const btnNyNavBack = document.getElementById('btn-ny-nav-back');
 
     const nyPassInput = document.getElementById('ny-pass-input');
+    const loginPassWrapper = document.getElementById('login-pass-wrapper');
     const loginWorldLabel = document.getElementById('login-world-label');
     const loginHeartsEl = document.getElementById('login-hearts');
     const loginErrorMsg = document.getElementById('login-error-msg');
+    const eyeClosedSvg = document.getElementById('eye-closed-svg');
+    const eyeOpenSvg = document.getElementById('eye-open-svg');
 
     function showNySubscreen(screenName) {
         nySelectScreen.style.display = (screenName === 'select') ? 'block' : 'none';
         nyLoginScreen.style.display = (screenName === 'login') ? 'block' : 'none';
-        nyGameoverScreen.style.display = (screenName === 'gameover') ? 'block' : 'none';
         nyCardScreen.style.display = (screenName === 'card') ? 'block' : 'none';
 
-        // Вкладки показываем на экране поздравления (и при переключении с него)
+        if (screenName === 'gameover') {
+            nyGameoverScreen.classList.remove('active', 'flashing');
+            void nyGameoverScreen.offsetWidth;
+            nyGameoverScreen.classList.add('active');
+            document.querySelectorAll('.go-clean-btn').forEach(b => b.classList.remove('hidden-btn', 'flash-selected'));
+        } else {
+            nyGameoverScreen.classList.remove('active', 'flashing');
+        }
+
+        // Стрелка "Назад" активна, когда мы внутри логина или открытого мира
+        btnNyNavBack.disabled = (screenName === 'select');
+
+        // Вкладки показываем только на экране поздравления
         nyWorldTabs.style.display = (screenName === 'card') ? 'flex' : 'none';
         document.getElementById('ny-window-content').scrollTop = 0;
     }
@@ -1553,6 +1596,12 @@
         nyAddressBar.textContent = "C:\\ELF-OS\\Winter_Magic\\Select_World.exe";
         showNySubscreen('select');
     }
+
+    btnNyNavBack.addEventListener('click', function() {
+        if (!this.disabled) {
+            resetNewYearToSelect();
+        }
+    });
 
     function updateWorldsStatusUI() {
         [1, 2, 3].forEach(id => {
@@ -1576,15 +1625,27 @@
             openUnlockedWorld(selectedWorldId);
             return;
         }
-        passwordAttemptsLeft = 3;
+                passwordAttemptsLeft = 3;
         nyPassInput.value = '';
         nyPassInput.type = 'password';
+        eyeClosedSvg.style.display = 'block';
+        eyeOpenSvg.style.display = 'none';
         loginErrorMsg.textContent = '';
         loginWorldLabel.textContent = worldsData[selectedWorldId].title;
         renderHearts();
         nyAddressBar.textContent = `C:\\ELF-OS\\Auth\\World_0${selectedWorldId}.login`;
         showNySubscreen('login');
-        setTimeout(() => nyPassInput.focus(), 100);
+
+        // Перезапуск анимации вздрагивания замка и плавного проявления формы
+        const lockWrap = document.getElementById('login-lock-wrap');
+        const fadeBody = document.getElementById('login-fade-body');
+        lockWrap.classList.remove('lock-jiggle');
+        fadeBody.classList.remove('reveal');
+        void lockWrap.offsetWidth;
+        lockWrap.classList.add('lock-jiggle');
+        fadeBody.classList.add('reveal');
+
+        setTimeout(() => nyPassInput.focus(), 350);
     }
 
     function renderHearts() {
@@ -1615,9 +1676,16 @@
             renderHearts();
             nyPassInput.value = '';
 
+                        // Дрожание поля ввода пароля при ошибке
+            loginPassWrapper.classList.remove('input-shake');
+            void loginPassWrapper.offsetWidth;
+            loginPassWrapper.classList.add('input-shake');
+
             if (passwordAttemptsLeft <= 0) {
-                nyAddressBar.textContent = "C:\\ELF-OS\\System\\GAME_OVER.exe";
-                showNySubscreen('gameover');
+                setTimeout(() => {
+                    nyAddressBar.textContent = "C:\\ELF-OS\\System\\GAME_OVER.exe";
+                    showNySubscreen('gameover');
+                }, 320);
             } else {
                 loginErrorMsg.textContent = `Неверный пароль! Осталось попыток: ${passwordAttemptsLeft}`;
             }
@@ -1642,17 +1710,27 @@
     nyPassInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') checkWorldPassword();
     });
-    document.getElementById('btn-login-back').addEventListener('click', resetNewYearToSelect);
-
-    // Глазик показа пароля
+    // Пиксельный розовый глазик показа пароля
     document.getElementById('btn-toggle-pass').addEventListener('click', function() {
-        nyPassInput.type = (nyPassInput.type === 'password') ? 'text' : 'password';
+        const isHidden = (nyPassInput.type === 'password');
+        nyPassInput.type = isHidden ? 'text' : 'password';
+        eyeClosedSvg.style.display = isHidden ? 'none' : 'block';
+        eyeOpenSvg.style.display = isHidden ? 'block' : 'none';
     });
 
-    // 3 кнопки экрана GAME OVER
+    // 3 кнопки экрана GAME OVER (с вспышкой при нажатии "Попробовать снова")
     document.getElementById('btn-go-retry').addEventListener('click', function() {
-        requestWorldAccess(selectedWorldId);
+        const btnWorlds = document.getElementById('btn-go-worlds');
+        const btnHome = document.getElementById('btn-go-home');
+        btnWorlds.classList.add('hidden-btn');
+        btnHome.classList.add('hidden-btn');
+        this.classList.add('flash-selected');
+
+        setTimeout(() => {
+            requestWorldAccess(selectedWorldId);
+        }, 550);
     });
+    
     document.getElementById('btn-go-worlds').addEventListener('click', function() {
         resetNewYearToSelect();
     });
