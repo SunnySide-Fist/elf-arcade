@@ -2013,7 +2013,7 @@
     function openThemeWindow(themeName) {
         const winEl = document.getElementById('window-' + themeName);
         if (winEl) {
-            if (themeName === 'birthday' || themeName === 'memories' || themeName === 'music') {
+            if (themeName === 'birthday' || themeName === 'memories') {
                 SoundFX.shutterLock();
             } else {
                 SoundFX.windowOpen();
