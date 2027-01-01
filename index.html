@@ -1733,7 +1733,7 @@
 
                 if (!collectedToysData[toyId]) {
                     SoundFX.click();
-                    if (!isElysiaDeleted) {
+                    if (!isElysiaDeleted && !isElysiaGrumpy)
                         const hint = item.hiddenUntilFound
                             ? "Этот слот скрыт тёмным квадратиком... Говорят, там спрятано что-то с шансом 1%! 👑"
                             : "Этот трофей ещё ждёт тебя в игровом автомате! Нажми HOME, чтобы попытать удачу 🕹️";
@@ -1894,9 +1894,21 @@
             closeMenu();            // <-- И ЭТУ СТРОЧКУ (закрывает выдвижное меню)
 
             if (theme === 'birthday') {
+                if (isElysiaGrumpy) {
+                    SoundFX.angryHmph();
+                    spawnAngryMarks(elysiaHelper);
+                    elysiaSprite.src = 'images/elysia-turn.png';
+                    showElysiaSpeech(["Нельзя!"], 2200);
+                    setTimeout(() => {
+                        SoundFX.shutterLock();
+                        document.getElementById('window-birthday').classList.remove('window-open');
+                    }, 1000);
+                    return;
+                }
                 triggerSecretBirthdayScene();
                 return;
             }
+            if (isElysiaGrumpy) return;
             if (theme === 'toybox') {
                 if (newlyWonToyIds.size > 0) {
                     const newIdsArr = [...newlyWonToyIds];
@@ -2009,6 +2021,7 @@
             if (themeName === 'newyear') {
                 resetNewYearToSelect();
             }
+            updateMusicGrumpyLocks();
             winEl.classList.add('window-open');
             bringWindowToFront(winEl);
             centerWindow(winEl);
@@ -2322,9 +2335,46 @@
         musicAddressBar.textContent = 'C:\\ELF-OS\\Audio\\Playlists';
     }
 
+        function updateMusicGrumpyLocks() {
+        document.querySelectorAll('.win98-pl-card').forEach(card => {
+            const plKey = card.getAttribute('data-playlist');
+            if (plKey === 'birthday') return;
+            const badge = card.querySelector('.win98-pl-badge');
+            const sub = card.querySelector('.win98-pl-sub');
+            if (isElysiaGrumpy) {
+                card.classList.add('locked', 'grumpy-locked');
+                if (badge) badge.textContent = '🔒 LOCK';
+                if (sub && !sub.dataset.origText) {
+                    sub.dataset.origText = sub.textContent;
+                    sub.textContent = 'Заблокировано обиженной Элизией 💢';
+                }
+            } else {
+                card.classList.remove('locked', 'grumpy-locked');
+                if (badge) badge.textContent = '▶';
+                if (sub && sub.dataset.origText) {
+                    sub.textContent = sub.dataset.origText;
+                    delete sub.dataset.origText;
+                }
+            }
+        });
+    }
+
     document.querySelectorAll('.win98-pl-card').forEach(card => {
         card.addEventListener('click', function() {
             const plKey = this.getAttribute('data-playlist');
+            if (isElysiaGrumpy && plKey !== 'birthday') {
+                SoundFX.angryHmph();
+                this.classList.remove('shake-lock');
+                void this.offsetWidth;
+                this.classList.add('shake-lock');
+                isPlaying = false;
+                stopBgMusicLoop();
+                spawnAngryMarks(elysiaHelper);
+                elysiaSprite.src = 'images/elysia-turn.png';
+                showElysiaSpeech(["Не хочу ничего слушать! 💢"], 3000);
+                updateMusicGrumpyLocks();
+                return;
+            }
             if (plKey === 'birthday') {
                 SoundFX.shutterLock();
                 this.classList.remove('shake-lock');
@@ -2431,8 +2481,8 @@
         SoundFX.panic();
         shutdownDialog.classList.add('dialog-visible');
 
-        // Если Элизия не выброшена в корзину — включает панику!
-        if (!isElysiaDeleted) {
+        // Если Элизия не выброшена в корзину и не в обиде — включает панику!
+        if (!isElysiaDeleted && !isElysiaGrumpy) {
             clearTimeout(happyTimeout);
             elysiaSprite.src = 'images/elysia-panic.png';
             elysiaHelper.classList.remove('is-happy', 'is-angry', 'is-thinking');
@@ -2663,8 +2713,9 @@
         }
     });
 
-    // Реакция радости (смена спрайта на elysia-happy.png + прыжок)
+        // Реакция радости (смена спрайта на elysia-happy.png + прыжок)
     function triggerElysiaHappy(customPhrase) {
+        if (isElysiaGrumpy || isElysiaDeleted) return;
         elysiaSprite.src = 'images/elysia-happy.png';
         elysiaHelper.classList.remove('is-happy');
         void elysiaHelper.offsetWidth; // перезапуск анимации прыжка
@@ -2882,6 +2933,36 @@
             return;
         }
 
+                // Если Элизия обижена и её пытались перетащить — возвращаем на место со звуком "Хмпх!"
+        if (isElysiaGrumpy) {
+            SoundFX.angryHmph();
+            spawnAngryMarks(elysiaHelper);
+            elysiaSprite.src = 'images/elysia-turn.png';
+            elysiaHelper.classList.add('is-walking');
+            elysiaHelper.style.left = elysiaInitialLeft + 'px';
+            elysiaHelper.style.top = elysiaInitialTop + 'px';
+            showElysiaSpeech(["Хмпх! Не трогай меня! 💢"], 2600);
+            setTimeout(() => {
+                elysiaHelper.classList.remove('is-walking');
+            }, 1150);
+            return;
+        }
+
+                // Если Элизия обижена и её пытались перетащить — возвращаем на место со звуком "Хмпх!"
+        if (isElysiaGrumpy) {
+            SoundFX.angryHmph();
+            spawnAngryMarks(elysiaHelper);
+            elysiaSprite.src = 'images/elysia-turn.png';
+            elysiaHelper.classList.add('is-walking');
+            elysiaHelper.style.left = elysiaInitialLeft + 'px';
+            elysiaHelper.style.top = elysiaInitialTop + 'px';
+            showElysiaSpeech(["Хмпх! Не трогай меня! 💢"], 2600);
+            setTimeout(() => {
+                elysiaHelper.classList.remove('is-walking');
+            }, 1150);
+            return;
+        }
+
         // Если отпустили раньше 0.8 сек — возвращаем обычный вид и фразу перемещения
         elysiaSprite.src = 'images/elysia-idle.png';
         elysiaHelper.classList.remove('is-angry');
@@ -2912,11 +2993,12 @@
         }, 3000);
     });
 
-        // Кнопка "Выбросить" в диалоге корзины — Элизия исчезает до перезагрузки страницы!
+            // Кнопка "Выбросить" в диалоге корзины — Элизия исчезает до перезагрузки страницы!
     document.getElementById('btn-confirm-trash').addEventListener('click', function() {
         trashDialog.classList.remove('dialog-visible');
         trashHoverTimer = null;
         isElysiaDeleted = true;
+        const wasAlreadyTrashed = (localStorage.getItem('elf_elysia_trashed') === 'true');
         localStorage.setItem('elf_elysia_trashed', 'true');
 
         trashBin.classList.remove('trash-shake');
@@ -2925,7 +3007,10 @@
 
         SoundFX.angryHmph();
         spawnAngryMarks(elysiaHelper);
-        showElysiaSpeech(["Н-ну и ладно! Сам(а) теперь справляйся, бука! 💢"], 1800);
+        const trashByeText = wasAlreadyTrashed
+            ? "ОПЯТЬ?! Ну и ладно!! 💢"
+            : "Н-ну и ладно! Сам(а) теперь справляйся, бука! 💢";
+        showElysiaSpeech([trashByeText], 1800);
 
         setTimeout(() => {
             elysiaHelper.style.setProperty('display', 'none', 'important');
@@ -3050,6 +3135,7 @@
             if (isElysiaGrumpy) {
                 isElysiaGrumpy = false;
                 localStorage.removeItem('elf_elysia_trashed');
+                updateMusicGrumpyLocks();
                 elysiaHelper.classList.remove('is-angry');
                 elysiaSprite.src = 'images/elysia-idle.png';
                 showElysiaSpeech([
