@@ -266,6 +266,32 @@
         </div>
     </div> <!-- <-- ВОТ ЭТОЙ СТРОЧКИ НЕ ХВАТАЛО (закрывает .top-bar) -->
 
+    
+    <!-- Всплывающий микшер громкости (в стиле Windows) -->
+    <div class="sound-mixer-popup" id="sound-mixer-popup">
+        <div class="mixer-titlebar">
+            <span>🎛️ AUDIO MIXER</span>
+            <span style="cursor:pointer;" id="btn-close-mixer">✕</span>
+        </div>
+        <div class="mixer-body">
+            <div class="mixer-channel">
+                <div class="mixer-label-row">
+                    <span>🔊 Система и эффекты</span>
+                    <span id="master-vol-val">100%</span>
+                </div>
+                <input type="range" id="slider-master-vol" class="pixel-slider" min="0" max="100" value="100">
+            </div>
+            <div class="mixer-channel">
+                <div class="mixer-label-row">
+                    <span>🎀 Голос Элизии</span>
+                    <span id="voice-vol-val">100%</span>
+                </div>
+                <input type="range" id="slider-voice-vol" class="pixel-slider" min="0" max="100" value="100">
+            </div>
+            <button type="button" class="mixer-mute-all-btn" id="btn-mixer-mute-toggle">🔇 ВЫКЛЮЧИТЬ ВСЁ</button>
+        </div>
+    </div>
+
     <!-- Пиксельная гирлянда -->
     <div class="pixel-garland" aria-hidden="true">
         <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -751,8 +777,10 @@
 
 <!-- ==================== СКРИПТЫ ==================== -->
 <script>
-        // ==================== 8-БИТНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) ====================
+    // ==================== 8-БИТНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) ====================
     let isSoundMuted = false;
+    let masterVolume = 1.0; // Громкость системы (0.0 - 1.0)
+    let voiceVolume = 1.0;  // Громкость голоса Элизии (0.0 - 1.0)
     let audioCtx = null;
 
     function getAudioCtx() {
@@ -768,8 +796,12 @@
         return audioCtx;
     }
 
-    function playTone(freq, duration, type = 'triangle', volume = 0.08, delay = 0) {
+    function playTone(freq, duration, type = 'triangle', volume = 0.08, delay = 0, isVoice = false) {
         if (isSoundMuted) return;
+        const channelScale = isVoice ? (masterVolume * voiceVolume) : masterVolume;
+        const finalVolume = volume * channelScale;
+        if (finalVolume <= 0.0005) return;
+
         const ctx = getAudioCtx();
         if (!ctx) return;
 
@@ -780,8 +812,8 @@
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(finalVolume, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
         osc.connect(gain);
@@ -789,6 +821,35 @@
 
         osc.start(now);
         osc.stop(now + duration + 0.02);
+    }
+
+    // Плавное скольжение частоты (для жуткого выключения питания и тихого сопения)
+    function playSlideTone(startFreq, endFreq, duration, type = 'sawtooth', volume = 0.08, delay = 0, isVoice = false) {
+        if (isSoundMuted) return;
+        const channelScale = isVoice ? (masterVolume * voiceVolume) : masterVolume;
+        const finalVolume = volume * channelScale;
+        if (finalVolume <= 0.0005) return;
+
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(finalVolume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
     }
 
     const SoundFX = {
@@ -799,24 +860,22 @@
             playTone(260, 0.045, 'square', 0.035);
         },
         coin() {
-            playTone(987.77, 0.08, 'square', 0.05, 0);      // B5
-            playTone(1318.51, 0.22, 'square', 0.05, 0.08);  // E6
+            playTone(987.77, 0.08, 'square', 0.05, 0);
+            playTone(1318.51, 0.22, 'square', 0.05, 0.08);
         },
         error() {
             playTone(220, 0.14, 'sawtooth', 0.06, 0);
             playTone(165, 0.24, 'sawtooth', 0.06, 0.13);
         },
-                success() {
-            // Мелодичный 4-нотный джингл ACCESS GRANTED
-            playTone(523.25, 0.09, 'triangle', 0.09, 0);    // C5
-            playTone(659.25, 0.09, 'triangle', 0.09, 0.09); // E5
-            playTone(783.99, 0.09, 'triangle', 0.09, 0.18); // G5
-            playTone(1046.50, 0.28, 'triangle', 0.1, 0.27); // C6
+        success() {
+            playTone(523.25, 0.09, 'triangle', 0.09, 0);
+            playTone(659.25, 0.09, 'triangle', 0.09, 0.09);
+            playTone(783.99, 0.09, 'triangle', 0.09, 0.18);
+            playTone(1046.50, 0.28, 'triangle', 0.1, 0.27);
         },
         voiceBlip(pitchShift = 0) {
-            // Мягкий ретро-писк голоса Элизии (вариативная высота для естественности)
             const baseFreq = 640 + pitchShift + (Math.random() * 95 - 45);
-            playTone(baseFreq, 0.045, 'triangle', 0.055);
+            playTone(baseFreq, 0.045, 'triangle', 0.055, 0, true);
         },
         clawDrop() {
             playTone(340, 0.12, 'triangle', 0.06, 0);
@@ -827,10 +886,10 @@
             playTone(580, 0.08, 'square', 0.045, 0.05);
         },
         prizeWin() {
-            playTone(587.33, 0.08, 'triangle', 0.08, 0);    // D5
-            playTone(739.99, 0.08, 'triangle', 0.08, 0.08); // F#5
-            playTone(880.00, 0.08, 'triangle', 0.08, 0.16); // A5
-            playTone(1174.66, 0.26, 'triangle', 0.09, 0.24);// D6
+            playTone(587.33, 0.08, 'triangle', 0.08, 0);
+            playTone(739.99, 0.08, 'triangle', 0.08, 0.08);
+            playTone(880.00, 0.08, 'triangle', 0.08, 0.16);
+            playTone(1174.66, 0.26, 'triangle', 0.09, 0.24);
         },
         windowOpen() {
             playTone(460, 0.06, 'triangle', 0.06, 0);
@@ -841,14 +900,12 @@
             playTone(410, 0.09, 'triangle', 0.05, 0.05);
         },
         worldBoot() {
-            // Звук запуска мира
-            playTone(392.00, 0.07, 'square', 0.04, 0);      // G4
-            playTone(523.25, 0.07, 'square', 0.04, 0.07);   // C5
-            playTone(659.25, 0.07, 'square', 0.04, 0.14);   // E5
-            playTone(783.99, 0.18, 'triangle', 0.07, 0.21); // G5
+            playTone(392.00, 0.07, 'square', 0.04, 0);
+            playTone(523.25, 0.07, 'square', 0.04, 0.07);
+            playTone(659.25, 0.07, 'square', 0.04, 0.14);
+            playTone(783.99, 0.18, 'triangle', 0.07, 0.21);
         },
         loginOpen() {
-            // Звук появления экрана LOGIN
             playTone(523.25, 0.07, 'triangle', 0.06, 0);
             playTone(783.99, 0.12, 'triangle', 0.06, 0.07);
         },
@@ -864,96 +921,143 @@
             playTone(880 + Math.random() * 350, 0.045, 'sine', 0.04);
         },
         gameOver() {
-            playTone(311.13, 0.14, 'sawtooth', 0.055, 0);    // D#4
-            playTone(293.66, 0.14, 'sawtooth', 0.055, 0.14); // D4
-            playTone(277.18, 0.14, 'sawtooth', 0.055, 0.28); // C#4
-            playTone(261.63, 0.35, 'sawtooth', 0.06, 0.42);  // C4
+            playTone(311.13, 0.14, 'sawtooth', 0.055, 0);
+            playTone(293.66, 0.14, 'sawtooth', 0.055, 0.14);
+            playTone(277.18, 0.14, 'sawtooth', 0.055, 0.28);
+            playTone(261.63, 0.35, 'sawtooth', 0.06, 0.42);
         },
         panic() {
             playTone(740, 0.07, 'square', 0.045, 0);
             playTone(580, 0.07, 'square', 0.045, 0.07);
             playTone(740, 0.07, 'square', 0.045, 0.14);
+        },
+        // 1. Жуткое падение питания и сигнал тревоги при CONNECTION LOST
+        systemCrash() {
+            playSlideTone(380, 32, 0.95, 'sawtooth', 0.11, 0);
+            playSlideTone(190, 28, 0.95, 'square', 0.07, 0.05);
+            playTone(110, 0.16, 'sawtooth', 0.09, 1.05);
+            playTone(82.4, 0.45, 'sawtooth', 0.1, 1.25);
+        },
+        // 2. Торжественные фанфары + треск фейерверков для секретного предсказания
+        secretFireworks() {
+            // Восходящий залп
+            playSlideTone(320, 1250, 0.32, 'sine', 0.06, 0);
+            // Яркий аккорд-взрыв
+            playTone(523.25, 0.28, 'triangle', 0.09, 0.32);
+            playTone(659.25, 0.28, 'triangle', 0.09, 0.34);
+            playTone(783.99, 0.28, 'triangle', 0.09, 0.36);
+            playTone(1046.50, 0.45, 'triangle', 0.11, 0.38);
+            // Искрящийся треск салюта
+            for (let i = 0; i < 9; i++) {
+                playTone(1200 + Math.random() * 1400, 0.05, 'square', 0.03, 0.45 + i * 0.07);
+            }
+        },
+        // 3. Очень тихий, нежный звук засыпания Элизии
+        sleepZzz() {
+            playSlideTone(420, 260, 0.55, 'sine', 0.025, 0, true);
+            playSlideTone(340, 210, 0.65, 'sine', 0.02, 0.6, true);
+        },
+        // 4. Лязг металлической рольставни и щелчок закрытого замка
+        shutterLock() {
+            for (let i = 0; i < 6; i++) {
+                playTone(170 - i * 12, 0.045, 'square', 0.045, i * 0.06);
+            }
+            // Двойной металлический щелчок замка в конце
+            playTone(520, 0.05, 'square', 0.06, 0.42);
+            playTone(310, 0.09, 'square', 0.07, 0.48);
+        },
+        // 5. Дребезжание мусорного ведра с бумажками внутри
+        trashRattle() {
+            playTone(195, 0.05, 'square', 0.045, 0);
+            playTone(240, 0.05, 'triangle', 0.05, 0.06);
+            playTone(175, 0.06, 'square', 0.045, 0.12);
+            playTone(260, 0.05, 'triangle', 0.04, 0.19);
+            playTone(160, 0.08, 'square', 0.04, 0.25);
         }
     };
 
     const btnSound = document.getElementById('btn-sound');
+    const soundMixerPopup = document.getElementById('sound-mixer-popup');
+    const sliderMasterVol = document.getElementById('slider-master-vol');
+    const sliderVoiceVol = document.getElementById('slider-voice-vol');
+    const masterVolVal = document.getElementById('master-vol-val');
+    const voiceVolVal = document.getElementById('voice-vol-val');
+    const btnMixerMuteToggle = document.getElementById('btn-mixer-mute-toggle');
+
     const arcadeSoundCord = document.getElementById('arcade-sound-cord');
     const cordString = document.getElementById('cord-string');
     const cordSpeakerOn = document.getElementById('cord-speaker-on');
     const cordSpeakerOff = document.getElementById('cord-speaker-off');
 
     function syncSoundUI() {
+        const effectivelyMuted = isSoundMuted || masterVolume === 0;
         if (btnSound) {
-            btnSound.classList.toggle('muted', isSoundMuted);
-            btnSound.textContent = isSoundMuted ? '🔇 MUTE' : '🔊 SOUND';
+            btnSound.classList.toggle('muted', effectivelyMuted);
+            btnSound.textContent = effectivelyMuted ? '🔇 MUTE' : `🔊 ${Math.round(masterVolume * 100)}%`;
+        }
+        if (btnMixerMuteToggle) {
+            btnMixerMuteToggle.textContent = effectivelyMuted ? '🔊 ВКЛЮЧИТЬ ЗВУК' : '🔇 ВЫКЛЮЧИТЬ ВСЁ';
         }
         if (arcadeSoundCord) {
-            arcadeSoundCord.classList.toggle('muted', isSoundMuted);
-            cordSpeakerOn.style.display = isSoundMuted ? 'none' : 'block';
-            cordSpeakerOff.style.display = isSoundMuted ? 'block' : 'none';
+            arcadeSoundCord.classList.toggle('muted', effectivelyMuted);
+            cordSpeakerOn.style.display = effectivelyMuted ? 'none' : 'block';
+            cordSpeakerOff.style.display = effectivelyMuted ? 'block' : 'none';
         }
     }
 
     function toggleSoundState() {
         isSoundMuted = !isSoundMuted;
+        if (!isSoundMuted && masterVolume === 0) {
+            masterVolume = 0.7;
+            if (sliderMasterVol) sliderMasterVol.value = 70;
+            if (masterVolVal) masterVolVal.textContent = '70%';
+        }
         syncSoundUI();
         if (!isSoundMuted) {
             SoundFX.click();
         }
     }
 
-    if (btnSound) {
+    // Клик по кнопке звука в верхней панели открывает/закрывает ретро-микшер
+    if (btnSound && soundMixerPopup) {
         btnSound.addEventListener('click', function(e) {
             e.stopPropagation();
-            toggleSoundState();
+            soundMixerPopup.classList.toggle('open');
+            if (!isSoundMuted) SoundFX.click();
         });
+
+        document.getElementById('btn-close-mixer').addEventListener('click', function(e) {
+            e.stopPropagation();
+            soundMixerPopup.classList.remove('open');
+            SoundFX.click();
+        });
+
+        soundMixerPopup.addEventListener('pointerdown', (e) => e.stopPropagation());
+        document.addEventListener('pointerdown', () => soundMixerPopup.classList.remove('open'));
     }
 
-    // Логика клика и оттягивания верёвочки на главном экране
-    if (arcadeSoundCord && cordString) {
-        let isPullingCord = false;
-        let cordStartY = 0;
-        let cordPulledDist = 0;
-
-        arcadeSoundCord.addEventListener('pointerdown', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            isPullingCord = true;
-            cordStartY = e.clientY;
-            cordPulledDist = 0;
-            this.classList.add('pulling');
-            this.setPointerCapture(e.pointerId);
+    if (sliderMasterVol) {
+        sliderMasterVol.addEventListener('input', function() {
+            masterVolume = Number(this.value) / 100;
+            masterVolVal.textContent = this.value + '%';
+            if (masterVolume > 0 && isSoundMuted) isSoundMuted = false;
+            syncSoundUI();
         });
+        sliderMasterVol.addEventListener('change', () => SoundFX.click());
+    }
 
-        arcadeSoundCord.addEventListener('pointermove', function(e) {
-            if (!isPullingCord) return;
-            const dy = Math.max(0, Math.min(42, e.clientY - cordStartY));
-            cordPulledDist = dy;
-            const baseHeight = window.innerWidth <= 640 ? 26 : 36;
-            cordString.style.height = (baseHeight + dy) + 'px';
+    if (sliderVoiceVol) {
+        sliderVoiceVol.addEventListener('input', function() {
+            voiceVolume = Number(this.value) / 100;
+            voiceVolVal.textContent = this.value + '%';
         });
+        sliderVoiceVol.addEventListener('change', () => SoundFX.voiceBlip(0));
+    }
 
-        function releaseCord(e) {
-            if (!isPullingCord) return;
-            isPullingCord = false;
-            arcadeSoundCord.classList.remove('pulling');
-            cordString.style.removeProperty('height');
-            try { arcadeSoundCord.releasePointerCapture(e.pointerId); } catch (err) {}
-
-            // Срабатывает и при простом клике (dy < 6), и при оттягивании вниз (dy >= 14)
-            if (cordPulledDist < 6 || cordPulledDist >= 14) {
-                // Если просто кликнули — делаем короткий пружинящий рывок вниз
-                if (cordPulledDist < 6) {
-                    const baseHeight = window.innerWidth <= 640 ? 26 : 36;
-                    cordString.style.height = (baseHeight + 16) + 'px';
-                    setTimeout(() => cordString.style.removeProperty('height'), 160);
-                }
-                toggleSoundState();
-            }
-        }
-
-        arcadeSoundCord.addEventListener('pointerup', releaseCord);
-        arcadeSoundCord.addEventListener('pointercancel', releaseCord);
+    if (btnMixerMuteToggle) {
+        btnMixerMuteToggle.addEventListener('click', function() {
+            toggleSoundState();
+        });
     }
 
     // --- Переменные и элементы ---
@@ -1219,7 +1323,11 @@
     function openThemeWindow(themeName) {
         const winEl = document.getElementById('window-' + themeName);
         if (winEl) {
-            SoundFX.windowOpen();
+            if (themeName === 'birthday' || themeName === 'memories' || themeName === 'music') {
+                SoundFX.shutterLock();
+            } else {
+                SoundFX.windowOpen();
+            }
             if (themeName === 'newyear') {
                 resetNewYearToSelect();
             }
@@ -1354,6 +1462,7 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
     
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
+        SoundFX.trashRattle();
         this.classList.add('trash-shake');
         setTimeout(() => this.classList.remove('trash-shake'), 500);
         if (!isElysiaDeleted) {
@@ -1377,6 +1486,7 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
 
         // 3. Появляется темный экран с ошибкой
         setTimeout(() => {
+            SoundFX.systemCrash();
             arcadeScreen.classList.remove('active', 'closing');
             errorScreen.classList.add('error-visible');
         }, 1200);
@@ -1921,13 +2031,16 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
                 globeShakeCounts[selectedWorldId]++;
                 let finalItem;
 
-                if (globeShakeCounts[selectedWorldId] === 3) {
+                const isSecretPred = (globeShakeCounts[selectedWorldId] === 3);
+                if (isSecretPred) {
                     finalItem = currentWorld.secretPrediction;
+                    SoundFX.secretFireworks();
+                    launchSecretFireworks();
                 } else {
                     finalItem = list[Math.floor(Math.random() * list.length)];
+                    SoundFX.sparkle();
                 }
 
-                SoundFX.sparkle();
                 globePredEl.textContent = finalItem.text;
                 globeFog.classList.add('revealed');
                 globePredEl.classList.add('visible');
@@ -1947,6 +2060,40 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
     if (snowglobeEl && btnShakeGlobe) {
         snowglobeEl.addEventListener('click', shakeSnowGlobe);
         btnShakeGlobe.addEventListener('click', shakeSnowGlobe);
+    }
+
+    
+    // Запуск пиксельных фейерверков по экрану при секретном предсказании
+    function launchSecretFireworks() {
+        const gRect = globeGlass.getBoundingClientRect();
+        const bursts = [
+            { x: gRect.left + gRect.width * 0.25, y: gRect.top + 10 },
+            { x: gRect.left + gRect.width * 0.75, y: gRect.top + 15 },
+            { x: gRect.left + gRect.width * 0.50, y: gRect.top - 25 }
+        ];
+        const fwSymbols = ['✦', '★', '✨', '♥', '❄'];
+        const fwColors = ['#FF4D6D', '#FFD700', '#EB9CA9', '#9BB8E8', '#B86B8B'];
+
+        bursts.forEach((origin, bIdx) => {
+            setTimeout(() => {
+                for (let i = 0; i < 14; i++) {
+                    const sp = document.createElement('span');
+                    sp.className = 'secret-firework-spark';
+                    sp.textContent = fwSymbols[Math.floor(Math.random() * fwSymbols.length)];
+                    sp.style.color = fwColors[Math.floor(Math.random() * fwColors.length)];
+                    sp.style.left = origin.x + 'px';
+                    sp.style.top = origin.y + 'px';
+
+                    const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.3);
+                    const dist = 48 + Math.random() * 55;
+                    sp.style.setProperty('--fx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+                    sp.style.setProperty('--fy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+
+                    document.body.appendChild(sp);
+                    setTimeout(() => sp.remove(), 1150);
+                }
+            }, bIdx * 240);
+        });
     }
 
     // ==================== СИСТЕМА 3 МИРОВ ПОД ПАРОЛЕМ + ЭМОЦИИ И СОН ЭЛИЗИИ ====================
@@ -2067,6 +2214,7 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
                 elysiaHelper.style.bottom = 'auto';
                 void elysiaHelper.offsetWidth;
 
+                SoundFX.sleepZzz();
                 elysiaHelper.classList.add('is-sleeping');
                 elysiaSprite.src = 'images/elysia-sleeping.png';
                 elysiaHelper.style.top = Math.max(rect.top, floorTop) + 'px';
