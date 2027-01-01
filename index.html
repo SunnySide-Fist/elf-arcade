@@ -502,11 +502,7 @@
             <span class="toolbar-badge">WAV</span>
             <div class="toolbar-address">C:\ELF-OS\Audio\Elf_Player.exe</div>
         </div>
-        <div class="window-content">
-                        <!-- Железная шторка с печатью -->
-            <div class="winter-lock-overlay">
-                <div class="wip-stamp">🚧 В РАЗРАБОТКЕ 🚧</div>
-            </div>
+         <div class="window-content">
             <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
             <h2>🎵 ELF-Player v1.0</h2>
             <div class="retro-player" id="retro-player">
@@ -704,7 +700,7 @@
         </div>
     </div>
 
-        <!-- 6. Коллекция игрушек из автомата -->
+            <!-- 6. Коллекция игрушек из автомата -->
     <div class="theme-window" id="window-toybox">
         <div class="window-titlebar">
             <span class="window-title">🧸 toy_box.exe</span>
@@ -714,19 +710,27 @@
             <span class="toolbar-badge">PRIZES</span>
             <div class="toolbar-address">C:\ELF-OS\Games\Toy_Collection.exe</div>
         </div>
-        <div class="window-content">
+        <div class="window-content" style="position: relative;">
             <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
-            <h2>🧸 Мои трофеи из автомата</h2>
-            <div class="toy-shelf-grid" id="toy-shelf-grid"></div>
-            <div class="toy-progress-bar" id="toy-progress-bar">Собрано: 0 / 6</div>
-            <div class="toy-secret-reward" id="toy-secret-reward">
-                <div style="font-size: 24px; margin-bottom: 4px;">👑🎀👑</div>
-                <div style="font-family: var(--font-pixel); font-size: 7px; color: var(--pink-dark); line-height: 1.5;">
-                    СЕКРЕТНЫЙ СТИКЕР ОТКРЫТ!<br>Ты настоящий мастер клешни ELF-ARCADE!
-                </div>
+            <h2>🧸 Мои трофеи</h2>
+            <div class="toy-hint-caption">1 клик — реплика · 2 клика — эффект · 3 клика — осмотр ✨</div>
+            <div id="toy-categories-container"></div>
+            <div class="toy-progress-bar" id="toy-progress-bar">Собрано: 0 / 11</div>
+            <button type="button" class="toy-reset-btn" id="btn-reset-toys">🗑 Сбросить игрушки</button>
+
+            <!-- Карточка детального осмотра при тройном нажатии -->
+            <div class="toy-inspect-overlay" id="toy-inspect-overlay">
+                <div class="inspect-big-emoji" id="inspect-big-emoji">❄️</div>
+                <div class="inspect-title" id="inspect-title">Снежинка</div>
+                <div class="inspect-rarity" id="inspect-rarity">СЕЗОННЫЙ · ЗИМА</div>
+                <div class="inspect-time" id="inspect-time">Получено: --.--.---- --:--:--</div>
+                <div class="inspect-comment" id="inspect-comment">Комментарий</div>
+                <div class="inspect-fact" id="inspect-fact">Факт</div>
+                <button type="button" class="player-btn" id="btn-close-inspect">◀ Назад к полке</button>
             </div>
         </div>
     </div>
+
     <!-- ==================== КОНЕЦ ОКОН ТЕМ ==================== -->
 
     <!-- Диалог выключения -->
@@ -758,6 +762,21 @@
     </div>
 
     <!-- ==================== ПЕРСОНАЖ ЭЛИЗИЯ ==================== -->
+
+        <!-- Диалог сброса коллекции игрушек -->
+    <div class="dialog-overlay" id="reset-toys-dialog">
+        <div class="dialog-box">
+            <div class="dialog-titlebar"><span>🧸 toy_box.exe</span></div>
+            <div class="dialog-content">
+                <p>Точно сбросить все собранные игрушки с полочки?</p>
+                <div class="dialog-buttons">
+                    <button class="dialog-btn" id="btn-confirm-reset-toys" style="background:#CC4455;border-color:#992233;color:#FFF;">Сбросить</button>
+                    <button class="dialog-btn" id="btn-cancel-reset-toys" style="background:var(--pink-pastel);border-color:var(--pink-dark);color:var(--text-dark);">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="elysia-helper" id="elysia-helper">
         <div class="elysia-zzz-layer" aria-hidden="true">
             <span class="zzz-char">z</span>
@@ -1253,14 +1272,16 @@
                 clawHead.classList.remove('claw-down');
 
                 setTimeout(() => {
-                    // 4. Показываем приз
-                    SoundFX.prizeWin();
-                    const prizes = ['❄️', '🎄', '🎁', '⛄', '✨', '🧸'];
-                    const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
-                    prizeItem.textContent = randomPrize;
+                // 4. Показываем приз с учётом категории и редкости
+                    const wonPrizeObj = rollWeightedPrize();
+                    if (wonPrizeObj.category === 'rare') {
+                        SoundFX.secretFireworks();
+                    } else {
+                        SoundFX.prizeWin();
+                    }
+                    prizeItem.textContent = wonPrizeObj.emoji;
                     prizeItem.classList.add('prize-show');
-
-                    registerWonPrize(randomPrize);
+                    registerWonPrize(wonPrizeObj);
 
                     setTimeout(() => {
                         transitionToDesktop();
@@ -1272,58 +1293,333 @@
 
         // ==================== КОЛЛЕКЦИЯ ИГРУШЕК ИЗ АВТОМАТА ====================
     const arcadeCatalog = [
-        { emoji: '❄️', name: 'Снежинка' },
-        { emoji: '🎄', name: 'Ёлочка' },
-        { emoji: '🎁', name: 'Подарок' },
-        { emoji: '⛄', name: 'Снеговик' },
-        { emoji: '✨', name: 'Звёздочка' },
-        { emoji: '🧸', name: 'Мишутка' }
+        // Обычные (Common)
+        {
+            id: 'bear', emoji: '🧸', name: 'Мишутка', category: 'common', categoryLabel: 'Обычный', weight: 16,
+            effect: 'hearts',
+            comment: 'Мягкий плюшевый мишка с бантиком — лучший хранитель тёплых снов.',
+            facts: [
+                'Факт #1: Если обнять этого мишку перед сном, кошмары обходят стороной.',
+                'Факт #2: Внутри него спрятано ровно 100 грамм пиксельного синтепона и капля ванили.',
+                'Факт #3: Элизия лично поправила ему ушки перед тем, как положить в автомат.'
+            ]
+        },
+        {
+            id: 'strawberry', emoji: '🍓', name: 'Клубничка', category: 'common', categoryLabel: 'Обычный', weight: 16,
+            effect: 'hearts',
+            comment: 'Сладкая пиксельная ягодка прямо из зимней оранжереи ELF-OS!',
+            facts: [
+                'Факт #1: Пахнет летом даже в самый сильный январский мороз.',
+                'Факт #2: На ней ровно 12 золотых пиксельных зёрнышек — можешь пересчитать!',
+                'Факт #3: Любимое лакомство местных эльфов после смены в аркаде.'
+            ]
+        },
+        {
+            id: 'bunny', emoji: '🐰', name: 'Зайчик', category: 'common', categoryLabel: 'Обычный', weight: 15,
+            effect: 'hearts',
+            comment: 'Белоснежный ушастик с розовыми щёчками, который обожает прыгать по папкам.',
+            facts: [
+                'Факт #1: Умеет шевелить ушками в такт 8-битной музыке из плеера.',
+                'Факт #2: Помогает находить потерянные носки и хорошее настроение.',
+                'Факт #3: Самый быстрый житель игрового автомата ELF-ARCADE.'
+            ]
+        },
+        {
+            id: 'cat', emoji: '🐱', name: 'Котик', category: 'common', categoryLabel: 'Обычный', weight: 15,
+            effect: 'hearts',
+            comment: 'Розовый мурлыка, который приносит уют в любую папку рабочего стола.',
+            facts: [
+                'Факт #1: Мурчит на частоте 432 Гц, успокаивая даже после самого сложного дня.',
+                'Факт #2: Обожает греться рядом с горячими пикселями монитора.',
+                'Факт #3: Если погладить его двойным кликом, он поделится мурчащим теплом.'
+            ]
+        },
+        // Сезонные · Зима (Seasonal)
+        {
+            id: 'snowflake', emoji: '❄️', name: 'Снежинка', category: 'seasonal', categoryLabel: 'Сезонный · Зима', weight: 9,
+            effect: 'snow',
+            comment: 'Хрустальная ледяная звёздочка, которая никогда не тает в тепле.',
+            facts: [
+                'Факт #1: В базе данных ELF-OS нет двух одинаковых пиксельных снежинок.',
+                'Факт #2: Поймана Элизией на лету во время первой зимней метели 2027 года.',
+                'Факт #3: При двойном нажатии вызывает мини-снегопад прямо в окне!'
+            ]
+        },
+        {
+            id: 'snowman', emoji: '⛄', name: 'Снеговик', category: 'seasonal', categoryLabel: 'Сезонный · Зима', weight: 8,
+            effect: 'snow',
+            comment: 'Весёлый зимний страж с морковкой, который следит за праздничным настроением.',
+            facts: [
+                'Факт #1: Слеплен из самого пушистого снега с нижнего сугроба рабочего стола.',
+                'Факт #2: Мечтает однажды покататься на клешне игрового автомата.',
+                'Факт #3: Никогда не грустит, потому что у него всегда есть тёплый шарфик.'
+            ]
+        },
+        {
+            id: 'gift', emoji: '🎁', name: 'Подарок', category: 'seasonal', categoryLabel: 'Сезонный · Зима', weight: 8,
+            effect: 'sparkles',
+            comment: 'Коробочка с атласной лентой, внутри которой спрятано маленькое чудо.',
+            facts: [
+                'Факт #1: Внутри лежит запас удачи на все 12 месяцев 2027 года.',
+                'Факт #2: Бантик завязан по секретному эльфийскому узлу на счастье.',
+                'Факт #3: Если потрясти коробочку, внутри слышен звон колокольчиков.'
+            ]
+        },
+        {
+            id: 'tree', emoji: '🎄', name: 'Ёлочка', category: 'seasonal', categoryLabel: 'Сезонный · Зима', weight: 7,
+            effect: 'snow',
+            comment: 'Карманная новогодняя ёлочка с огоньками, которые сияют круглый год.',
+            facts: [
+                'Факт #1: Младшая сестрёнка той самой ёлочки, что стоит слева на рабочем столе.',
+                'Факт #2: Её гирлянда работает без батареек — от твоих улыбок.',
+                'Факт #3: Пахнет хвоей, мандаринами и предвкушением праздника.'
+            ]
+        },
+        // Особые (Special)
+        {
+            id: 'star', emoji: '✨', name: 'Звёздочка', category: 'special', categoryLabel: 'Особый', weight: 3,
+            effect: 'sparkles',
+            comment: 'Искорка ночного неба, исполняющая самые тихие и заветные желания.',
+            facts: [
+                'Факт #1: Упала прямо с заставки ELF-OS, чтобы освещать тебе путь.',
+                'Факт #2: Светится ярче всего, когда ты загадываешь смелую мечту.',
+                'Факт #3: Выпадает всего в нескольких процентах случаев — большая удача!'
+            ]
+        },
+        {
+            id: 'cake', emoji: '🎂', name: 'Тортик', category: 'special', categoryLabel: 'Особый', weight: 2,
+            effect: 'fireworks',
+            comment: 'Праздничный десерт со свечкой в честь того, что ты просто замечательный человек!',
+            facts: [
+                'Факт #1: В этом тортике ровно ноль калорий и максимум гормона радости.',
+                'Факт #2: Свечка на верхушке зажигается снова каждый раз, когда ты улыбаешься.',
+                'Факт #3: Особый трофей, который хранит память о главных праздниках.'
+            ]
+        },
+        // Редкий (Rare — шанс 1%, скрыт квадратиком до получения)
+        {
+            id: 'crown', emoji: '👑', name: 'Корона Эльфа', category: 'rare', categoryLabel: 'Редкий (1%)', weight: 1,
+            hiddenUntilFound: true,
+            effect: 'fireworks',
+            comment: 'Легендарная корона хранителя ELF-ARCADE! Её находят только самые везучие.',
+            facts: [
+                'Факт #1: Шанс вытащить её из автомата составляет всего 1% — настоящее чудо!',
+                'Факт #2: Выкована из чистого звёздного света и розового кварца.',
+                'Факт #3: Дарует официальный титул Почётного Волшебника ELF-OS.'
+            ]
+        }
     ];
-    let collectedToys = new Set(JSON.parse(localStorage.getItem('elf_collected_toys') || '[]'));
+
+    // Формат хранения: { id: "01.01.2027 21:15:30", ... }
+    let collectedToysData = JSON.parse(localStorage.getItem('elf_collected_toys_v2') || '{}');
+    let newlyWonToyIds = new Set(); // Новые игрушки, вытащенные до открытия папки toy_box
+
+    function rollWeightedPrize() {
+        const totalWeight = arcadeCatalog.reduce((sum, item) => sum + item.weight, 0);
+        let rnd = Math.random() * totalWeight;
+        for (const item of arcadeCatalog) {
+            if (rnd < item.weight) return item;
+            rnd -= item.weight;
+        }
+        return arcadeCatalog[0];
+    }
+
+    function formatNowTimestamp() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} в ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function spawnToyMiniEffect(effectType, anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const map = {
+            snow: { symbols: ['❄', '❅', '❆'], colors: ['#9BB8E8', '#FFFFFF', '#6B9AC4'] },
+            hearts: { symbols: ['♥', '♡', '💖'], colors: ['#EB9CA9', '#FF6B8A', '#B86B8B'] },
+            sparkles: { symbols: ['✦', '★', '✨'], colors: ['#FFD700', '#EB9CA9', '#FFFFFF'] },
+            fireworks: { symbols: ['👑', '✨', '★', '♥'], colors: ['#9B5DE5', '#FFD700', '#FF4D6D'] }
+        };
+        const cfg = map[effectType] || map.sparkles;
+
+        for (let i = 0; i < 10; i++) {
+            const sp = document.createElement('span');
+            sp.className = 'secret-firework-spark';
+            sp.textContent = cfg.symbols[Math.floor(Math.random() * cfg.symbols.length)];
+            sp.style.color = cfg.colors[Math.floor(Math.random() * cfg.colors.length)];
+            sp.style.left = cx + 'px';
+            sp.style.top = cy + 'px';
+
+            const angle = (Math.PI * 2 * i) / 10;
+            const dist = 32 + Math.random() * 34;
+            sp.style.setProperty('--fx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+            sp.style.setProperty('--fy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 1100);
+        }
+    }
+
+    function openToyInspectModal(item) {
+        const obtainedAt = collectedToysData[item.id];
+        if (!obtainedAt) return;
+
+        SoundFX.windowOpen();
+        document.getElementById('inspect-big-emoji').textContent = item.emoji;
+        document.getElementById('inspect-title').textContent = item.name;
+        document.getElementById('inspect-rarity').textContent = item.categoryLabel;
+        document.getElementById('inspect-time').textContent = `Получено: ${obtainedAt}`;
+        document.getElementById('inspect-comment').textContent = item.comment;
+
+        const randomFact = item.facts[Math.floor(Math.random() * item.facts.length)];
+        document.getElementById('inspect-fact').textContent = randomFact;
+
+        document.getElementById('toy-inspect-overlay').classList.add('open');
+    }
+
+    document.getElementById('btn-close-inspect').addEventListener('click', function() {
+        SoundFX.click();
+        document.getElementById('toy-inspect-overlay').classList.remove('open');
+    });
 
     function renderToyCollection() {
-        const grid = document.getElementById('toy-shelf-grid');
+                const container = document.getElementById('toy-categories-container');
         const progressEl = document.getElementById('toy-progress-bar');
-        const rewardEl = document.getElementById('toy-secret-reward');
-        if (!grid) return;
+        if (!container) return;
 
-        grid.innerHTML = arcadeCatalog.map(item => {
-            const isGot = collectedToys.has(item.emoji);
+        const categories = [
+            { key: 'common', title: '🎀 Обычные трофеи' },
+            { key: 'seasonal', title: '❄️ Сезонные · Зима' },
+            { key: 'special', title: '✨ Особые' },
+            { key: 'rare', title: '👑 Редкие (1%)' }
+        ];
+
+        container.innerHTML = categories.map(cat => {
+            const items = arcadeCatalog.filter(t => t.category === cat.key);
+            const slotsHtml = items.map(item => {
+                const isGot = Boolean(collectedToysData[item.id]);
+                const isNew = newlyWonToyIds.has(item.id);
+                const iconHtml = (!isGot && item.hiddenUntilFound)
+                    ? `<div class="toy-mystery-square"></div>`
+                    : item.emoji;
+                const labelText = isGot ? item.name : '???';
+
+                return `
+                    <div class="toy-slot rarity-${item.category} ${isGot ? 'collected' : ''}" data-toy-id="${item.id}">
+                        ${isNew ? '<span class="toy-new-badge">NEW!</span>' : ''}
+                        <div class="toy-slot-emoji">${iconHtml}</div>
+                        <div class="toy-slot-name">${labelText}</div>
+                    </div>
+                `;
+            }).join('');
+
             return `
-                <div class="toy-slot ${isGot ? 'collected' : ''}">
-                    <div class="toy-slot-emoji">${item.emoji}</div>
-                    <div class="toy-slot-name">${isGot ? item.name : '???'}</div>
-                </div>
+                <div class="toy-category-title">${cat.title}</div>
+                <div class="toy-shelf-grid">${slotsHtml}</div>
             `;
         }).join('');
 
-        progressEl.textContent = `Собрано трофеев: ${collectedToys.size} / ${arcadeCatalog.length}`;
-        rewardEl.classList.toggle('unlocked', collectedToys.size >= arcadeCatalog.length);
+        const gotCount = Object.keys(collectedToysData).length;
+        progressEl.textContent = `Собрано трофеев: ${gotCount} / ${arcadeCatalog.length}`;
+
+        // Навешиваем 1, 2 и 3 нажатия на каждый слот
+        container.querySelectorAll('.toy-slot').forEach(slotEl => {
+            let clickCount = 0;
+            let clickTimer = null;
+
+            slotEl.addEventListener('click', function() {
+                const toyId = this.getAttribute('data-toy-id');
+                const item = arcadeCatalog.find(t => t.id === toyId);
+                if (!item) return;
+
+                if (!collectedToysData[toyId]) {
+                    SoundFX.click();
+                    if (!isElysiaDeleted) {
+                        const hint = item.hiddenUntilFound
+                            ? "Этот слот скрыт тёмным квадратиком... Говорят, там спрятано что-то с шансом 1%! 👑"
+                            : "Этот трофей ещё ждёт тебя в игровом автомате! Нажми HOME, чтобы попытать удачу 🕹️";
+                        showElysiaSpeech([hint], 3500);
+                    }
+                    return;
+                }
+
+                clickCount++;
+                clearTimeout(clickTimer);
+
+                clickTimer = setTimeout(() => {
+                    if (clickCount === 1) {
+                        // 1 нажатие: комментарий Элизии
+                        SoundFX.click();
+                        if (!isElysiaDeleted) {
+                            triggerElysiaHappy(`${item.emoji} ${item.name}: ${item.comment}`);
+                        }
+                    } else if (clickCount === 2) {
+                        // 2 нажатия: эффект игрушки + реакция Элизии
+                        SoundFX.sparkle();
+                        this.classList.remove('toy-effect-bounce');
+                        void this.offsetWidth;
+                        this.classList.add('toy-effect-bounce');
+                        spawnToyMiniEffect(item.effect, this);
+                        if (!isElysiaDeleted) {
+                            triggerElysiaHappy(`Вау! Смотри, как красиво засиял трофей «${item.name}»! ✨`);
+                        }
+                    } else if (clickCount >= 3) {
+                        // 3 нажатия: детальный осмотр со временем и фактом
+                        openToyInspectModal(item);
+                    }
+                    clickCount = 0;
+                }, 260);
+            });
+        });
     }
 
-    function registerWonPrize(emoji) {
-        const wasFull = collectedToys.size >= arcadeCatalog.length;
-        const isNew = !collectedToys.has(emoji);
-        collectedToys.add(emoji);
-        localStorage.setItem('elf_collected_toys', JSON.stringify([...collectedToys]));
-        renderToyCollection();
-
-        if (!wasFull && collectedToys.size >= arcadeCatalog.length) {
-            setTimeout(() => {
-                if (!isElysiaDeleted) {
-                    SoundFX.secretFireworks();
-                    triggerElysiaHappy("ВАУ!! Ты собрала ВСЕ 6 игрушек из автомата! Загляни в папку toy_box, там открылся секретный стикер! 👑✨");
-                }
-            }, 1400);
-        } else if (isNew) {
-            setTimeout(() => {
-                if (!isElysiaDeleted) {
-                    triggerElysiaHappy(`Ого, новый трофей (${emoji}) отправлен на полочку в toy_box! 🧸✨`);
-                }
-            }, 1400);
+    function registerWonPrize(prizeObj) {
+        const isNew = !collectedToysData[prizeObj.id];
+        if (isNew) {
+            collectedToysData[prizeObj.id] = formatNowTimestamp();
+            localStorage.setItem('elf_collected_toys_v2', JSON.stringify(collectedToysData));
+            newlyWonToyIds.add(prizeObj.id);
         }
+        renderToyCollection();
     }
     renderToyCollection();
+
+    // Кнопка "Сбросить игрушки" и задумчивая Элизия
+    const resetToysDialog = document.getElementById('reset-toys-dialog');
+    document.getElementById('btn-reset-toys').addEventListener('click', function() {
+        SoundFX.click();
+        resetToysDialog.classList.add('dialog-visible');
+        if (!isElysiaDeleted) {
+            clearTimeout(happyTimeout);
+            elysiaSprite.src = 'images/elysia-think.png';
+            showElysiaSpeech(["Хм-м... Ты точно хочешь очистить всю полочку с трофеями? 🤔"], 5000);
+        }
+    });
+
+    document.getElementById('btn-cancel-reset-toys').addEventListener('click', function() {
+        SoundFX.click();
+        resetToysDialog.classList.remove('dialog-visible');
+        if (!isElysiaDeleted) {
+            elysiaSprite.src = 'images/elysia-idle.png';
+            showElysiaSpeech(["Фух, оставляем все трофеи на своих местах! ♡"], 3000);
+        }
+    });
+
+    document.getElementById('btn-confirm-reset-toys').addEventListener('click', function() {
+        SoundFX.trashRattle();
+        resetToysDialog.classList.remove('dialog-visible');
+        collectedToysData = {};
+        newlyWonToyIds.clear();
+        localStorage.removeItem('elf_collected_toys_v2');
+        document.getElementById('toy-inspect-overlay').classList.remove('open');
+        renderToyCollection();
+
+        if (!isElysiaDeleted) {
+            elysiaSprite.src = 'images/elysia-idle.png';
+            showElysiaSpeech(["Полочка чиста! Теперь можно снова заглянуть в автомат и собрать всё заново ✨"], 4000);
+        }
+    });
     
     // --- Переход на рабочий стол ---
     function transitionToDesktop() {
@@ -1339,8 +1635,11 @@
             elysiaSprite.src = 'images/elysia-idle.png';
             elysiaHelper.classList.remove('is-angry', 'is-happy');
 
-            // Приветствие Элизии при входе и запуск таймера бездействия
-            setTimeout(() => showElysiaSpeech(welcomePages), 400);
+            // Приветствие Элизии только при первом входе (до перезагрузки страницы)
+            if (!window.hasElysiaGreeted) {
+                window.hasElysiaGreeted = true;
+                setTimeout(() => showElysiaSpeech(welcomePages), 400);
+            }
             resetDesktopIdleTimer();
         }, 600);
     }
@@ -1390,12 +1689,30 @@
                 triggerSecretBirthdayScene();
                 return;
             }
+            if (theme === 'toybox') {
+                if (newlyWonToyIds.size > 0) {
+                    const newIdsArr = [...newlyWonToyIds];
+                    const lastNewItem = arcadeCatalog.find(t => t.id === newIdsArr[newIdsArr.length - 1]);
+                    const newToyPhrases = [
+                        `Ого, ты получил(а) «${lastNewItem.name}» ${lastNewItem.emoji}! Какое чудо! ✨`,
+                        `Ух ты! На полочке появился новый трофей — «${lastNewItem.name}» ${lastNewItem.emoji}! 🎀`,
+                        `Вау, пополнение коллекции! «${lastNewItem.name}» ${lastNewItem.emoji} так здорово смотрится здесь! ❄️`
+                    ];
+                    triggerElysiaHappy(newToyPhrases[Math.floor(Math.random() * newToyPhrases.length)]);
+                    setTimeout(() => {
+                        newlyWonToyIds.clear();
+                        renderToyCollection();
+                    }, 3500);
+                } else {
+                    triggerElysiaHappy("Вот твоя коллекционная полочка! Нажми на любой трофей, чтобы рассмотреть его поближе 🧸✨");
+                }
+                return;
+            }
             const themeReactions = {
                 newyear: "Ура, новогодняя открытка! Скорее читай поздравление 🎄✨",
-                toybox: "Вот твоя коллекционная полочка! Возвращайся в автомат через HOME, чтобы собрать все 6 призов 🧸✨",
                 memories: "Тсс! Там пока закрыто на зимний ремонт, заглянем позже 🚧",
                 wishes: "Самые тёплые зимние пожелания специально для тебя 💌",
-                music: "Ой, эльфы-диджеи ещё настраивают пластинки! Раздел в разработке 🚧"
+                music: "Включаем зимний чиптюн! Выбирай мелодию и наслаждайся 🎵✨"
             };
             triggerElysiaHappy(themeReactions[theme] || "Отличный выбор! ✨");
         });
@@ -2720,7 +3037,7 @@ btnNyNavBack.addEventListener('click', function() {
         eyeOpenSvg.style.display = isHidden ? 'block' : 'none';
     });
 
-        // ==================== ТАЙМЕР БЕЗДЕЙСТВИЯ НА РАБОЧЕМ СТОЛЕ (30 СЕК) ====================
+    // ==================== ТАЙМЕР БЕЗДЕЙСТВИЯ НА РАБОЧЕМ СТОЛЕ (30 СЕК) ====================
     let desktopIdleTimer = null;
     let lastIdleAction = -1;
 
@@ -2730,8 +3047,94 @@ btnNyNavBack.addEventListener('click', function() {
         desktopIdleTimer = setTimeout(triggerElysiaIdleBehavior, 30000);
     }
 
+    // Уютный сон Элизии прямо на рабочем столе (при бездействии)
+    function startDesktopNap() {
+        if (isElysiaDeleted || isElysiaSleeping || isElysiaDrowsy) return;
+        isElysiaDrowsy = true;
+        elysiaSprite.src = 'images/elysia-sleepy.png';
+        elysiaHelper.classList.add('is-drowsy');
+        showElysiaSpeech(["З-з-з... Так тихо и уютно... пожалуй, я немного вздремну... ❄️"], 3200);
+
+        setTimeout(() => {
+            if (isElysiaDeleted || !isElysiaDrowsy || !desktopScreen.classList.contains('active')) return;
+            isElysiaDrowsy = false;
+            isElysiaSleeping = true;
+            elysiaHelper.classList.remove('is-drowsy');
+
+            const rect = elysiaHelper.getBoundingClientRect();
+            preSleepTop = rect.top;
+            const floorTop = window.innerHeight - elysiaHelper.offsetHeight - 40;
+
+            elysiaHelper.style.left = rect.left + 'px';
+            elysiaHelper.style.top = rect.top + 'px';
+            elysiaHelper.style.right = 'auto';
+            elysiaHelper.style.bottom = 'auto';
+            void elysiaHelper.offsetWidth;
+
+            SoundFX.sleepZzz();
+            elysiaHelper.classList.add('is-sleeping');
+            elysiaSprite.src = 'images/elysia-sleeping.png';
+            elysiaHelper.style.top = Math.max(rect.top, floorTop) + 'px';
+            showElysiaSpeech(["Хр-р-р... С наступающим... z Z z... 💤"], 4500);
+        }, 3200);
+    }
+
+    // Поиск активного открытого окна, чтобы не перекрывать его плеером
+    function getActiveOtherWindowRect(excludeId) {
+        let bestWin = null;
+        let maxZ = -1;
+        document.querySelectorAll('.theme-window.window-open').forEach(w => {
+            if (w.id === excludeId) return;
+            const z = parseInt(window.getComputedStyle(w).zIndex, 10) || 0;
+            if (z >= maxZ) {
+                maxZ = z;
+                bestWin = w;
+            }
+        });
+        return bestWin ? bestWin.getBoundingClientRect() : null;
+    }
+
+    // Размещение окна музыки слева или справа в зависимости от открытой вкладки
+    function placeMusicWindowSmartly(musicWin) {
+        const area = document.querySelector('.desktop-area').getBoundingClientRect();
+        const mWidth = Math.min(340, Math.max(280, area.width * 0.28));
+        const mHeight = Math.min(340, area.height - 32);
+
+        musicWin.style.width = mWidth + 'px';
+        musicWin.style.height = mHeight + 'px';
+
+        const activeRect = getActiveOtherWindowRect('window-music');
+        const margin = 14;
+        const leftSpace = activeRect ? (activeRect.left - area.left - margin) : (area.width / 2);
+        const rightSpace = activeRect ? (area.right - activeRect.right - margin) : (area.width / 2);
+
+        const canPlaceLeft = leftSpace >= mWidth * 0.78;
+        const canPlaceRight = rightSpace >= mWidth * 0.78;
+
+        let placeOnLeft;
+        if (canPlaceLeft && canPlaceRight) {
+            placeOnLeft = Math.random() < 0.5; // Рандом слева или справа, если места хватает с обеих сторон
+        } else if (canPlaceLeft) {
+            placeOnLeft = true;
+        } else if (canPlaceRight) {
+            placeOnLeft = false;
+        } else {
+            // Если окно по центру широкое — прижимаем к краю, где больше свободного места
+            placeOnLeft = leftSpace > rightSpace;
+        }
+
+        const targetLeft = placeOnLeft
+            ? Math.max(8, area.left + margin)
+            : Math.min(window.innerWidth - mWidth - 8, area.right - mWidth - margin);
+
+        const maxTop = Math.max(48, area.bottom - mHeight - 16);
+        const targetTop = Math.floor(48 + Math.random() * Math.max(10, maxTop - 48));
+
+        musicWin.style.left = targetLeft + 'px';
+        musicWin.style.top = targetTop + 'px';
+    }
+
     function triggerElysiaIdleBehavior() {
-        // Не мешаем, если Элизия в корзине, спит, паникует или проигрывается сценка
         if (
             !desktopScreen.classList.contains('active') ||
             isElysiaDeleted ||
@@ -2745,7 +3148,6 @@ btnNyNavBack.addEventListener('click', function() {
             return;
         }
 
-        // Выбираем случайный сценарий из 4, стараясь не повторять предыдущий подряд
         let actionIndex;
         do {
             actionIndex = Math.floor(Math.random() * 4);
@@ -2769,7 +3171,6 @@ btnNyNavBack.addEventListener('click', function() {
             elysiaHelper.style.left = exitX + 'px';
 
             setTimeout(() => {
-                // Выбираем новый свободный угол (не перекрывая верхнюю панель 40px и нижнюю 36px)
                 const corners = [
                     { left: 24, top: 64 },
                     { left: Math.max(24, window.innerWidth - 140), top: 64 },
@@ -2794,7 +3195,31 @@ btnNyNavBack.addEventListener('click', function() {
             }, 1300);
 
         } else if (actionIndex === 1) {
-            // ВАРИАНТ Б: Убегает за экран и открывает окно с музыкой (music.wav)
+            // ВАРИАНТ Б: Умное поведение с окном музыки
+            const isSmallScreen = window.innerWidth <= 768;
+            const musicWin = document.getElementById('window-music');
+            const isMusicAlreadyOpen = musicWin && musicWin.classList.contains('window-open');
+
+            // На маленьких телефонах не плодим окна — Элизия просто сладко засыпает
+            if (isSmallScreen) {
+                startDesktopNap();
+                return;
+            }
+
+            // Если на большом экране музыка УЖЕ открыта: с вероятностью 50% засыпает, либо сдвигает плеер в свободный бок
+            if (isMusicAlreadyOpen) {
+                if (Math.random() < 0.5) {
+                    startDesktopNap();
+                } else {
+                    placeMusicWindowSmartly(musicWin);
+                    bringWindowToFront(musicWin);
+                    triggerElysiaHappy("Подвинула плеер в сторонку, чтобы не закрывать тебе обзор! 🎵✨");
+                    resetDesktopIdleTimer();
+                }
+                return;
+            }
+
+            // На большом экране, если музыка закрыта — убегает, приносит её сбоку и включает трек
             const rect = elysiaHelper.getBoundingClientRect();
             const exitX = rect.left < window.innerWidth / 2 ? -140 : window.innerWidth + 140;
 
@@ -2809,7 +3234,11 @@ btnNyNavBack.addEventListener('click', function() {
             elysiaHelper.style.left = exitX + 'px';
 
             setTimeout(() => {
-                openThemeWindow('music');
+                SoundFX.windowOpen();
+                musicWin.classList.add('window-open');
+                placeMusicWindowSmartly(musicWin);
+                bringWindowToFront(musicWin);
+
                 isPlaying = true;
                 updatePlayerUI();
 
@@ -2818,13 +3247,13 @@ btnNyNavBack.addEventListener('click', function() {
 
                 setTimeout(() => {
                     elysiaHelper.classList.remove('is-walking');
-                    triggerElysiaHappy("Стало тиховато, поэтому я включила нам зимний плейлист! 🎵✨");
+                    triggerElysiaHappy("Я поставила плеер сбоку, чтобы не мешать тебе читать, и включила зимнюю мелодию! 🎵✨");
                     resetDesktopIdleTimer();
                 }, 1150);
             }, 1250);
 
         } else if (actionIndex === 2) {
-            // ВАРИАНТ В (Доп. плюшка): Подлетает к ёлочке и зажигает огоньки
+            // ВАРИАНТ В: Подлетает к ёлочке и зажигает огоньки
             const treeEl = document.getElementById('desktop-tree');
             if (treeEl) {
                 const tRect = treeEl.getBoundingClientRect();
@@ -2836,7 +3265,7 @@ btnNyNavBack.addEventListener('click', function() {
                 elysiaHelper.style.bottom = 'auto';
                 void elysiaHelper.offsetWidth;
 
-                elysiaHelper.classList.add('is-walking');
+                                elysiaHelper.classList.add('is-walking');
                 elysiaHelper.style.left = Math.min(window.innerWidth - 125, tRect.right + 8) + 'px';
                 elysiaHelper.style.top = Math.max(50, tRect.top - 25) + 'px';
 
@@ -2851,7 +3280,7 @@ btnNyNavBack.addEventListener('click', function() {
             }
 
         } else {
-            // ВАРИАНТ Г (Доп. плюшка): Заботливая реплика от скуки
+            // ВАРИАНТ Г: Заботливая реплика от скуки
             const boredPhrases = [
                 "Эй, ты там не уснул? Не забудь выпить кружечку тёплого чая с мандаринками! 🍊❄️",
                 "Интересно, какое желание загадает снежный шар в открытке... Ты уже проверяла? 🔮✨",
@@ -2869,9 +3298,19 @@ btnNyNavBack.addEventListener('click', function() {
         }
     }
 
-    // Сбрасываем 30-секундный таймер при любом действии пользователя
+    // Сбрасываем 30-секундный таймер и будим Элизию (если она вздремнула на рабочем столе) при любом действии
     ['pointerdown', 'keydown', 'wheel'].forEach(evt => {
-        document.addEventListener(evt, resetDesktopIdleTimer, { passive: true });
+        document.addEventListener(evt, function(e) {
+            resetDesktopIdleTimer();
+            if (
+                desktopScreen.classList.contains('active') &&
+                nyLoginScreen.style.display !== 'block' &&
+                (isElysiaDrowsy || isElysiaSleeping) &&
+                !e.target.closest('#elysia-helper')
+            ) {
+                wakeUpElysia("Ой! Я не спала, просто прикрыла глазки под снежок! ❄️✨");
+            }
+        }, { passive: true });
     });
 
         // ==================== ПИКСЕЛЬНЫЕ СЕРДЕЧКИ И ЗВЁЗДОЧКИ ПРИ КЛИКАХ ====================
