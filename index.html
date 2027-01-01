@@ -492,36 +492,87 @@
         </div>
     </div>
 
-    <!-- 4. Музыка (Пиксельный мини-плеер) -->
+       <!-- 4. Музыка (Media Player в розовой палитре сайта) -->
     <div class="theme-window" id="window-music">
         <div class="window-titlebar">
-            <span class="window-title">🎵 music.wav</span>
+            <span class="window-title">🎵 Media Player</span>
             <button class="window-close" data-window="window-music">✕</button>
         </div>
         <div class="window-toolbar">
-            <span class="toolbar-badge">WAV</span>
-            <div class="toolbar-address">C:\ELF-OS\Audio\Elf_Player.exe</div>
+            <span class="toolbar-badge">WIN98</span>
+            <div class="toolbar-address" id="music-address-bar">C:\ELF-OS\Audio\Playlists</div>
         </div>
-         <div class="window-content">
+        <div class="window-content">
             <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
-            <h2>🎵 ELF-Player v1.0</h2>
-            <div class="retro-player" id="retro-player">
-                <div class="player-display">
-                    <div class="track-info">
-                        <div class="track-status" id="player-status">■ PAUSED</div>
-                        <div class="track-name" id="track-name">01. Pink_Arcade_Theme.wav</div>
-                    </div>
-                    <div class="equalizer">
-                        <div class="eq-bar"></div>
-                        <div class="eq-bar"></div>
-                        <div class="eq-bar"></div>
-                        <div class="eq-bar"></div>
-                    </div>
+
+            <!-- ЭКРАН 1: ВЫБОР ИЗ 3 ПЛЕЙЛИСТОВ -->
+            <div id="music-playlists-screen">
+                <h2>🎵 Выбери плейлист</h2>
+                <div class="win98-playlist-cards">
+                    <button type="button" class="win98-pl-card" data-playlist="standard">
+                        <div class="win98-pl-cover">🕹️</div>
+                        <div class="win98-pl-info">
+                            <div class="win98-pl-title">Стандартная</div>
+                            <div class="win98-pl-sub">Звуки автомата, милые и весёлые мелодии</div>
+                        </div>
+                        <span class="win98-pl-badge">▶</span>
+                    </button>
+
+                    <button type="button" class="win98-pl-card" data-playlist="seasonal">
+                        <div class="win98-pl-cover" style="background: linear-gradient(135deg, #C5D8F5 0%, #8CAEE0 100%);">❄️</div>
+                        <div class="win98-pl-info">
+                            <div class="win98-pl-title">Сезонная · Зима</div>
+                            <div class="win98-pl-sub">Новогодние 8-битные мелодии</div>
+                        </div>
+                        <span class="win98-pl-badge">▶</span>
+                    </button>
+
+                    <button type="button" class="win98-pl-card locked" id="btn-pl-birthday" data-playlist="birthday">
+                        <div class="win98-pl-cover" style="background: linear-gradient(135deg, var(--pink-dusty) 0%, var(--pink-dark) 100%);">🔒</div>
+                        <div class="win98-pl-info">
+                            <div class="win98-pl-title">Особая · День рождения</div>
+                            <div class="win98-pl-sub">Закрыто на замок до праздника</div>
+                        </div>
+                        <span class="win98-pl-badge">LOCK</span>
+                    </button>
                 </div>
-                <div class="player-controls">
-                    <button class="player-btn" id="btn-prev-track" aria-label="Назад">⏮</button>
-                    <button class="player-btn" id="btn-play-pause" aria-label="Играть / Пауза">▶ PLAY</button>
-                    <button class="player-btn" id="btn-next-track" aria-label="Вперёд">⏭</button>
+            </div>
+
+            <!-- ЭКРАН 2: САМ ПЛЕЕР (СТРУКТУРА WIN98) -->
+            <div id="music-player-screen" style="display: none;">
+                <div class="win98-player-shell retro-player" id="retro-player">
+                    <div class="win98-top-nav">
+                        <button type="button" class="win98-back-btn" id="btn-back-playlists">◀ Плейлисты</button>
+                        <span class="win98-pl-tag" id="active-playlist-tag">STANDARD OST</span>
+                    </div>
+
+                    <div class="win98-now-playing-row">
+                        <div class="win98-album-art" id="win98-album-art">♪</div>
+                        <div class="win98-np-details">
+                            <div class="track-status" id="player-status">■ PAUSED</div>
+                            <div class="track-name" id="track-name">Arcade Coin Hop</div>
+                            <div class="track-artist" id="track-artist">ELF-ARCADE Sound Team</div>
+                            <div class="equalizer">
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="player-controls">
+                        <button type="button" class="player-btn" id="btn-prev-track" aria-label="Назад">⏮</button>
+                        <button type="button" class="player-btn" id="btn-play-pause" aria-label="Играть / Пауза">▶ PLAY</button>
+                        <button type="button" class="player-btn" id="btn-next-track" aria-label="Вперёд">⏭</button>
+                    </div>
+
+                    <div class="win98-tracklist-box">
+                        <div class="win98-tracklist-header">TRACKLIST</div>
+                        <div id="player-playlist"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1928,48 +1979,100 @@
         this.removeEventListener('pointerup', stopDrag);
     }
 
-// --- Пиксельный 8-битный мини-плеер (Web Audio API) ---
-    const tracks = [
-        {
-            title: '01. Jingle_Elves_8bit.wav',
-            tempo: 210,
-            type: 'triangle',
-            notes: [
-                659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
-                659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
-                698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
-                659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+// --- Пиксельный 8-битный мини-плеер (Структура Win98 в розовой палитре сайта) ---
+    const musicPlaylists = {
+        standard: {
+            tag: 'STANDARD OST',
+            icon: '🕹️',
+            coverBg: 'linear-gradient(135deg, var(--pink-pastel) 0%, var(--pink-bright) 100%)',
+            tracks: [
+                {
+                    title: 'Arcade Coin Hop',
+                    artist: 'ELF-ARCADE Sound Team',
+                    tempo: 185,
+                    type: 'square',
+                    notes: [
+                        523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99,
+                        659.25, 880.00, 1046.50, 880.00, 783.99, 659.25, 523.25, 0
+                    ]
+                },
+                {
+                    title: 'Kawaii Pixel Dance',
+                    artist: 'Pink Claw Machine',
+                    tempo: 205,
+                    type: 'triangle',
+                    notes: [
+                        659.25, 783.99, 880.00, 783.99, 659.25, 523.25, 587.33, 659.25,
+                        783.99, 1046.50, 987.77, 783.99, 880.00, 659.25, 523.25, 0
+                    ]
+                },
+                {
+                    title: 'Elysia Tea Party',
+                    artist: 'ELF-OS Virtual Helper',
+                    tempo: 230,
+                    type: 'triangle',
+                    notes: [
+                        587.33, 739.99, 880.00, 1174.66, 880.00, 739.99, 659.25, 880.00,
+                        739.99, 659.25, 587.33, 493.88, 587.33, 739.99, 587.33, 0
+                    ]
+                }
             ]
         },
-        {
-            title: '02. Pink_Snowfall_Lullaby.wav',
-            tempo: 320,
-            type: 'sine',
-            notes: [
-                523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
-                523.25, 659.25, 783.99, 987.77, 1046.50, 0, 783.99, 0,
-                698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25, 0
-            ]
-        },
-        {
-            title: '03. Winter_Starlight.wav',
-            tempo: 250,
-            type: 'triangle',
-            notes: [
-                783.99, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0,
-                698.46, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 0,
-                523.25, 659.25, 783.99, 1046.50, 880.00, 987.77, 1046.50, 0
+        seasonal: {
+            tag: 'SEASONAL · WINTER',
+            icon: '❄️',
+            coverBg: 'linear-gradient(135deg, #C5D8F5 0%, #8CAEE0 100%)',
+            tracks: [
+                {
+                    title: 'Jingle_Elves_8bit.wav',
+                    artist: 'Winter Workshop',
+                    tempo: 210,
+                    type: 'triangle',
+                    notes: [
+                        659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
+                        659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+                        698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
+                        659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+                    ]
+                },
+                {
+                    title: 'Pink_Snowfall_Lullaby.wav',
+                    artist: 'Snowflake Orchestra',
+                    tempo: 320,
+                    type: 'sine',
+                    notes: [
+                        523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+                        523.25, 659.25, 783.99, 987.77, 1046.50, 0, 783.99, 0,
+                        698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25, 0
+                    ]
+                },
+                {
+                    title: 'Winter_Starlight.wav',
+                    artist: '2027 Midnight Choir',
+                    tempo: 250,
+                    type: 'triangle',
+                    notes: [
+                        783.99, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0,
+                        698.46, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 0,
+                        523.25, 659.25, 783.99, 1046.50, 880.00, 987.77, 1046.50, 0
+                    ]
+                }
             ]
         }
-    ];
+    };
 
+    let currentPlaylistKey = 'standard';
     let currentTrackIndex = 0;
     let isPlaying = false;
     let musicStepIndex = 0;
     let musicLoopTimer = null;
 
+    const musicPlaylistsScreen = document.getElementById('music-playlists-screen');
+    const musicPlayerScreen = document.getElementById('music-player-screen');
+    const musicAddressBar = document.getElementById('music-address-bar');
     const retroPlayer = document.getElementById('retro-player');
     const trackNameEl = document.getElementById('track-name');
+    const trackArtistEl = document.getElementById('track-artist');
     const playerStatusEl = document.getElementById('player-status');
     const btnPlayPause = document.getElementById('btn-play-pause');
 
@@ -1980,27 +2083,55 @@
 
     function startBgMusicLoop() {
         stopBgMusicLoop();
-        const track = tracks[currentTrackIndex];
+        const pl = musicPlaylists[currentPlaylistKey];
+        const track = pl.tracks[currentTrackIndex];
         musicLoopTimer = setInterval(() => {
             if (!isPlaying) return;
             const freq = track.notes[musicStepIndex % track.notes.length];
             if (freq > 0) {
-                playTone(freq, (track.tempo / 1000) * 0.88, track.type, 0.032, 0, false);
+                playTone(freq, (track.tempo / 1000) * 0.85, track.type, 0.03, 0, false);
             }
             musicStepIndex++;
         }, track.tempo);
     }
 
-        function updatePlayerUI() {
-        trackNameEl.textContent = tracks[currentTrackIndex].title;
-        document.querySelectorAll('.playlist-item').forEach(btn => {
-            const idx = Number(btn.getAttribute('data-track-idx'));
-            btn.classList.toggle('active-track', idx === currentTrackIndex);
+    function renderTracklistUI() {
+        const pl = musicPlaylists[currentPlaylistKey];
+        const listContainer = document.getElementById('player-playlist');
+        listContainer.innerHTML = pl.tracks.map((tr, idx) => `
+            <button type="button" class="playlist-item ${idx === currentTrackIndex ? 'active-track' : ''}" data-track-idx="${idx}">
+                <span class="pl-track-num">${idx + 1}</span>
+                <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${tr.title}</span>
+            </button>
+        `).join('');
+
+        listContainer.querySelectorAll('.playlist-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                SoundFX.click();
+                currentTrackIndex = Number(this.getAttribute('data-track-idx'));
+                musicStepIndex = 0;
+                isPlaying = true;
+                updatePlayerUI();
+            });
         });
+    }
+
+    function updatePlayerUI() {
+        const pl = musicPlaylists[currentPlaylistKey];
+        const track = pl.tracks[currentTrackIndex];
+
+        document.getElementById('active-playlist-tag').textContent = pl.tag;
+        const artEl = document.getElementById('win98-album-art');
+        artEl.textContent = pl.icon;
+        artEl.style.background = pl.coverBg;
+
+        trackNameEl.textContent = track.title;
+        trackArtistEl.textContent = track.artist;
+        renderTracklistUI();
 
         if (isPlaying) {
             retroPlayer.classList.add('playing');
-            playerStatusEl.textContent = '▶ PLAYING';
+            playerStatusEl.textContent = '■ NOW PLAYING';
             btnPlayPause.textContent = '❚❚ PAUSE';
             startBgMusicLoop();
         } else {
@@ -2011,6 +2142,55 @@
         }
     }
 
+    function openMusicPlaylist(plKey, autoPlay = false) {
+        currentPlaylistKey = plKey;
+        currentTrackIndex = 0;
+        musicStepIndex = 0;
+        isPlaying = autoPlay;
+
+        musicPlaylistsScreen.style.display = 'none';
+        musicPlayerScreen.style.display = 'block';
+        musicAddressBar.textContent = `C:\\ELF-OS\\Audio\\${plKey}_ost.m3u`;
+        updatePlayerUI();
+    }
+
+    function showMusicPlaylistSelector() {
+        isPlaying = false;
+        stopBgMusicLoop();
+        musicPlayerScreen.style.display = 'none';
+        musicPlaylistsScreen.style.display = 'block';
+        musicAddressBar.textContent = 'C:\\ELF-OS\\Audio\\Playlists';
+    }
+
+    document.querySelectorAll('.win98-pl-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const plKey = this.getAttribute('data-playlist');
+            if (plKey === 'birthday') {
+                SoundFX.shutterLock();
+                this.classList.remove('shake-lock');
+                void this.offsetWidth;
+                this.classList.add('shake-lock');
+                if (!isElysiaDeleted) {
+                    triggerElysiaHappy("Тсс! Этот особый плейлист закрыт на замок до самого Дня рождения! 🔒🎂");
+                }
+                return;
+            }
+            SoundFX.click();
+            openMusicPlaylist(plKey, true);
+            if (!isElysiaDeleted) {
+                const msg = plKey === 'standard'
+                    ? "Включаем весёлые мелодии игрового автомата! 🕹️🎶"
+                    : "Включаем зимний новогодний плейлист! ❄️🎵";
+                triggerElysiaHappy(msg);
+            }
+        });
+    });
+
+    document.getElementById('btn-back-playlists').addEventListener('click', function() {
+        SoundFX.click();
+        showMusicPlaylistSelector();
+    });
+
     btnPlayPause.addEventListener('click', function() {
         SoundFX.click();
         isPlaying = !isPlaying;
@@ -2019,7 +2199,8 @@
 
     document.getElementById('btn-prev-track').addEventListener('click', function() {
         SoundFX.click();
-        currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+        const len = musicPlaylists[currentPlaylistKey].tracks.length;
+        currentTrackIndex = (currentTrackIndex - 1 + len) % len;
         musicStepIndex = 0;
         isPlaying = true;
         updatePlayerUI();
@@ -2027,31 +2208,15 @@
 
     document.getElementById('btn-next-track').addEventListener('click', function() {
         SoundFX.click();
-        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+        const len = musicPlaylists[currentPlaylistKey].tracks.length;
+        currentTrackIndex = (currentTrackIndex + 1) % len;
         musicStepIndex = 0;
         isPlaying = true;
         updatePlayerUI();
     });
 
-    document.querySelectorAll('.playlist-item').forEach(btn => {
-        btn.addEventListener('click', function() {
-            SoundFX.click();
-            currentTrackIndex = Number(this.getAttribute('data-track-idx'));
-            musicStepIndex = 0;
-            isPlaying = true;
-            updatePlayerUI();
-        });
-    });
-
-    // Останавливаем фоновую музыку, если закрыли окно music.wav или вышли в автомат
-    document.querySelector('[data-window="window-music"]').addEventListener('click', function() {
-        isPlaying = false;
-        updatePlayerUI();
-    });
-    document.getElementById('btn-back').addEventListener('click', function() {
-        isPlaying = false;
-        updatePlayerUI();
-    });
+    document.querySelector('[data-window="window-music"]').addEventListener('click', showMusicPlaylistSelector);
+    document.getElementById('btn-back').addEventListener('click', showMusicPlaylistSelector);
     
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
@@ -3301,8 +3466,7 @@ btnNyNavBack.addEventListener('click', function() {
                 placeMusicWindowSmartly(musicWin);
                 bringWindowToFront(musicWin);
 
-                isPlaying = true;
-                updatePlayerUI();
+                openMusicPlaylist('seasonal', true);
 
                 const returnLeft = Math.max(24, window.innerWidth - 190);
                 elysiaHelper.style.left = returnLeft + 'px';
