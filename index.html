@@ -845,8 +845,9 @@
             elysiaSprite.src = 'images/elysia-idle.png';
             elysiaHelper.classList.remove('is-angry', 'is-happy');
 
-            // Приветствие Элизии при входе
+            // Приветствие Элизии при входе и запуск таймера бездействия
             setTimeout(() => showElysiaSpeech(welcomePages), 400);
+            resetDesktopIdleTimer();
         }, 600);
     }
 
@@ -1975,6 +1976,160 @@
         nyPassInput.type = isHidden ? 'text' : 'password';
         eyeClosedSvg.style.display = isHidden ? 'none' : 'block';
         eyeOpenSvg.style.display = isHidden ? 'block' : 'none';
+    });
+
+        // ==================== ТАЙМЕР БЕЗДЕЙСТВИЯ НА РАБОЧЕМ СТОЛЕ (30 СЕК) ====================
+    let desktopIdleTimer = null;
+    let lastIdleAction = -1;
+
+    function resetDesktopIdleTimer() {
+        clearTimeout(desktopIdleTimer);
+        if (!desktopScreen.classList.contains('active')) return;
+        desktopIdleTimer = setTimeout(triggerElysiaIdleBehavior, 30000);
+    }
+
+    function triggerElysiaIdleBehavior() {
+        // Не мешаем, если Элизия в корзине, спит, паникует или проигрывается сценка
+        if (
+            !desktopScreen.classList.contains('active') ||
+            isElysiaDeleted ||
+            isDraggingElysia ||
+            isElysiaDrowsy ||
+            isElysiaSleeping ||
+            elysiaHelper.classList.contains('is-panic') ||
+            document.getElementById('elysia-full-scene').classList.contains('active')
+        ) {
+            resetDesktopIdleTimer();
+            return;
+        }
+
+        // Выбираем случайный сценарий из 4, стараясь не повторять предыдущий подряд
+        let actionIndex;
+        do {
+            actionIndex = Math.floor(Math.random() * 4);
+        } while (actionIndex === lastIdleAction);
+        lastIdleAction = actionIndex;
+
+        if (actionIndex === 0) {
+            // ВАРИАНТ А: Уходит за край экрана и выплывает в другом свободном углу
+            const rect = elysiaHelper.getBoundingClientRect();
+            const goLeft = rect.left < window.innerWidth / 2;
+            const exitX = goLeft ? -140 : window.innerWidth + 140;
+
+            elysiaHelper.style.left = rect.left + 'px';
+            elysiaHelper.style.top = rect.top + 'px';
+            elysiaHelper.style.right = 'auto';
+            elysiaHelper.style.bottom = 'auto';
+            void elysiaHelper.offsetWidth;
+
+            showElysiaSpeech(["Пойду прогуляюсь по рабочему столу~ ❄️"], 1800);
+            elysiaHelper.classList.add('is-walking');
+            elysiaHelper.style.left = exitX + 'px';
+
+            setTimeout(() => {
+                // Выбираем новый свободный угол (не перекрывая верхнюю панель 40px и нижнюю 36px)
+                const corners = [
+                    { left: 24, top: 64 },
+                    { left: Math.max(24, window.innerWidth - 140), top: 64 },
+                    { left: Math.max(24, window.innerWidth - 200), top: Math.max(70, window.innerHeight - 165) }
+                ];
+                const nextSpot = corners[Math.floor(Math.random() * corners.length)];
+                const spawnX = nextSpot.left < window.innerWidth / 2 ? -140 : window.innerWidth + 140;
+
+                elysiaHelper.classList.remove('is-walking');
+                elysiaHelper.style.left = spawnX + 'px';
+                elysiaHelper.style.top = nextSpot.top + 'px';
+                void elysiaHelper.offsetWidth;
+
+                elysiaHelper.classList.add('is-walking');
+                elysiaHelper.style.left = nextSpot.left + 'px';
+
+                setTimeout(() => {
+                    elysiaHelper.classList.remove('is-walking');
+                    triggerElysiaHappy("О, отсюда рабочий стол выглядит ещё уютнее! ✨");
+                    resetDesktopIdleTimer();
+                }, 1150);
+            }, 1300);
+
+        } else if (actionIndex === 1) {
+            // ВАРИАНТ Б: Убегает за экран и открывает окно с музыкой (music.wav)
+            const rect = elysiaHelper.getBoundingClientRect();
+            const exitX = rect.left < window.innerWidth / 2 ? -140 : window.innerWidth + 140;
+
+            elysiaHelper.style.left = rect.left + 'px';
+            elysiaHelper.style.top = rect.top + 'px';
+            elysiaHelper.style.right = 'auto';
+            elysiaHelper.style.bottom = 'auto';
+            void elysiaHelper.offsetWidth;
+
+            showElysiaSpeech(["Хм-м, чего-то не хватает... Сейчас вернусь! 🎶"], 1600);
+            elysiaHelper.classList.add('is-walking');
+            elysiaHelper.style.left = exitX + 'px';
+
+            setTimeout(() => {
+                openThemeWindow('music');
+                isPlaying = true;
+                updatePlayerUI();
+
+                const returnLeft = Math.max(24, window.innerWidth - 190);
+                elysiaHelper.style.left = returnLeft + 'px';
+
+                setTimeout(() => {
+                    elysiaHelper.classList.remove('is-walking');
+                    triggerElysiaHappy("Стало тиховато, поэтому я включила нам зимний плейлист! 🎵✨");
+                    resetDesktopIdleTimer();
+                }, 1150);
+            }, 1250);
+
+        } else if (actionIndex === 2) {
+            // ВАРИАНТ В (Доп. плюшка): Подлетает к ёлочке и зажигает огоньки
+            const treeEl = document.getElementById('desktop-tree');
+            if (treeEl) {
+                const tRect = treeEl.getBoundingClientRect();
+                const curRect = elysiaHelper.getBoundingClientRect();
+
+                elysiaHelper.style.left = curRect.left + 'px';
+                elysiaHelper.style.top = curRect.top + 'px';
+                elysiaHelper.style.right = 'auto';
+                elysiaHelper.style.bottom = 'auto';
+                void elysiaHelper.offsetWidth;
+
+                elysiaHelper.classList.add('is-walking');
+                elysiaHelper.style.left = Math.min(window.innerWidth - 125, tRect.right + 8) + 'px';
+                elysiaHelper.style.top = Math.max(50, tRect.top - 25) + 'px';
+
+                setTimeout(() => {
+                    elysiaHelper.classList.remove('is-walking');
+                    treeEl.classList.remove('tree-sparkle');
+                    void treeEl.offsetWidth;
+                    treeEl.classList.add('tree-sparkle');
+                    triggerElysiaHappy("Я поправила гирлянду на ёлочке! Правда красиво светится? 🎄✨");
+                    resetDesktopIdleTimer();
+                }, 1150);
+            }
+
+        } else {
+            // ВАРИАНТ Г (Доп. плюшка): Заботливая реплика от скуки
+            const boredPhrases = [
+                "Эй, ты там не уснул? Не забудь выпить кружечку тёплого чая с мандаринками! 🍊❄️",
+                "Интересно, какое желание загадает снежный шар в открытке... Ты уже проверяла? 🔮✨",
+                "Я тут подумала... В 2027 году у тебя точно случится что-то очень-очень хорошее! ♡"
+            ];
+            const phrase = boredPhrases[Math.floor(Math.random() * boredPhrases.length)];
+            elysiaSprite.src = 'images/elysia-think.png';
+            showElysiaSpeech([phrase], 5500);
+            setTimeout(() => {
+                if (!isElysiaDeleted && !elysiaHelper.classList.contains('is-panic')) {
+                    elysiaSprite.src = 'images/elysia-idle.png';
+                }
+                resetDesktopIdleTimer();
+            }, 5500);
+        }
+    }
+
+    // Сбрасываем 30-секундный таймер при любом действии пользователя
+    ['pointerdown', 'keydown', 'wheel'].forEach(evt => {
+        document.addEventListener(evt, resetDesktopIdleTimer, { passive: true });
     });
 
     // 3 кнопки экрана GAME OVER
