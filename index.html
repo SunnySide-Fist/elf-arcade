@@ -1204,6 +1204,48 @@
     updateOSClock();
     setInterval(updateOSClock, 15000);
 
+        // Пасхалка при клике на часы в верхней панели
+    const osClockEl = document.getElementById('os-clock');
+    if (osClockEl) {
+        osClockEl.title = 'Нажми, чтобы спросить у Элизии который час ⏰';
+        osClockEl.addEventListener('click', function() {
+            updateOSClock();
+            if (isElysiaDeleted) return;
+
+            if (isElysiaDrowsy || isElysiaSleeping) {
+                wakeUpElysia("А?! Сколько времени?! Я совсем не проспала Новый год! ⏰💦");
+                return;
+            }
+
+            const now = new Date();
+            const month = now.getMonth(); // 11 = декабрь, 0 = январь
+            const day = now.getDate();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+
+            let clockPhrase = "";
+
+            if (month === 11 && day === 31) {
+                const hoursLeft = 23 - hours;
+                const minsLeft = 59 - minutes;
+                clockPhrase = `Тик-так! До Нового года осталось всего ${hoursLeft} ч. и ${minsLeft} мин.! Загадывай желание ✨`;
+            } else if (month === 0 && day === 1) {
+                clockPhrase = "Ура-а-а! С Новым 2027 годом!! Праздник уже наступил, время чудес и мандаринок! 🥂🎄";
+            } else if (hours >= 0 && hours < 5) {
+                clockPhrase = `Ого, уже ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ночи! Ты чего не спишь, совушка? Береги себя 🌙💤`;
+            } else {
+                const timeQuotes = [
+                    `Сейчас ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} — идеальное время для капельки зимнего волшебства! ❄️`,
+                    "В мире ELF-OS часы всегда показывают время для тёплых поздравлений и улыбок ♡",
+                    "Тик-так! Каждая минутка в 2027 году обязательно принесёт тебе что-то хорошее ✨"
+                ];
+                clockPhrase = timeQuotes[Math.floor(Math.random() * timeQuotes.length)];
+            }
+
+            triggerElysiaHappy(clockPhrase);
+        });
+    }
+
     // ==================== ЛОГИКА ПЕРСОНАЖА ЭЛИЗИИ ====================
     const elysiaHelper = document.getElementById('elysia-helper');
     const elysiaSprite = document.getElementById('elysia-sprite');
