@@ -32,6 +32,33 @@
         </div>
     </div>
 
+    
+    <!-- Верёвочка с висящим динамиком (можно кликнуть или потянуть) -->
+    <div class="arcade-sound-cord" id="arcade-sound-cord" title="Потяни или нажми, чтобы вкл/выкл звук 🔊">
+        <div class="cord-string" id="cord-string"></div>
+        <div class="cord-charm">
+            <!-- Динамик ВКЛ -->
+            <svg id="cord-speaker-on" viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                <rect x="2" y="6" width="3" height="4" fill="#B86B8B"/>
+                <rect x="5" y="4" width="2" height="8" fill="#EB9CA9"/>
+                <rect x="7" y="2" width="2" height="12" fill="#B86B8B"/>
+                <rect x="11" y="5" width="2" height="6" fill="#FF6B8A"/>
+                <rect x="14" y="3" width="2" height="10" fill="#EB9CA9"/>
+            </svg>
+            <!-- Динамик ВЫКЛ -->
+            <svg id="cord-speaker-off" viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" style="display:none;">
+                <rect x="2" y="6" width="3" height="4" fill="#8B4D6B"/>
+                <rect x="5" y="4" width="2" height="8" fill="#CEA59F"/>
+                <rect x="7" y="2" width="2" height="12" fill="#8B4D6B"/>
+                <rect x="11" y="5" width="2" height="2" fill="#CC4455"/>
+                <rect x="14" y="5" width="2" height="2" fill="#CC4455"/>
+                <rect x="12" y="7" width="3" height="2" fill="#CC4455"/>
+                <rect x="11" y="9" width="2" height="2" fill="#CC4455"/>
+                <rect x="14" y="9" width="2" height="2" fill="#CC4455"/>
+            </svg>
+        </div>
+    </div>
+
     <!-- Окошко выдачи призов -->
     <div class="prize-window">
         <div class="prize-window-label">✧ PRIZE ✧</div>
@@ -789,16 +816,83 @@
     };
 
     const btnSound = document.getElementById('btn-sound');
+    const arcadeSoundCord = document.getElementById('arcade-sound-cord');
+    const cordString = document.getElementById('cord-string');
+    const cordSpeakerOn = document.getElementById('cord-speaker-on');
+    const cordSpeakerOff = document.getElementById('cord-speaker-off');
+
+    function syncSoundUI() {
+        if (btnSound) {
+            btnSound.classList.toggle('muted', isSoundMuted);
+            btnSound.textContent = isSoundMuted ? '🔇 MUTE' : '🔊 SOUND';
+        }
+        if (arcadeSoundCord) {
+            arcadeSoundCord.classList.toggle('muted', isSoundMuted);
+            cordSpeakerOn.style.display = isSoundMuted ? 'none' : 'block';
+            cordSpeakerOff.style.display = isSoundMuted ? 'block' : 'none';
+        }
+    }
+
+    function toggleSoundState() {
+        isSoundMuted = !isSoundMuted;
+        syncSoundUI();
+        if (!isSoundMuted) {
+            SoundFX.click();
+        }
+    }
+
     if (btnSound) {
         btnSound.addEventListener('click', function(e) {
             e.stopPropagation();
-            isSoundMuted = !isSoundMuted;
-            this.classList.toggle('muted', isSoundMuted);
-            this.textContent = isSoundMuted ? '🔇 MUTE' : '🔊 SOUND';
-            if (!isSoundMuted) {
-                SoundFX.click();
-            }
+            toggleSoundState();
         });
+    }
+
+    // Логика клика и оттягивания верёвочки на главном экране
+    if (arcadeSoundCord && cordString) {
+        let isPullingCord = false;
+        let cordStartY = 0;
+        let cordPulledDist = 0;
+
+        arcadeSoundCord.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            isPullingCord = true;
+            cordStartY = e.clientY;
+            cordPulledDist = 0;
+            this.classList.add('pulling');
+            this.setPointerCapture(e.pointerId);
+        });
+
+        arcadeSoundCord.addEventListener('pointermove', function(e) {
+            if (!isPullingCord) return;
+            const dy = Math.max(0, Math.min(42, e.clientY - cordStartY));
+            cordPulledDist = dy;
+            const baseHeight = window.innerWidth <= 640 ? 26 : 36;
+            cordString.style.height = (baseHeight + dy) + 'px';
+        });
+
+        function releaseCord(e) {
+            if (!isPullingCord) return;
+            isPullingCord = false;
+            arcadeSoundCord.classList.remove('pulling');
+            cordString.style.removeProperty('height');
+            try { arcadeSoundCord.releasePointerCapture(e.pointerId); } catch (err) {}
+
+            // Срабатывает и при простом клике (dy < 6), и при оттягивании вниз (dy >= 14)
+            if (cordPulledDist < 6 || cordPulledDist >= 14) {
+                // Если просто кликнули — делаем короткий пружинящий рывок вниз
+                if (cordPulledDist < 6) {
+                    const baseHeight = window.innerWidth <= 640 ? 26 : 36;
+                    cordString.style.height = (baseHeight + 16) + 'px';
+                    setTimeout(() => cordString.style.removeProperty('height'), 160);
+                }
+                toggleSoundState();
+            }
+        }
+
+        arcadeSoundCord.addEventListener('pointerup', releaseCord);
+        arcadeSoundCord.addEventListener('pointercancel', releaseCord);
     }
 
     // --- Переменные и элементы ---
