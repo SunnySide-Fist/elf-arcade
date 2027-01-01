@@ -98,6 +98,63 @@ button {
     70% { transform: rotate(-6deg) scale(1.05); }
 }
 
+.arcade-sticker.sticker-falling {
+    pointer-events: none;
+    animation: stickerFallOff 0.95s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+@keyframes stickerFallOff {
+    0% { transform: rotate(-3deg) translateY(0); opacity: 1; }
+    25% { transform: rotate(18deg) translateY(25px); opacity: 1; }
+    100% { transform: rotate(65deg) translateY(105vh); opacity: 0; }
+}
+.arcade-sticker.sticker-locked {
+    cursor: default;
+}
+
+/* Кнопка выбора в диалоговом облачке Элизии */
+.elysia-choice-btn {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 5px 6px;
+    background: var(--white);
+    border: 2px solid var(--pink-dark);
+    box-shadow: 2px 2px 0px var(--pink-pastel);
+    font-family: var(--font-pixel-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pink-dark);
+    text-align: center;
+    transition: background 0.15s, color 0.15s;
+}
+.elysia-choice-btn:hover {
+    background: var(--pink-bright);
+    color: var(--white);
+}
+
+/* Мини-наклейка, которую Элизия несёт над головой */
+.elysia-carried-sticker {
+    position: absolute;
+    bottom: 105%;
+    left: 50%;
+    transform: translateX(-50%) rotate(-5deg);
+    background: var(--white);
+    border: 2px solid var(--pink-dark);
+    box-shadow: 2px 2px 0px var(--pink-dark);
+    padding: 3px 7px;
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    color: var(--pink-dark);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 260;
+    animation: carriedStickerBob 0.5s ease-in-out infinite alternate;
+}
+@keyframes carriedStickerBob {
+    0% { transform: translateX(-50%) translateY(0) rotate(-6deg); }
+    100% { transform: translateX(-50%) translateY(-5px) rotate(4deg); }
+}
+
 .sticker-tape {
     width: 60px;
     height: 12px;
