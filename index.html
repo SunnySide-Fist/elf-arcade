@@ -989,16 +989,24 @@
     const cordSpeakerOn = document.getElementById('cord-speaker-on');
     const cordSpeakerOff = document.getElementById('cord-speaker-off');
 
+        let savedMasterVolume = 1.0;
+
     function syncSoundUI() {
         const effectivelyMuted = isSoundMuted || masterVolume === 0;
+        const displayPercent = effectivelyMuted ? 0 : Math.round(masterVolume * 100);
+
         if (btnSound) {
             btnSound.classList.toggle('muted', effectivelyMuted);
-            btnSound.textContent = effectivelyMuted ? '🔇 MUTE' : `🔊 ${Math.round(masterVolume * 100)}%`;
+            btnSound.textContent = effectivelyMuted ? '🔇 MUTE' : `🔊 ${displayPercent}%`;
+        }
+        if (sliderMasterVol && masterVolVal) {
+            sliderMasterVol.value = displayPercent;
+            masterVolVal.textContent = displayPercent + '%';
         }
         if (btnMixerMuteToggle) {
             btnMixerMuteToggle.textContent = effectivelyMuted ? '🔊 ВКЛЮЧИТЬ ЗВУК' : '🔇 ВЫКЛЮЧИТЬ ВСЁ';
         }
-        if (arcadeSoundCord) {
+        if (arcadeSoundCord && cordSpeakerOn && cordSpeakerOff) {
             arcadeSoundCord.classList.toggle('muted', effectivelyMuted);
             cordSpeakerOn.style.display = effectivelyMuted ? 'none' : 'block';
             cordSpeakerOff.style.display = effectivelyMuted ? 'block' : 'none';
@@ -1006,14 +1014,17 @@
     }
 
     function toggleSoundState() {
-        isSoundMuted = !isSoundMuted;
-        if (!isSoundMuted && masterVolume === 0) {
-            masterVolume = 0.7;
-            if (sliderMasterVol) sliderMasterVol.value = 70;
-            if (masterVolVal) masterVolVal.textContent = '70%';
-        }
-        syncSoundUI();
-        if (!isSoundMuted) {
+        const effectivelyMuted = isSoundMuted || masterVolume === 0;
+        if (!effectivelyMuted) {
+            // Запоминаем текущую громкость и выключаем весь звук
+            savedMasterVolume = masterVolume > 0 ? masterVolume : 1.0;
+            isSoundMuted = true;
+            syncSoundUI();
+        } else {
+            // Возвращаем прежнюю громкость и включаем звук
+            isSoundMuted = false;
+            masterVolume = savedMasterVolume > 0 ? savedMasterVolume : 1.0;
+            syncSoundUI();
             SoundFX.click();
         }
     }
@@ -1039,8 +1050,12 @@
     if (sliderMasterVol) {
         sliderMasterVol.addEventListener('input', function() {
             masterVolume = Number(this.value) / 100;
-            masterVolVal.textContent = this.value + '%';
-            if (masterVolume > 0 && isSoundMuted) isSoundMuted = false;
+            if (masterVolume > 0) {
+                savedMasterVolume = masterVolume;
+                isSoundMuted = false;
+            } else {
+                isSoundMuted = true;
+            }
             syncSoundUI();
         });
         sliderMasterVol.addEventListener('change', () => SoundFX.click());
@@ -1058,6 +1073,52 @@
         btnMixerMuteToggle.addEventListener('click', function() {
             toggleSoundState();
         });
+    }
+
+    // Логика клика и оттягивания верёвочки на главном экране
+    if (arcadeSoundCord && cordString) {
+        let isPullingCord = false;
+        let cordStartY = 0;
+        let cordPulledDist = 0;
+
+        arcadeSoundCord.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            isPullingCord = true;
+            cordStartY = e.clientY;
+            cordPulledDist = 0;
+            this.classList.add('pulling');
+            this.setPointerCapture(e.pointerId);
+        });
+
+        arcadeSoundCord.addEventListener('pointermove', function(e) {
+            if (!isPullingCord) return;
+            const dy = Math.max(0, Math.min(42, e.clientY - cordStartY));
+            cordPulledDist = dy;
+            const baseHeight = window.innerWidth <= 640 ? 26 : 36;
+            cordString.style.height = (baseHeight + dy) + 'px';
+        });
+
+        function releaseCord(e) {
+            if (!isPullingCord) return;
+            isPullingCord = false;
+            arcadeSoundCord.classList.remove('pulling');
+            cordString.style.removeProperty('height');
+            try { arcadeSoundCord.releasePointerCapture(e.pointerId); } catch (err) {}
+
+            // Срабатывает и при простом клике (dy < 6), и при оттягивании вниз (dy >= 14)
+            if (cordPulledDist < 6 || cordPulledDist >= 14) {
+                if (cordPulledDist < 6) {
+                    const baseHeight = window.innerWidth <= 640 ? 26 : 36;
+                    cordString.style.height = (baseHeight + 16) + 'px';
+                    setTimeout(() => cordString.style.removeProperty('height'), 160);
+                }
+                toggleSoundState();
+            }
+        }
+
+        arcadeSoundCord.addEventListener('pointerup', releaseCord);
+        arcadeSoundCord.addEventListener('pointercancel', releaseCord);
     }
 
     // --- Переменные и элементы ---
