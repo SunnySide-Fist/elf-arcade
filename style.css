@@ -880,18 +880,40 @@ button {
     color: var(--pink-dark);
 }
 
-/* Внутренний вид открытого плеера (структура Win98 + палитра сайта) */
+/* Растягиваем содержимое окна музыки на всю вкладку без белых полей */
+#window-music .window-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+#music-playlists-screen {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+#music-player-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Внутренний вид открытого плеера на всю вкладку */
 .win98-player-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     background: var(--pink-light);
-    border: 3px solid var(--pink-dark);
-    box-shadow: inset 2px 2px 0px var(--white), 3px 3px 0px var(--pink-pastel);
-    padding: 10px;
+    padding: 12px 14px;
+    min-height: 0;
 }
 .win98-top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 .win98-back-btn {
     background: var(--pink-pastel);
@@ -909,6 +931,24 @@ button {
 .win98-back-btn:active {
     transform: translate(1px, 1px);
 }
+.win98-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.win98-loop-btn {
+    background: var(--white);
+    border: 2px solid var(--pink-dusty);
+    padding: 3px 6px;
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    color: var(--pink-dark);
+}
+.win98-loop-btn.active {
+    background: var(--pink-bright);
+    border-color: var(--pink-dark);
+    color: var(--white);
+}
 .win98-pl-tag {
     font-family: var(--font-pixel);
     font-size: 6px;
@@ -922,22 +962,32 @@ button {
     margin-bottom: 10px;
 }
 .win98-album-art {
-    width: 68px;
-    height: 68px;
+    width: 72px;
+    height: 72px;
     flex-shrink: 0;
     background: linear-gradient(135deg, var(--pink-pastel) 0%, var(--pink-bright) 100%);
     border: 3px solid var(--pink-dark);
-    box-shadow: inset 2px 2px 0px var(--white);
+    box-shadow: inset 2px 2px 0px var(--white), 3px 3px 0px var(--pink-pastel);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
+    font-size: 30px;
     color: var(--white);
     text-shadow: 2px 2px 0px var(--pink-dark);
 }
+.retro-player.playing .win98-album-art span {
+    display: inline-block;
+    animation: coverBeat 0.9s ease-in-out infinite alternate;
+}
+@keyframes coverBeat {
+    0% { transform: scale(1) rotate(-4deg); }
+    100% { transform: scale(1.12) rotate(4deg); }
+}
+
 .win98-np-details {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
 }
 .track-status {
     font-family: var(--font-pixel);
@@ -946,6 +996,26 @@ button {
     margin-bottom: 4px;
     letter-spacing: 0.5px;
 }
+
+/* Анимация пролистывания названия трека */
+.track-slide-box {
+    overflow: hidden;
+}
+.track-slide-box.slide-next {
+    animation: trackSlideNext 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.track-slide-box.slide-prev {
+    animation: trackSlidePrev 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes trackSlideNext {
+    0% { opacity: 0; transform: translateX(36px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes trackSlidePrev {
+    0% { opacity: 0; transform: translateX(-36px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
 .track-name {
     font-family: var(--font-pixel-sans);
     font-size: 16px;
@@ -959,13 +1029,13 @@ button {
     font-family: var(--font-pixel-sans);
     font-size: 12px;
     color: var(--pink-dark);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 .equalizer {
     display: flex;
     align-items: flex-end;
     gap: 3px;
-    height: 18px;
+    height: 16px;
 }
 .eq-bar {
     width: 5px;
@@ -982,7 +1052,34 @@ button {
 .retro-player.playing .eq-bar:nth-child(4) { animation-delay: 0.1s; }
 .retro-player.playing .eq-bar:nth-child(5) { animation-delay: 0.25s; }
 .retro-player.playing .eq-bar:nth-child(6) { animation-delay: 0.4s; }
-@keyframes eqBounce { 0% { height: 4px; } 100% { height: 18px; } }
+@keyframes eqBounce { 0% { height: 4px; } 100% { height: 16px; } }
+
+/* Пиксельная шкала прогресса */
+.win98-progress-wrap {
+    margin-bottom: 10px;
+}
+.win98-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--white);
+    border: 2px solid var(--pink-dark);
+    cursor: pointer;
+    position: relative;
+}
+.win98-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--pink-bright), var(--pink-dark));
+    transition: width 0.18s linear;
+}
+.win98-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    color: var(--pink-dark);
+    margin-top: 3px;
+}
 
 .player-controls {
     display: flex;
@@ -991,7 +1088,7 @@ button {
     margin-bottom: 10px;
 }
 .player-btn {
-    padding: 6px 12px;
+    padding: 6px 14px;
     background: var(--pink-bright);
     border: 2px solid var(--pink-dark);
     box-shadow: inset 1px 1px 0px var(--white), 2px 2px 0px var(--pink-dark);
@@ -1007,10 +1104,15 @@ button {
     box-shadow: none;
 }
 
-/* Нижний треклист с чередующимися бело-розовыми полосками */
+/* Нижний треклист растягивается на всю оставшуюся высоту окна */
 .win98-tracklist-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     background: var(--white);
     border: 2px solid var(--pink-dark);
+    overflow-y: auto;
+    min-height: 0;
 }
 .win98-tracklist-header {
     font-family: var(--font-pixel);
@@ -1019,10 +1121,11 @@ button {
     padding: 5px 8px;
     background: var(--white);
     border-bottom: 2px solid var(--pink-pastel);
+    flex-shrink: 0;
 }
 .playlist-item {
     width: 100%;
-    padding: 5px 8px;
+    padding: 6px 8px;
     background: var(--white);
     border: none;
     font-family: var(--font-pixel-sans);
