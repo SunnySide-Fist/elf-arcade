@@ -2174,6 +2174,33 @@
         document.addEventListener(evt, resetDesktopIdleTimer, { passive: true });
     });
 
+        // ==================== ПИКСЕЛЬНЫЕ СЕРДЕЧКИ И ЗВЁЗДОЧКИ ПРИ КЛИКАХ ====================
+    const sparkleSymbols = ['♥', '✦', '♡', '★', '✧'];
+    const sparkleColors = ['#EB9CA9', '#B86B8B', '#FF6B8A', '#CEA59F'];
+
+    document.addEventListener('pointerdown', function(e) {
+        // Не спавним частицы на тёмном экране фатальной ошибки
+        if (errorScreen.classList.contains('error-visible')) return;
+
+        for (let i = 0; i < 3; i++) {
+            const particle = document.createElement('span');
+            particle.className = 'click-sparkle';
+            particle.textContent = sparkleSymbols[Math.floor(Math.random() * sparkleSymbols.length)];
+            particle.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+            particle.style.left = e.clientX + 'px';
+            particle.style.top = e.clientY + 'px';
+
+            // Случайный разлёт веером вверх
+            const dx = (Math.random() - 0.5) * 56;
+            const dy = -18 - Math.random() * 34;
+            particle.style.setProperty('--dx', dx.toFixed(1) + 'px');
+            particle.style.setProperty('--dy', dy.toFixed(1) + 'px');
+
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 700);
+        }
+    }, { passive: true });
+
     // 3 кнопки экрана GAME OVER
     document.getElementById('btn-go-retry').addEventListener('click', function() {
         elysiaHelper.classList.remove('is-panic');
