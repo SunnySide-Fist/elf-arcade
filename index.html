@@ -1308,15 +1308,18 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startGame(); }
     });
 
-        // --- Секретный клик по наклейке ELF-ARCADE (5 кликов = +1 бесплатная монетка) ---
+        // --- Секретный клик по наклейке ELF-ARCADE (3 монетки -> на 4-й раз отваливается) ---
     const arcadeStickerEl = document.getElementById('arcade-sticker');
     let stickerTapCount = 0;
     let stickerTapResetTimer = null;
+    let stickerCoinsClaimed = 0;
+    let isStickerFallen = false;
+    let isStickerLockedForever = false;
 
     if (arcadeStickerEl) {
         arcadeStickerEl.addEventListener('click', function(e) {
             e.stopPropagation();
-            if (isAnimating) return;
+            if (isAnimating || isStickerFallen || isStickerLockedForever) return;
 
             stickerTapCount++;
             clearTimeout(stickerTapResetTimer);
@@ -1324,22 +1327,98 @@
 
             if (stickerTapCount >= 5) {
                 stickerTapCount = 0;
-                SoundFX.coin();
-                playsCount++;
-                playsDisplay.textContent = playsCount;
 
-                this.classList.remove('sticker-wiggle');
-                void this.offsetWidth;
-                this.classList.add('sticker-wiggle');
+                // Первые 3 раза выдаём монетку
+                if (stickerCoinsClaimed < 3) {
+                    stickerCoinsClaimed++;
+                    SoundFX.coin();
+                    playsCount++;
+                    playsDisplay.textContent = playsCount;
 
-                const coinSlotEl = document.getElementById('btn-coin');
-                coinSlotEl.classList.remove('coin-inserted');
-                void coinSlotEl.offsetWidth;
-                coinSlotEl.classList.add('coin-inserted');
+                    this.classList.remove('sticker-wiggle');
+                    void this.offsetWidth;
+                    this.classList.add('sticker-wiggle');
+
+                    const coinSlotEl = document.getElementById('btn-coin');
+                    coinSlotEl.classList.remove('coin-inserted');
+                    void coinSlotEl.offsetWidth;
+                    coinSlotEl.classList.add('coin-inserted');
+                } else {
+                    // На 4-й раз наклейка отваливается и падает вниз!
+                    isStickerFallen = true;
+                    SoundFX.systemCrash();
+                    this.classList.remove('sticker-wiggle');
+                    this.classList.add('sticker-falling');
+
+                    setTimeout(() => {
+                        this.style.display = 'none';
+                    }, 950);
+                }
             } else {
                 SoundFX.keyTap();
             }
         });
+    }
+
+    // Сценка: Элизия отчитывает за наклейку и уносит её обратно на автомат
+    function runElysiaRestoreStickerScene() {
+        if (isElysiaDeleted || !isStickerFallen) return;
+
+        clearTimeout(happyTimeout);
+        clearTimeout(speechAutoTimeout);
+        elysiaSprite.src = 'images/elysia-angry.png';
+        elysiaHelper.classList.remove('is-happy', 'is-sleeping', 'is-drowsy');
+        elysiaHelper.classList.add('is-angry');
+
+        showElysiaSpeech(["Ну вот, дотыкался(ась)! Всю наклейку оторвал(а), хулиган(ка)! Ладно, сейчас приклею обратно... 💢"], 3600);
+
+        setTimeout(() => {
+            if (isElysiaDeleted) return;
+            elysiaBubble.classList.remove('visible');
+
+            // Вешаем мини-наклейку над головой Элизии
+            const carriedEl = document.createElement('div');
+            carriedEl.className = 'elysia-carried-sticker';
+            carriedEl.textContent = '★ ELF-ARCADE ★';
+            elysiaHelper.appendChild(carriedEl);
+
+            const rect = elysiaHelper.getBoundingClientRect();
+            const exitX = rect.left < window.innerWidth / 2 ? -150 : window.innerWidth + 150;
+
+            elysiaHelper.style.left = rect.left + 'px';
+            elysiaHelper.style.top = rect.top + 'px';
+            elysiaHelper.style.right = 'auto';
+            elysiaHelper.style.bottom = 'auto';
+            void elysiaHelper.offsetWidth;
+
+            elysiaHelper.classList.add('is-walking');
+            elysiaHelper.style.left = exitX + 'px';
+
+            // За экраном возвращаем наклейку на автомат (уже без возможности нажимать)
+            setTimeout(() => {
+                carriedEl.remove();
+                isStickerFallen = false;
+                isStickerLockedForever = true;
+
+                if (arcadeStickerEl) {
+                    arcadeStickerEl.style.display = 'block';
+                    arcadeStickerEl.classList.remove('sticker-falling', 'sticker-wiggle');
+                    arcadeStickerEl.classList.add('sticker-locked');
+                    arcadeStickerEl.title = 'Приклеено Элизией намертво ✨';
+                }
+
+                // Элизия возвращается на рабочий стол
+                const returnX = exitX < 0 ? 32 : Math.max(24, window.innerWidth - 150);
+                elysiaHelper.style.left = returnX + 'px';
+
+                setTimeout(() => {
+                    elysiaHelper.classList.remove('is-walking', 'is-angry');
+                    elysiaSprite.src = 'images/elysia-idle.png';
+                    showElysiaSpeech(["Фух, приклеила на двойной скотч! Больше не отрывай, а то укушу! ♡"], 4200);
+                    resetDesktopIdleTimer();
+                }, 1150);
+            }, 1350);
+        }, 3200);
     }
 
     // --- Монетоприемник ---
@@ -2496,6 +2575,8 @@
 
         const fullText = currentDialogue[dialogueStep];
         elysiaText.textContent = '';
+        const oldChoiceBtn = elysiaBubble.querySelector('.elysia-choice-btn');
+        if (oldChoiceBtn) oldChoiceBtn.remove();
         isTypingDialogue = true;
 
         if (dialogueStep < currentDialogue.length - 1) {
@@ -2687,12 +2768,46 @@
         stopTrashHold();
         try { elysiaSprite.releasePointerCapture(e.pointerId); } catch(err) {}
 
-        // Обычный короткий клик — если спала, будим; иначе радуемся
+                // Обычный короткий клик — если спала, будим; если оторвана наклейка — 5 кликов с 50% шансом
         if (!hasMovedElysia) {
             if (isElysiaDrowsy || isElysiaSleeping) {
                 wakeUpElysia("Ой-ой! Я не сплю, я просто моргала! 🙈✨");
                 return;
             }
+
+            if (isStickerFallen) {
+                window.elysiaStickerClickCount = (window.elysiaStickerClickCount || 0) + 1;
+                clearTimeout(window.elysiaStickerClickTimer);
+                window.elysiaStickerClickTimer = setTimeout(() => {
+                    window.elysiaStickerClickCount = 0;
+                }, 2500);
+
+                if (window.elysiaStickerClickCount >= 5) {
+                    window.elysiaStickerClickCount = 0;
+                    if (Math.random() < 0.5) {
+                        clearTimeout(happyTimeout);
+                        elysiaSprite.src = 'images/elysia-think.png';
+                        showElysiaSpeech(["Хм-м? Ты чего так настойчиво тыкаешь? Что-то случилось на автомате?"], 9000);
+
+                        const choiceBtn = document.createElement('button');
+                        choiceBtn.type = 'button';
+                        choiceBtn.className = 'elysia-choice-btn';
+                        choiceBtn.textContent = '🩹 Попросить вернуть наклейку на место';
+                        choiceBtn.addEventListener('click', function(ev) {
+                            ev.stopPropagation();
+                            SoundFX.click();
+                            this.remove();
+                            runElysiaRestoreStickerScene();
+                        });
+
+                        const footerEl = elysiaBubble.querySelector('.elysia-bubble-footer');
+                        elysiaBubble.insertBefore(choiceBtn, footerEl);
+                        adjustBubblePosition();
+                        return;
+                    }
+                }
+            }
+
             const phrases = [
                 "Хи-хи, щекотно! С Новым годом ещё раз! ❄️",
                 "Нужна помощь? Открой любую папку на рабочем столе ✨",
