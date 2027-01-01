@@ -307,6 +307,7 @@
         <button class="menu-item" data-theme="memories">📸 Воспоминания</button>
         <button class="menu-item" data-theme="wishes">💌 Пожелания</button>
         <button class="menu-item" data-theme="music">🎵 Музыка</button>
+        <button class="menu-item" data-theme="toybox">🧸 Мои трофеи</button>
         <button class="menu-item hidden-theme" data-theme="birthday">🎂 День рождения ✨</button>
     </div>
 
@@ -341,8 +342,16 @@
             <span class="folder-label">music</span>
         </div>
 
+                <div class="folder" data-theme="toybox">
+            <svg viewBox="0 0 32 32" width="48" height="48" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="12" height="4" fill="#EB9CA9"/><rect x="2" y="12" width="28" height="18" fill="#FFE4EC"/><rect x="2" y="12" width="28" height="4" fill="#EB9CA9"/>
+                <rect x="13" y="17" width="6" height="6" fill="#B86B8B"/>
+            </svg>
+            <span class="folder-label">toy_box</span>
+        </div>
+
         <!-- Снежный сугроб вдоль нижней панели -->
-        <div class="desktop-snowdrift" aria-hidden="true"></div>
+        <div class="desktop-snowdrift" id="desktop-snowdrift" title="Нажми на сугроб ❄️"></div>
 
         <!-- Маленькая интерактивная пиксельная ёлочка -->
         <div class="desktop-tree" id="desktop-tree" title="Нажми на ёлочку ✨">
@@ -690,6 +699,30 @@
                     <button type="button" class="go-clean-btn" id="btn-go-retry">Попробовать снова</button>
                     <button type="button" class="go-clean-btn" id="btn-go-worlds">Вернуться к выбору</button>
                     <button type="button" class="go-clean-btn go-home-bright" id="btn-go-home">На главный экран</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- 6. Коллекция игрушек из автомата -->
+    <div class="theme-window" id="window-toybox">
+        <div class="window-titlebar">
+            <span class="window-title">🧸 toy_box.exe</span>
+            <button class="window-close" data-window="window-toybox">✕</button>
+        </div>
+        <div class="window-toolbar">
+            <span class="toolbar-badge">PRIZES</span>
+            <div class="toolbar-address">C:\ELF-OS\Games\Toy_Collection.exe</div>
+        </div>
+        <div class="window-content">
+            <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
+            <h2>🧸 Мои трофеи из автомата</h2>
+            <div class="toy-shelf-grid" id="toy-shelf-grid"></div>
+            <div class="toy-progress-bar" id="toy-progress-bar">Собрано: 0 / 6</div>
+            <div class="toy-secret-reward" id="toy-secret-reward">
+                <div style="font-size: 24px; margin-bottom: 4px;">👑🎀👑</div>
+                <div style="font-family: var(--font-pixel); font-size: 7px; color: var(--pink-dark); line-height: 1.5;">
+                    СЕКРЕТНЫЙ СТИКЕР ОТКРЫТ!<br>Ты настоящий мастер клешни ELF-ARCADE!
                 </div>
             </div>
         </div>
@@ -1227,6 +1260,8 @@
                     prizeItem.textContent = randomPrize;
                     prizeItem.classList.add('prize-show');
 
+                    registerWonPrize(randomPrize);
+
                     setTimeout(() => {
                         transitionToDesktop();
                     }, 1200);
@@ -1234,6 +1269,61 @@
             }, 500);
         }, 1000);
     }
+
+        // ==================== КОЛЛЕКЦИЯ ИГРУШЕК ИЗ АВТОМАТА ====================
+    const arcadeCatalog = [
+        { emoji: '❄️', name: 'Снежинка' },
+        { emoji: '🎄', name: 'Ёлочка' },
+        { emoji: '🎁', name: 'Подарок' },
+        { emoji: '⛄', name: 'Снеговик' },
+        { emoji: '✨', name: 'Звёздочка' },
+        { emoji: '🧸', name: 'Мишутка' }
+    ];
+    let collectedToys = new Set(JSON.parse(localStorage.getItem('elf_collected_toys') || '[]'));
+
+    function renderToyCollection() {
+        const grid = document.getElementById('toy-shelf-grid');
+        const progressEl = document.getElementById('toy-progress-bar');
+        const rewardEl = document.getElementById('toy-secret-reward');
+        if (!grid) return;
+
+        grid.innerHTML = arcadeCatalog.map(item => {
+            const isGot = collectedToys.has(item.emoji);
+            return `
+                <div class="toy-slot ${isGot ? 'collected' : ''}">
+                    <div class="toy-slot-emoji">${item.emoji}</div>
+                    <div class="toy-slot-name">${isGot ? item.name : '???'}</div>
+                </div>
+            `;
+        }).join('');
+
+        progressEl.textContent = `Собрано трофеев: ${collectedToys.size} / ${arcadeCatalog.length}`;
+        rewardEl.classList.toggle('unlocked', collectedToys.size >= arcadeCatalog.length);
+    }
+
+    function registerWonPrize(emoji) {
+        const wasFull = collectedToys.size >= arcadeCatalog.length;
+        const isNew = !collectedToys.has(emoji);
+        collectedToys.add(emoji);
+        localStorage.setItem('elf_collected_toys', JSON.stringify([...collectedToys]));
+        renderToyCollection();
+
+        if (!wasFull && collectedToys.size >= arcadeCatalog.length) {
+            setTimeout(() => {
+                if (!isElysiaDeleted) {
+                    SoundFX.secretFireworks();
+                    triggerElysiaHappy("ВАУ!! Ты собрала ВСЕ 6 игрушек из автомата! Загляни в папку toy_box, там открылся секретный стикер! 👑✨");
+                }
+            }, 1400);
+        } else if (isNew) {
+            setTimeout(() => {
+                if (!isElysiaDeleted) {
+                    triggerElysiaHappy(`Ого, новый трофей (${emoji}) отправлен на полочку в toy_box! 🧸✨`);
+                }
+            }, 1400);
+        }
+    }
+    renderToyCollection();
     
     // --- Переход на рабочий стол ---
     function transitionToDesktop() {
@@ -1302,6 +1392,7 @@
             }
             const themeReactions = {
                 newyear: "Ура, новогодняя открытка! Скорее читай поздравление 🎄✨",
+                toybox: "Вот твоя коллекционная полочка! Возвращайся в автомат через HOME, чтобы собрать все 6 призов 🧸✨",
                 memories: "Тсс! Там пока закрыто на зимний ремонт, заглянем позже 🚧",
                 wishes: "Самые тёплые зимние пожелания специально для тебя 💌",
                 music: "Ой, эльфы-диджеи ещё настраивают пластинки! Раздел в разработке 🚧"
@@ -1473,53 +1564,115 @@
         this.removeEventListener('pointerup', stopDrag);
     }
 
-// --- Пиксельный мини-плеер ---
+// --- Пиксельный 8-битный мини-плеер (Web Audio API) ---
     const tracks = [
-        '01. Pink_Snowfall.wav',
-        '02. Jingle_Elves_8bit.wav',
-        '03. Winter_Starlight.wav'
+        {
+            title: '01. Jingle_Elves_8bit.wav',
+            tempo: 210,
+            type: 'triangle',
+            notes: [
+                659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
+                659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+                698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
+                659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+            ]
+        },
+        {
+            title: '02. Pink_Snowfall_Lullaby.wav',
+            tempo: 320,
+            type: 'sine',
+            notes: [
+                523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+                523.25, 659.25, 783.99, 987.77, 1046.50, 0, 783.99, 0,
+                698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25, 0
+            ]
+        },
+        {
+            title: '03. Winter_Starlight.wav',
+            tempo: 250,
+            type: 'triangle',
+            notes: [
+                783.99, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0,
+                698.46, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 0,
+                523.25, 659.25, 783.99, 1046.50, 880.00, 987.77, 1046.50, 0
+            ]
+        }
     ];
 
     let currentTrackIndex = 0;
     let isPlaying = false;
+    let musicStepIndex = 0;
+    let musicLoopTimer = null;
 
     const retroPlayer = document.getElementById('retro-player');
     const trackNameEl = document.getElementById('track-name');
     const playerStatusEl = document.getElementById('player-status');
     const btnPlayPause = document.getElementById('btn-play-pause');
 
+    function stopBgMusicLoop() {
+        clearInterval(musicLoopTimer);
+        musicLoopTimer = null;
+    }
+
+    function startBgMusicLoop() {
+        stopBgMusicLoop();
+        const track = tracks[currentTrackIndex];
+        musicLoopTimer = setInterval(() => {
+            if (!isPlaying) return;
+            const freq = track.notes[musicStepIndex % track.notes.length];
+            if (freq > 0) {
+                playTone(freq, (track.tempo / 1000) * 0.88, track.type, 0.032, 0, false);
+            }
+            musicStepIndex++;
+        }, track.tempo);
+    }
+
     function updatePlayerUI() {
-        trackNameEl.textContent = tracks[currentTrackIndex];
+        trackNameEl.textContent = tracks[currentTrackIndex].title;
         if (isPlaying) {
             retroPlayer.classList.add('playing');
             playerStatusEl.textContent = '▶ PLAYING';
             btnPlayPause.textContent = '❚❚ PAUSE';
+            startBgMusicLoop();
         } else {
             retroPlayer.classList.remove('playing');
             playerStatusEl.textContent = '■ PAUSED';
             btnPlayPause.textContent = '▶ PLAY';
+            stopBgMusicLoop();
         }
     }
 
-btnPlayPause.addEventListener('click', function() {
-    SoundFX.click();
-    isPlaying = !isPlaying;
-    updatePlayerUI();
-});
+    btnPlayPause.addEventListener('click', function() {
+        SoundFX.click();
+        isPlaying = !isPlaying;
+        updatePlayerUI();
+    });
 
-document.getElementById('btn-prev-track').addEventListener('click', function() {
-    SoundFX.click();
-    currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
-    isPlaying = true;
-    updatePlayerUI();
-});
+    document.getElementById('btn-prev-track').addEventListener('click', function() {
+        SoundFX.click();
+        currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+        musicStepIndex = 0;
+        isPlaying = true;
+        updatePlayerUI();
+    });
 
-document.getElementById('btn-next-track').addEventListener('click', function() {
-    SoundFX.click();
-    currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
-    isPlaying = true;
-    updatePlayerUI();
-});
+    document.getElementById('btn-next-track').addEventListener('click', function() {
+        SoundFX.click();
+        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+        musicStepIndex = 0;
+        isPlaying = true;
+        updatePlayerUI();
+    });
+
+    // Останавливаем фоновую музыку, если закрыли окно music.wav или вышли в автомат
+    document.querySelector('[data-window="window-music"]').addEventListener('click', function() {
+        isPlaying = false;
+        updatePlayerUI();
+    });
+    document.getElementById('btn-back').addEventListener('click', function() {
+        isPlaying = false;
+        updatePlayerUI();
+    });
     
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
@@ -2041,6 +2194,41 @@ document.getElementById('btn-next-track').addEventListener('click', function() {
     };
 
     const globeShakeCounts = { 1: 0, 2: 0, 3: 0 };
+
+        // --- Интерактивный сугроб внизу рабочего стола ---
+    const desktopSnowdrift = document.getElementById('desktop-snowdrift');
+    if (desktopSnowdrift) {
+        desktopSnowdrift.addEventListener('click', function(e) {
+            e.stopPropagation();
+            SoundFX.sparkle();
+
+            const flakes = ['❄', '❅', '❆', '✦', '•'];
+            for (let i = 0; i < 10; i++) {
+                const sb = document.createElement('span');
+                sb.className = 'snowball-puff';
+                sb.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                sb.style.left = (e.clientX + (Math.random() - 0.5) * 40) + 'px';
+                sb.style.top = (e.clientY - 4) + 'px';
+
+                const sx = (Math.random() - 0.5) * 110;
+                const sy = -35 - Math.random() * 55;
+                sb.style.setProperty('--sx', sx.toFixed(1) + 'px');
+                sb.style.setProperty('--sy', sy.toFixed(1) + 'px');
+
+                document.body.appendChild(sb);
+                setTimeout(() => sb.remove(), 850);
+            }
+
+            if (!isElysiaDeleted && !elysiaHelper.classList.contains('is-panic')) {
+                const snowPhrases = [
+                    "Эй, не кидайся снежками в монитор! А то вся система замёрзнет! ❄️😆",
+                    "Пух! Какой мягкий пиксельный снежок получился! ⛄✨",
+                    "Ой-ой, снежная лавина на рабочем столе! Хе-хе ❄️♡"
+                ];
+                triggerElysiaHappy(snowPhrases[Math.floor(Math.random() * snowPhrases.length)]);
+            }
+        });
+    }
 
     // --- Интерактивная ёлочка на рабочем столе ---
     const desktopTree = document.getElementById('desktop-tree');
