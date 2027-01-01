@@ -357,6 +357,10 @@ button {
 .top-clock:active {
     transform: translate(1px, 1px);
 }
+.sound-btn.muted {
+    background: var(--pink-beige);
+    opacity: 0.8;
+}
 
 /* Выдвижное меню */
 .slide-menu {
