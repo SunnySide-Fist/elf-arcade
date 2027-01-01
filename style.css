@@ -346,6 +346,16 @@ button {
     font-family: var(--font-pixel);
     font-size: 7px;
     color: var(--cream);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+}
+.top-clock:hover {
+    background: var(--pink-bright);
+    border-color: var(--white);
+}
+.top-clock:active {
+    transform: translate(1px, 1px);
 }
 
 /* Выдвижное меню */
