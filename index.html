@@ -806,12 +806,73 @@
             playTone(220, 0.14, 'sawtooth', 0.06, 0);
             playTone(165, 0.24, 'sawtooth', 0.06, 0.13);
         },
-        success() {
+                success() {
             // Мелодичный 4-нотный джингл ACCESS GRANTED
             playTone(523.25, 0.09, 'triangle', 0.09, 0);    // C5
             playTone(659.25, 0.09, 'triangle', 0.09, 0.09); // E5
             playTone(783.99, 0.09, 'triangle', 0.09, 0.18); // G5
             playTone(1046.50, 0.28, 'triangle', 0.1, 0.27); // C6
+        },
+        voiceBlip(pitchShift = 0) {
+            // Мягкий ретро-писк голоса Элизии (вариативная высота для естественности)
+            const baseFreq = 640 + pitchShift + (Math.random() * 95 - 45);
+            playTone(baseFreq, 0.045, 'triangle', 0.055);
+        },
+        clawDrop() {
+            playTone(340, 0.12, 'triangle', 0.06, 0);
+            playTone(250, 0.18, 'triangle', 0.06, 0.1);
+        },
+        clawGrab() {
+            playTone(440, 0.06, 'square', 0.045, 0);
+            playTone(580, 0.08, 'square', 0.045, 0.05);
+        },
+        prizeWin() {
+            playTone(587.33, 0.08, 'triangle', 0.08, 0);    // D5
+            playTone(739.99, 0.08, 'triangle', 0.08, 0.08); // F#5
+            playTone(880.00, 0.08, 'triangle', 0.08, 0.16); // A5
+            playTone(1174.66, 0.26, 'triangle', 0.09, 0.24);// D6
+        },
+        windowOpen() {
+            playTone(460, 0.06, 'triangle', 0.06, 0);
+            playTone(690, 0.09, 'triangle', 0.06, 0.05);
+        },
+        windowClose() {
+            playTone(620, 0.06, 'triangle', 0.05, 0);
+            playTone(410, 0.09, 'triangle', 0.05, 0.05);
+        },
+        worldBoot() {
+            // Звук запуска мира
+            playTone(392.00, 0.07, 'square', 0.04, 0);      // G4
+            playTone(523.25, 0.07, 'square', 0.04, 0.07);   // C5
+            playTone(659.25, 0.07, 'square', 0.04, 0.14);   // E5
+            playTone(783.99, 0.18, 'triangle', 0.07, 0.21); // G5
+        },
+        loginOpen() {
+            // Звук появления экрана LOGIN
+            playTone(523.25, 0.07, 'triangle', 0.06, 0);
+            playTone(783.99, 0.12, 'triangle', 0.06, 0.07);
+        },
+        keyTap() {
+            playTone(780 + Math.random() * 80, 0.03, 'triangle', 0.04);
+        },
+        sparkle() {
+            playTone(1046.5, 0.06, 'sine', 0.05, 0);
+            playTone(1318.5, 0.08, 'sine', 0.05, 0.05);
+            playTone(1568.0, 0.14, 'sine', 0.05, 0.1);
+        },
+        globeShake() {
+            playTone(880 + Math.random() * 350, 0.045, 'sine', 0.04);
+        },
+        gameOver() {
+            playTone(311.13, 0.14, 'sawtooth', 0.055, 0);    // D#4
+            playTone(293.66, 0.14, 'sawtooth', 0.055, 0.14); // D4
+            playTone(277.18, 0.14, 'sawtooth', 0.055, 0.28); // C#4
+            playTone(261.63, 0.35, 'sawtooth', 0.06, 0.42);  // C4
+        },
+        panic() {
+            playTone(740, 0.07, 'square', 0.045, 0);
+            playTone(580, 0.07, 'square', 0.045, 0.07);
+            playTone(740, 0.07, 'square', 0.045, 0.14);
         }
     };
 
@@ -975,7 +1036,8 @@
         const startBtn = document.getElementById('btn-start');
         startBtn.classList.add('pressed');
 
-       // 1. Клешня опускается (удлиняем трос под высоту экрана)
+              // 1. Клешня опускается (удлиняем трос под высоту экрана)
+        SoundFX.clawDrop();
         const mainWindow = document.querySelector('.arcade-main-window');
         const dropHeight = Math.max(120, mainWindow.clientHeight - 85);
         clawRope.style.height = dropHeight + 'px';
@@ -983,15 +1045,18 @@
 
         setTimeout(() => {
             // 2. Захват (сжимаем лапки)
+            SoundFX.clawGrab();
             clawHead.classList.add('claw-grab');
 
             setTimeout(() => {
                 // 3. Поднимаем клешню
+                SoundFX.clawDrop();
                 clawRope.style.height = '0px';
                 clawHead.classList.remove('claw-down');
 
                 setTimeout(() => {
                     // 4. Показываем приз
+                    SoundFX.prizeWin();
                     const prizes = ['❄️', '🎄', '🎁', '⛄', '✨', '🧸'];
                     const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
                     prizeItem.textContent = randomPrize;
@@ -1037,6 +1102,7 @@
 
     // --- Возврат к автомату ---
     document.getElementById('btn-back').addEventListener('click', function() {
+        SoundFX.click();
         closeAllWindows();
         closeMenu();
         desktopScreen.classList.remove('active');
@@ -1047,6 +1113,7 @@
     let menuOpen = false;
     document.getElementById('btn-menu').addEventListener('click', function(e) {
         e.stopPropagation();
+        SoundFX.click();
         menuOpen = !menuOpen;
         slideMenu.classList.toggle('open', menuOpen);
     });
@@ -1152,6 +1219,7 @@
     function openThemeWindow(themeName) {
         const winEl = document.getElementById('window-' + themeName);
         if (winEl) {
+            SoundFX.windowOpen();
             if (themeName === 'newyear') {
                 resetNewYearToSelect();
             }
@@ -1175,6 +1243,7 @@
     document.querySelectorAll('.window-close').forEach(function(btn) {
         btn.addEventListener('click', function(e) {
             e.stopPropagation();
+            SoundFX.windowClose();
             const windowId = this.getAttribute('data-window');
             document.getElementById(windowId).classList.remove('window-open');
 
@@ -1263,22 +1332,25 @@
         }
     }
 
-    btnPlayPause.addEventListener('click', function() {
-        isPlaying = !isPlaying;
-        updatePlayerUI();
-    });
+btnPlayPause.addEventListener('click', function() {
+    SoundFX.click();
+    isPlaying = !isPlaying;
+    updatePlayerUI();
+});
 
-    document.getElementById('btn-prev-track').addEventListener('click', function() {
-        currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
-        isPlaying = true;
-        updatePlayerUI();
-    });
+document.getElementById('btn-prev-track').addEventListener('click', function() {
+    SoundFX.click();
+    currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+    isPlaying = true;
+    updatePlayerUI();
+});
 
-    document.getElementById('btn-next-track').addEventListener('click', function() {
-        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
-        isPlaying = true;
-        updatePlayerUI();
-    });
+document.getElementById('btn-next-track').addEventListener('click', function() {
+    SoundFX.click();
+    currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+    isPlaying = true;
+    updatePlayerUI();
+});
     
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
@@ -1311,6 +1383,7 @@
     }
 
     document.getElementById('btn-shutdown').addEventListener('click', function() {
+        SoundFX.panic();
         shutdownDialog.classList.add('dialog-visible');
 
         // Если Элизия не выброшена в корзину — включает панику!
@@ -1433,10 +1506,12 @@
         "Я уже украсила рабочий стол к празднику! Нажимай на розовую папку new_year или меню сверху, там тебя ждёт поздравление ✨"
     ];
 
-    let currentDialogue = [];
+        let currentDialogue = [];
     let dialogueStep = 0;
     let happyTimeout;
     let speechAutoTimeout; // Таймер для автоматического исчезновения облачка
+    let typewriterTimer = null; // Таймер посимвольной печати голоса Элизии
+    let isTypingDialogue = false;
 
     // Авто-выравнивание облачка, чтобы на телефоне не уходило за левый и правый края
     function adjustBubblePosition() {
@@ -1455,9 +1530,10 @@
         }
     }
 
-    // Показать текст в облачке (с авто-перелистыванием и авто-исчезновением)
+    // Показать текст в облачке (с посимвольной печатью и голосом Элизии)
     function showElysiaSpeech(pagesArray, durationPerSlide = 4500) {
         clearTimeout(speechAutoTimeout);
+        clearInterval(typewriterTimer);
         currentDialogue = pagesArray;
         dialogueStep = 0;
         elysiaBubble.classList.add('visible');
@@ -1466,7 +1542,11 @@
 
     function renderDialogueStep(durationPerSlide = 4500) {
         clearTimeout(speechAutoTimeout);
-        elysiaText.textContent = currentDialogue[dialogueStep];
+        clearInterval(typewriterTimer);
+
+        const fullText = currentDialogue[dialogueStep];
+        elysiaText.textContent = '';
+        isTypingDialogue = true;
 
         if (dialogueStep < currentDialogue.length - 1) {
             elysiaNextBtn.style.display = 'inline-block';
@@ -1478,20 +1558,56 @@
 
         adjustBubblePosition();
 
-        // Автоматически переходим на следующую фразу или прячем облачко
-        speechAutoTimeout = setTimeout(() => {
-            if (dialogueStep < currentDialogue.length - 1) {
-                dialogueStep++;
-                renderDialogueStep(durationPerSlide);
+        // Определяем тон голоса под настроение Элизии
+        let pitchShift = 0;
+        if (elysiaHelper.classList.contains('is-angry')) pitchShift = -110;
+        else if (elysiaHelper.classList.contains('is-panic')) pitchShift = 95;
+        else if (isElysiaDrowsy || isElysiaSleeping) pitchShift = -75;
+
+        let charIdx = 0;
+        typewriterTimer = setInterval(() => {
+            if (charIdx < fullText.length) {
+                const ch = fullText[charIdx];
+                elysiaText.textContent += ch;
+                // Писк голоса на каждом 2-м видимом символе (без пробелов)
+                if (charIdx % 2 === 0 && ch.trim() !== '') {
+                    SoundFX.voiceBlip(pitchShift);
+                }
+                charIdx++;
+                if (charIdx % 8 === 0) adjustBubblePosition();
             } else {
-                elysiaBubble.classList.remove('visible');
+                clearInterval(typewriterTimer);
+                isTypingDialogue = false;
+                adjustBubblePosition();
+
+                // После окончания печати запускаем таймер автоперехода
+                speechAutoTimeout = setTimeout(() => {
+                    if (dialogueStep < currentDialogue.length - 1) {
+                        dialogueStep++;
+                        renderDialogueStep(durationPerSlide);
+                    } else {
+                        elysiaBubble.classList.remove('visible');
+                    }
+                }, durationPerSlide);
             }
-        }, durationPerSlide);
+        }, 28);
     }
 
     elysiaNextBtn.addEventListener('click', function(e) {
         e.stopPropagation();
         clearTimeout(speechAutoTimeout);
+
+        // Если текст ещё печатается — сразу показываем фразу целиком
+        if (isTypingDialogue) {
+            clearInterval(typewriterTimer);
+            isTypingDialogue = false;
+            elysiaText.textContent = currentDialogue[dialogueStep];
+            adjustBubblePosition();
+            SoundFX.click();
+            return;
+        }
+
+        SoundFX.click();
         if (dialogueStep < currentDialogue.length - 1) {
             dialogueStep++;
             renderDialogueStep();
@@ -1759,6 +1875,7 @@
     const desktopTree = document.getElementById('desktop-tree');
     if (desktopTree) {
         desktopTree.addEventListener('click', function() {
+            SoundFX.sparkle();
             this.classList.remove('tree-sparkle');
             void this.offsetWidth;
             this.classList.add('tree-sparkle');
@@ -1791,6 +1908,7 @@
         let shuffleCount = 0;
         const shuffleTimer = setInterval(() => {
             const temp = list[Math.floor(Math.random() * list.length)];
+            SoundFX.globeShake();
             globePredEl.textContent = temp.text;
             globePredEl.classList.add('shuffling');
             shuffleCount++;
@@ -1809,6 +1927,7 @@
                     finalItem = list[Math.floor(Math.random() * list.length)];
                 }
 
+                SoundFX.sparkle();
                 globePredEl.textContent = finalItem.text;
                 globeFog.classList.add('revealed');
                 globePredEl.classList.add('visible');
@@ -1987,11 +2106,12 @@
         showNySubscreen('select');
     }
 
-    btnNyNavBack.addEventListener('click', function() {
-        if (!this.disabled) {
-            resetNewYearToSelect();
-        }
-    });
+btnNyNavBack.addEventListener('click', function() {
+    if (!this.disabled) {
+        SoundFX.click();
+        resetNewYearToSelect();
+    }
+});
 
     // Сбрасываем сонливость Элизии при закрытии окна newyear
     document.querySelector('[data-window="window-newyear"]').addEventListener('click', restoreIdleElysia);
@@ -2012,7 +2132,7 @@
         });
     }
 
-    function requestWorldAccess(worldId, fromTab = false) {
+        function requestWorldAccess(worldId, fromTab = false) {
         const targetId = Number(worldId);
 
                 // Если уже открыт один мир и кликнули по ЗАКРЫТОЙ вкладке другого мира
@@ -2024,9 +2144,12 @@
 
         selectedWorldId = targetId;
         if (unlockedWorlds[selectedWorldId]) {
+            SoundFX.worldBoot();
             openUnlockedWorld(selectedWorldId);
             return;
         }
+
+        SoundFX.loginOpen();
 
         passwordAttemptsLeft = 3;
         nyPassInput.value = '';
@@ -2058,6 +2181,7 @@
 
     // Реакция Элизии при начале ввода пароля (пробуждение / отворачивание)
     nyPassInput.addEventListener('input', function() {
+        SoundFX.keyTap();
         if (nyLoginScreen.style.display !== 'block' || isElysiaDeleted) return;
 
         // Если Элизия дремала или спала — будим и возвращаем на прежнюю высоту
@@ -2148,6 +2272,7 @@
             if (passwordAttemptsLeft <= 0) {
                 restoreIdleElysia();
                 setTimeout(() => {
+                    SoundFX.gameOver();
                     nyAddressBar.textContent = "C:\\ELF-OS\\System\\GAME_OVER.exe";
                     showNySubscreen('gameover');
 
@@ -2189,9 +2314,10 @@
     nyPassInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') checkWorldPassword();
     });
-
+    
     document.getElementById('btn-toggle-pass').addEventListener('click', function() {
-        const isHidden = (nyPassInput.type === 'password');
+    SoundFX.click();
+    const isHidden = (nyPassInput.type === 'password');
         nyPassInput.type = isHidden ? 'text' : 'password';
         eyeClosedSvg.style.display = isHidden ? 'none' : 'block';
         eyeOpenSvg.style.display = isHidden ? 'block' : 'none';
@@ -2380,7 +2506,8 @@
 
     // 3 кнопки экрана GAME OVER
     document.getElementById('btn-go-retry').addEventListener('click', function() {
-        elysiaHelper.classList.remove('is-panic');
+    SoundFX.click();
+    elysiaHelper.classList.remove('is-panic');
         const btnWorlds = document.getElementById('btn-go-worlds');
         const btnHome = document.getElementById('btn-go-home');
         btnWorlds.classList.add('hidden-btn');
@@ -2392,12 +2519,14 @@
         }, 550);
     });
     
-    document.getElementById('btn-go-worlds').addEventListener('click', function() {
-        elysiaHelper.classList.remove('is-panic');
-        resetNewYearToSelect();
-    });
-    document.getElementById('btn-go-home').addEventListener('click', function() {
-        elysiaHelper.classList.remove('is-panic');
+document.getElementById('btn-go-worlds').addEventListener('click', function() {
+    SoundFX.click();
+    elysiaHelper.classList.remove('is-panic');
+    resetNewYearToSelect();
+});
+document.getElementById('btn-go-home').addEventListener('click', function() {
+    SoundFX.click();
+    elysiaHelper.classList.remove('is-panic');
         restoreIdleElysia();
         document.getElementById('window-newyear').classList.remove('window-open');
     });
