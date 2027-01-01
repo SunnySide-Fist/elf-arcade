@@ -538,20 +538,25 @@
                 </div>
             </div>
 
-            <!-- ЭКРАН 2: САМ ПЛЕЕР (СТРУКТУРА WIN98) -->
+                        <!-- ЭКРАН 2: САМ ПЛЕЕР (НА ВСЮ ВКЛАДКУ) -->
             <div id="music-player-screen" style="display: none;">
                 <div class="win98-player-shell retro-player" id="retro-player">
                     <div class="win98-top-nav">
                         <button type="button" class="win98-back-btn" id="btn-back-playlists">◀ Плейлисты</button>
-                        <span class="win98-pl-tag" id="active-playlist-tag">STANDARD OST</span>
+                        <div class="win98-nav-right">
+                            <button type="button" class="win98-loop-btn" id="btn-loop-track" title="Повтор трека">🔁 LOOP</button>
+                            <span class="win98-pl-tag" id="active-playlist-tag">STANDARD OST</span>
+                        </div>
                     </div>
 
                     <div class="win98-now-playing-row">
-                        <div class="win98-album-art" id="win98-album-art">♪</div>
+                        <div class="win98-album-art" id="win98-album-art"><span>♪</span></div>
                         <div class="win98-np-details">
                             <div class="track-status" id="player-status">■ PAUSED</div>
-                            <div class="track-name" id="track-name">Arcade Coin Hop</div>
-                            <div class="track-artist" id="track-artist">ELF-ARCADE Sound Team</div>
+                            <div class="track-slide-box" id="track-slide-box">
+                                <div class="track-name" id="track-name">Arcade Coin Hop</div>
+                                <div class="track-artist" id="track-artist">ELF-ARCADE Sound Team</div>
+                            </div>
                             <div class="equalizer">
                                 <div class="eq-bar"></div>
                                 <div class="eq-bar"></div>
@@ -560,6 +565,17 @@
                                 <div class="eq-bar"></div>
                                 <div class="eq-bar"></div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Живая шкала времени и перемотка -->
+                    <div class="win98-progress-wrap">
+                        <div class="win98-progress-bar" id="win98-progress-bar" title="Нажми, чтобы перемотать">
+                            <div class="win98-progress-fill" id="win98-progress-fill"></div>
+                        </div>
+                        <div class="win98-time-row">
+                            <span id="track-time-cur">0:00</span>
+                            <span id="track-time-tot">0:00</span>
                         </div>
                     </div>
 
@@ -2061,9 +2077,11 @@
         }
     };
 
-    let currentPlaylistKey = 'standard';
+        let currentPlaylistKey = 'standard';
     let currentTrackIndex = 0;
     let isPlaying = false;
+    let isLoopOne = false;
+    let slideDirection = 'next'; // 'next' | 'prev'
     let musicStepIndex = 0;
     let musicLoopTimer = null;
 
@@ -2071,10 +2089,33 @@
     const musicPlayerScreen = document.getElementById('music-player-screen');
     const musicAddressBar = document.getElementById('music-address-bar');
     const retroPlayer = document.getElementById('retro-player');
+    const trackSlideBox = document.getElementById('track-slide-box');
     const trackNameEl = document.getElementById('track-name');
     const trackArtistEl = document.getElementById('track-artist');
     const playerStatusEl = document.getElementById('player-status');
     const btnPlayPause = document.getElementById('btn-play-pause');
+    const progressFillEl = document.getElementById('win98-progress-fill');
+    const timeCurEl = document.getElementById('track-time-cur');
+    const timeTotEl = document.getElementById('track-time-tot');
+
+    function formatTrackSeconds(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateTrackProgressUI() {
+        const pl = musicPlaylists[currentPlaylistKey];
+        const track = pl.tracks[currentTrackIndex];
+        const totalSteps = track.notes.length;
+        const curStep = musicStepIndex % totalSteps;
+
+        const totalSec = (totalSteps * track.tempo) / 1000;
+        const curSec = (curStep * track.tempo) / 1000;
+
+        progressFillEl.style.width = ((curStep / totalSteps) * 100).toFixed(1) + '%';
+        timeCurEl.textContent = formatTrackSeconds(curSec);
+        timeTotEl.textContent = formatTrackSeconds(totalSec);
+    }
 
     function stopBgMusicLoop() {
         clearInterval(musicLoopTimer);
@@ -2085,13 +2126,27 @@
         stopBgMusicLoop();
         const pl = musicPlaylists[currentPlaylistKey];
         const track = pl.tracks[currentTrackIndex];
+        updateTrackProgressUI();
+
         musicLoopTimer = setInterval(() => {
             if (!isPlaying) return;
-            const freq = track.notes[musicStepIndex % track.notes.length];
+            const stepInTrack = musicStepIndex % track.notes.length;
+
+            // Если трек дошёл до конца и LOOP выключен — листаем дальше
+            if (musicStepIndex > 0 && stepInTrack === 0 && !isLoopOne) {
+                slideDirection = 'next';
+                currentTrackIndex = (currentTrackIndex + 1) % pl.tracks.length;
+                musicStepIndex = 0;
+                updatePlayerUI(true);
+                return;
+            }
+
+            const freq = track.notes[stepInTrack];
             if (freq > 0) {
                 playTone(freq, (track.tempo / 1000) * 0.85, track.type, 0.03, 0, false);
             }
             musicStepIndex++;
+            updateTrackProgressUI();
         }, track.tempo);
     }
 
@@ -2108,26 +2163,35 @@
         listContainer.querySelectorAll('.playlist-item').forEach(btn => {
             btn.addEventListener('click', function() {
                 SoundFX.click();
-                currentTrackIndex = Number(this.getAttribute('data-track-idx'));
+                const nextIdx = Number(this.getAttribute('data-track-idx'));
+                slideDirection = nextIdx >= currentTrackIndex ? 'next' : 'prev';
+                currentTrackIndex = nextIdx;
                 musicStepIndex = 0;
                 isPlaying = true;
-                updatePlayerUI();
+                updatePlayerUI(true);
             });
         });
     }
 
-    function updatePlayerUI() {
+    function updatePlayerUI(animateSlide = false) {
         const pl = musicPlaylists[currentPlaylistKey];
         const track = pl.tracks[currentTrackIndex];
 
         document.getElementById('active-playlist-tag').textContent = pl.tag;
         const artEl = document.getElementById('win98-album-art');
-        artEl.textContent = pl.icon;
+        artEl.innerHTML = `<span>${pl.icon}</span>`;
         artEl.style.background = pl.coverBg;
+
+        if (animateSlide && trackSlideBox) {
+            trackSlideBox.classList.remove('slide-next', 'slide-prev');
+            void trackSlideBox.offsetWidth;
+            trackSlideBox.classList.add(slideDirection === 'prev' ? 'slide-prev' : 'slide-next');
+        }
 
         trackNameEl.textContent = track.title;
         trackArtistEl.textContent = track.artist;
         renderTracklistUI();
+        updateTrackProgressUI();
 
         if (isPlaying) {
             retroPlayer.classList.add('playing');
@@ -2146,19 +2210,20 @@
         currentPlaylistKey = plKey;
         currentTrackIndex = 0;
         musicStepIndex = 0;
+        slideDirection = 'next';
         isPlaying = autoPlay;
 
         musicPlaylistsScreen.style.display = 'none';
-        musicPlayerScreen.style.display = 'block';
+        musicPlayerScreen.style.display = 'flex';
         musicAddressBar.textContent = `C:\\ELF-OS\\Audio\\${plKey}_ost.m3u`;
-        updatePlayerUI();
+        updatePlayerUI(true);
     }
 
     function showMusicPlaylistSelector() {
         isPlaying = false;
         stopBgMusicLoop();
         musicPlayerScreen.style.display = 'none';
-        musicPlaylistsScreen.style.display = 'block';
+        musicPlaylistsScreen.style.display = 'flex';
         musicAddressBar.textContent = 'C:\\ELF-OS\\Audio\\Playlists';
     }
 
@@ -2191,33 +2256,50 @@
         showMusicPlaylistSelector();
     });
 
+    document.getElementById('btn-loop-track').addEventListener('click', function() {
+        SoundFX.click();
+        isLoopOne = !isLoopOne;
+        this.classList.toggle('active', isLoopOne);
+    });
+
+    document.getElementById('win98-progress-bar').addEventListener('click', function(e) {
+        SoundFX.click();
+        const rect = this.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const totalSteps = musicPlaylists[currentPlaylistKey].tracks[currentTrackIndex].notes.length;
+        musicStepIndex = Math.floor(ratio * totalSteps);
+        updateTrackProgressUI();
+    });
+
     btnPlayPause.addEventListener('click', function() {
         SoundFX.click();
         isPlaying = !isPlaying;
-        updatePlayerUI();
+        updatePlayerUI(false);
     });
 
     document.getElementById('btn-prev-track').addEventListener('click', function() {
         SoundFX.click();
         const len = musicPlaylists[currentPlaylistKey].tracks.length;
+        slideDirection = 'prev';
         currentTrackIndex = (currentTrackIndex - 1 + len) % len;
         musicStepIndex = 0;
         isPlaying = true;
-        updatePlayerUI();
+        updatePlayerUI(true);
     });
 
     document.getElementById('btn-next-track').addEventListener('click', function() {
         SoundFX.click();
         const len = musicPlaylists[currentPlaylistKey].tracks.length;
+        slideDirection = 'next';
         currentTrackIndex = (currentTrackIndex + 1) % len;
         musicStepIndex = 0;
         isPlaying = true;
-        updatePlayerUI();
+        updatePlayerUI(true);
     });
 
     document.querySelector('[data-window="window-music"]').addEventListener('click', showMusicPlaylistSelector);
     document.getElementById('btn-back').addEventListener('click', showMusicPlaylistSelector);
-    
+
     // --- Корзина ---
     document.getElementById('trash-bin').addEventListener('click', function() {
         SoundFX.trashRattle();
