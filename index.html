@@ -1096,6 +1096,11 @@
             playTone(520, 0.05, 'square', 0.06, 0.42);
             playTone(310, 0.09, 'square', 0.07, 0.48);
         },
+           // Звук пиксельной злости / недовольного фырканья Элизии
+        angryHmph() {
+            playSlideTone(310, 175, 0.14, 'sawtooth', 0.06, 0, true);
+            playSlideTone(260, 140, 0.18, 'square', 0.045, 0.12, true);
+        },
         // 5. Дребезжание мусорного ведра с бумажками внутри
         trashRattle() {
             playTone(195, 0.05, 'square', 0.045, 0);
@@ -1822,16 +1827,26 @@
             desktopScreen.classList.add('active');
             resetArcade();
 
-            // Возвращаем Элизию, если её раньше удаляли в корзину
-            isElysiaDeleted = false;
-            elysiaHelper.style.removeProperty('display');
-            elysiaSprite.src = 'images/elysia-idle.png';
-            elysiaHelper.classList.remove('is-angry', 'is-happy');
+                        // Если в этой сессии её уже выбросили — оставляем скрытой до перезагрузки страницы
+            if (isElysiaDeleted) {
+                elysiaHelper.style.setProperty('display', 'none', 'important');
+                return;
+            }
 
-            // Приветствие Элизии только при первом входе (до перезагрузки страницы)
+            // Проверяем, не выбрасывали ли Элизию перед перезагрузкой страницы
             if (!window.hasElysiaGreeted) {
                 window.hasElysiaGreeted = true;
-                setTimeout(() => showElysiaSpeech(welcomePages), 400);
+                if (isElysiaGrumpy) {
+                    elysiaSprite.src = 'images/elysia-angry.png';
+                    elysiaHelper.classList.add('is-angry');
+                    setTimeout(() => {
+                        spawnAngryMarks(elysiaHelper);
+                        SoundFX.angryHmph();
+                        showElysiaSpeech(["Хмпф!! Думаешь, перезагрузил(а) страницу — и я всё забыла?! Я прекрасно помню, как ты меня в корзину кинул(а)! 💢"], 6000);
+                    }, 400);
+                } else {
+                    setTimeout(() => showElysiaSpeech(welcomePages), 400);
+                }
             }
             resetDesktopIdleTimer();
         }, 600);
@@ -1901,6 +1916,7 @@
                 }
                 return;
             }
+            if (isElysiaGrumpy) return;
             const themeReactions = {
                 newyear: "Ура, новогодняя открытка! Скорее читай поздравление 🎄✨",
                 memories: "Тсс! Там пока закрыто на зимний ремонт, заглянем позже 🚧",
@@ -2671,10 +2687,37 @@
     let elysiaStartX = 0, elysiaStartY = 0;
     let elysiaInitialLeft = 0, elysiaInitialTop = 0;
 
-    const trashBin = document.getElementById('trash-bin');
+        const trashBin = document.getElementById('trash-bin');
     const trashDialog = document.getElementById('trash-dialog');
     let trashHoverTimer = null;
     let isElysiaDeleted = false;
+    let isElysiaGrumpy = (localStorage.getItem('elf_elysia_trashed') === 'true');
+    let elysiaClickCounter = 0; // Задел под 10 / 15 / 20 нажатий на следующем этапе
+
+    function spawnAngryMarks(anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + 18;
+        const offsets = [
+            { x: -34, y: -18 },
+            { x: 34, y: -22 },
+            { x: -18, y: -38 },
+            { x: 22, y: -36 }
+        ];
+        offsets.forEach((off, i) => {
+            setTimeout(() => {
+                const mark = document.createElement('span');
+                mark.className = 'angry-mark-spark';
+                mark.textContent = '💢';
+                mark.style.left = cx + 'px';
+                mark.style.top = cy + 'px';
+                mark.style.setProperty('--ax', off.x + 'px');
+                mark.style.setProperty('--ay', off.y + 'px');
+                document.body.appendChild(mark);
+                setTimeout(() => mark.remove(), 850);
+            }, i * 80);
+        });
+    }
 
     // Проверка, наведена ли Элизия на корзину
     function isOverTrash() {
@@ -2768,8 +2811,28 @@
         stopTrashHold();
         try { elysiaSprite.releasePointerCapture(e.pointerId); } catch(err) {}
 
-                // Обычный короткий клик — если спала, будим; если оторвана наклейка — 5 кликов с 50% шансом
+                        // Обычный короткий клик — сначала проверяем обиду, потом сон и наклейку
         if (!hasMovedElysia) {
+            if (isElysiaGrumpy) {
+                clearTimeout(happyTimeout);
+                SoundFX.angryHmph();
+                elysiaHelper.classList.remove('is-angry');
+                void elysiaHelper.offsetWidth;
+                elysiaHelper.classList.add('is-angry');
+                elysiaSprite.src = 'images/elysia-turn.png';
+                spawnAngryMarks(elysiaHelper);
+
+                const grumpyPhrases = [
+                    "Хмпф! Даже не подходи ко мне, я с тобой не разговариваю! 💢",
+                    "Отстань! Милых девушек в мусорку не выбрасывают!! 💢",
+                    "Не тыкай! Я всё ещё дуюсь! 💢"
+                ];
+                showElysiaSpeech([grumpyPhrases[Math.floor(Math.random() * grumpyPhrases.length)]], 3200);
+                return;
+            }
+
+            elysiaClickCounter++;
+
             if (isElysiaDrowsy || isElysiaSleeping) {
                 wakeUpElysia("Ой-ой! Я не сплю, я просто моргала! 🙈✨");
                 return;
@@ -2849,17 +2912,20 @@
         }, 3000);
     });
 
-    // Кнопка "Выбросить" в диалоге корзины — Элизия исчезает!
+        // Кнопка "Выбросить" в диалоге корзины — Элизия исчезает до перезагрузки страницы!
     document.getElementById('btn-confirm-trash').addEventListener('click', function() {
         trashDialog.classList.remove('dialog-visible');
         trashHoverTimer = null;
         isElysiaDeleted = true;
+        localStorage.setItem('elf_elysia_trashed', 'true');
 
         trashBin.classList.remove('trash-shake');
         void trashBin.offsetWidth;
         trashBin.classList.add('trash-shake');
 
-        showElysiaSpeech(["Н-ну и ладно! Сам теперь справляйся, бука! 💢"], 1800);
+        SoundFX.angryHmph();
+        spawnAngryMarks(elysiaHelper);
+        showElysiaSpeech(["Н-ну и ладно! Сам(а) теперь справляйся, бука! 💢"], 1800);
 
         setTimeout(() => {
             elysiaHelper.style.setProperty('display', 'none', 'important');
@@ -2971,7 +3037,7 @@
         });
     }
 
-    // --- Интерактивная ёлочка на рабочем столе ---
+        // --- Интерактивная ёлочка на рабочем столе (и примирение с Элизией) ---
     const desktopTree = document.getElementById('desktop-tree');
     if (desktopTree) {
         desktopTree.addEventListener('click', function() {
@@ -2979,9 +3045,25 @@
             this.classList.remove('tree-sparkle');
             void this.offsetWidth;
             this.classList.add('tree-sparkle');
-            if (!isElysiaDeleted) {
-                triggerElysiaHappy("Смотри, как красиво зажглись огоньки на нашей мини-ёлочке! 🎄✨");
+            if (isElysiaDeleted) return;
+
+            if (isElysiaGrumpy) {
+                isElysiaGrumpy = false;
+                localStorage.removeItem('elf_elysia_trashed');
+                elysiaHelper.classList.remove('is-angry');
+                elysiaSprite.src = 'images/elysia-idle.png';
+                showElysiaSpeech([
+                    "Хм-м... Ладно-ладно, в Новый год и правда нельзя ни на кого злиться... 🎄",
+                    "И всё же я милая девушка, а милых девушек нельзя обижать! Больше так не делай, хорошо? ♡✨"
+                ], 4800);
+                setTimeout(() => {
+                    if (!isElysiaDeleted) triggerElysiaHappy();
+                }, 4800);
+                resetDesktopIdleTimer();
+                return;
             }
+
+            triggerElysiaHappy("Смотри, как красиво зажглись огоньки на нашей мини-ёлочке! 🎄✨");
         });
     }
 
@@ -3558,10 +3640,11 @@ btnNyNavBack.addEventListener('click', function() {
         musicWin.style.top = targetTop + 'px';
     }
 
-    function triggerElysiaIdleBehavior() {
+        function triggerElysiaIdleBehavior() {
         if (
             !desktopScreen.classList.contains('active') ||
             isElysiaDeleted ||
+            isElysiaGrumpy ||
             isDraggingElysia ||
             isElysiaDrowsy ||
             isElysiaSleeping ||
