@@ -1468,6 +1468,33 @@ html, body, .screen {
     100% { opacity: 1; transform: translateY(2px); box-shadow: 0 2px 6px rgba(235, 156, 169, 0.85); }
 }
 
+/* Пиксельные сердечки и звёздочки при кликах */
+.click-sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    user-select: none;
+    text-shadow: 1px 1px 0px var(--white);
+    animation: sparklePopFly 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sparklePopFly {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    40% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--dx) * 0.6), calc(-50% + var(--dy) * 0.6)) scale(1.15);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.8);
+    }
+}
+
 /* Пастельный снег на рабочем столе */
 .desktop-snow {
     position: absolute;
