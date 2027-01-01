@@ -362,6 +362,86 @@ button {
     opacity: 0.8;
 }
 
+/* ==================== ВЕРЁВОЧКА С ДИНАМИКОМ НА АВТОМАТЕ ==================== */
+.arcade-sound-cord {
+    position: absolute;
+    top: 0;
+    left: 205px; /* Справа сбоку от наклейки ★ ELF-ARCADE ★ */
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transform-origin: top center;
+    animation: cordSway 3.5s ease-in-out infinite;
+}
+
+.arcade-sound-cord:active {
+    cursor: grabbing;
+}
+
+.arcade-sound-cord.pulling {
+    animation: none;
+}
+
+@keyframes cordSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+}
+
+.cord-string {
+    width: 4px;
+    height: 36px;
+    background: repeating-linear-gradient(
+        180deg,
+        var(--pink-dark) 0px,
+        var(--pink-dark) 4px,
+        var(--pink-pastel) 4px,
+        var(--pink-pastel) 8px
+    );
+    border-left: 1px solid #8B4D6B;
+    border-right: 1px solid #8B4D6B;
+    transition: height 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.arcade-sound-cord.pulling .cord-string {
+    transition: none;
+}
+
+.cord-charm {
+    background: var(--cream);
+    border: 3px solid var(--pink-dark);
+    padding: 4px;
+    box-shadow: 3px 3px 0px rgba(92, 61, 74, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.arcade-sound-cord:hover .cord-charm {
+    background: #FFF0F5;
+    transform: scale(1.06);
+}
+
+.arcade-sound-cord.muted .cord-charm {
+    background: var(--pink-dusty);
+    opacity: 0.9;
+}
+
+@media (max-width: 640px) {
+    .arcade-sound-cord {
+        left: 156px;
+        transform: scale(0.85);
+        transform-origin: top center;
+    }
+    .cord-string {
+        height: 26px;
+    }
+}
+
 /* Выдвижное меню */
 .slide-menu {
     position: fixed;
