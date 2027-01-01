@@ -366,7 +366,7 @@ button {
 .arcade-sound-cord {
     position: absolute;
     top: 0;
-    left: 205px; /* Справа сбоку от наклейки ★ ELF-ARCADE ★ */
+    right: 28px; /* Справа в углу, не мешает клешне по центру */
     z-index: 15;
     display: flex;
     flex-direction: column;
@@ -433,8 +433,9 @@ button {
 
 @media (max-width: 640px) {
     .arcade-sound-cord {
-        left: 156px;
-        transform: scale(0.85);
+        left: auto;
+        right: 16px;
+        transform: scale(0.82);
         transform-origin: top center;
     }
     .cord-string {
@@ -1269,12 +1270,12 @@ html, body, .screen {
         margin: 6px 8px;
     }
 
-    /* Окошко PRIZE компактно в левом нижнем углу стекла */
+    /* Окошко PRIZE компактно в левом нижнем углу стекла над панелью кнопок */
     .prize-window {
         top: auto;
-        bottom: 8px;
-        left: 8px;
-        transform: scale(0.72);
+        bottom: 94px;
+        left: 12px;
+        transform: scale(0.68);
         transform-origin: bottom left;
     }
 
