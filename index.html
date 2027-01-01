@@ -234,6 +234,7 @@
         </button>
         <div class="top-bar-right">
             <div class="top-bar-title">♡ ELF-OS v2.7 ♡</div>
+            <button class="top-btn sound-btn" id="btn-sound" title="Включить / выключить звук">🔊 SOUND</button>
             <div class="top-clock" id="os-clock">00:00</div>
         </div>
     </div> <!-- <-- ВОТ ЭТОЙ СТРОЧКИ НЕ ХВАТАЛО (закрывает .top-bar) -->
@@ -723,6 +724,83 @@
 
 <!-- ==================== СКРИПТЫ ==================== -->
 <script>
+        // ==================== 8-БИТНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) ====================
+    let isSoundMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'triangle', volume = 0.08, delay = 0) {
+        if (isSoundMuted) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    }
+
+    const SoundFX = {
+        click() {
+            playTone(680, 0.06, 'triangle', 0.07);
+        },
+        clawMove() {
+            playTone(260, 0.045, 'square', 0.035);
+        },
+        coin() {
+            playTone(987.77, 0.08, 'square', 0.05, 0);      // B5
+            playTone(1318.51, 0.22, 'square', 0.05, 0.08);  // E6
+        },
+        error() {
+            playTone(220, 0.14, 'sawtooth', 0.06, 0);
+            playTone(165, 0.24, 'sawtooth', 0.06, 0.13);
+        },
+        success() {
+            // Мелодичный 4-нотный джингл ACCESS GRANTED
+            playTone(523.25, 0.09, 'triangle', 0.09, 0);    // C5
+            playTone(659.25, 0.09, 'triangle', 0.09, 0.09); // E5
+            playTone(783.99, 0.09, 'triangle', 0.09, 0.18); // G5
+            playTone(1046.50, 0.28, 'triangle', 0.1, 0.27); // C6
+        }
+    };
+
+    const btnSound = document.getElementById('btn-sound');
+    if (btnSound) {
+        btnSound.addEventListener('click', function(e) {
+            e.stopPropagation();
+            isSoundMuted = !isSoundMuted;
+            this.classList.toggle('muted', isSoundMuted);
+            this.textContent = isSoundMuted ? '🔇 MUTE' : '🔊 SOUND';
+            if (!isSoundMuted) {
+                SoundFX.click();
+            }
+        });
+    }
+
     // --- Переменные и элементы ---
     let playsCount = 1;
     let clawPosition = 50;
@@ -744,6 +822,7 @@
     // --- Движение клешни (Pointer Events) ---
     function moveClaw(direction) {
         if (isAnimating) return;
+        SoundFX.clawMove();
         clawPosition += direction * 4; 
         clawPosition = Math.max(10, Math.min(90, clawPosition));
         clawContainer.style.left = clawPosition + '%';
@@ -782,6 +861,7 @@
     // --- Монетоприемник ---
     document.getElementById('btn-coin').addEventListener('click', function() {
         if (isAnimating) return;
+        SoundFX.coin();
         playsCount++;
         playsDisplay.textContent = playsCount;
         this.classList.add('coin-inserted');
@@ -885,6 +965,7 @@
     // --- Папки и Меню ---
     document.querySelectorAll('.folder, .menu-item').forEach(function(item) {
         item.addEventListener('click', function() {
+            SoundFX.click();
             const theme = this.getAttribute('data-theme');
             openThemeWindow(theme); // <-- ДОБАВИЛИ ЭТУ СТРОЧКУ (открывает окно)
             closeMenu();            // <-- И ЭТУ СТРОЧКУ (закрывает выдвижное меню)
@@ -1944,6 +2025,7 @@
         const correct = worldsData[selectedWorldId].password;
 
         if (entered === correct) {
+            SoundFX.success();
             restoreIdleElysia();
 
             // Вспышка ACCESS GRANTED со звёздочками
@@ -1959,6 +2041,7 @@
                 openUnlockedWorld(selectedWorldId);
             }, 650);
         } else {
+            SoundFX.error();
             passwordAttemptsLeft--;
             renderHearts();
             nyPassInput.value = '';
