@@ -362,6 +362,129 @@ button {
     opacity: 0.8;
 }
 
+/* ==================== РЕТРО-МИКШЕР ГРОМКОСТИ (В СТИЛЕ WINDOWS) ==================== */
+.sound-mixer-popup {
+    position: fixed;
+    top: 44px;
+    right: 12px;
+    width: 230px;
+    background: var(--cream);
+    border: 4px solid var(--pink-dark);
+    box-shadow: inset 0 0 0 2px var(--white), 5px 5px 0px rgba(0, 0, 0, 0.22);
+    z-index: 350;
+    display: none;
+    flex-direction: column;
+}
+
+.sound-mixer-popup.open {
+    display: flex;
+    animation: windowOpen 0.18s ease;
+}
+
+.mixer-titlebar {
+    background: var(--pink-dark);
+    color: var(--white);
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mixer-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mixer-channel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mixer-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    color: var(--text-dark);
+}
+
+.pixel-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    background: var(--pink-light);
+    border: 2px solid var(--pink-dark);
+    outline: none;
+    cursor: pointer;
+}
+
+.pixel-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 18px;
+    background: var(--pink-bright);
+    border: 2px solid var(--pink-dark);
+    box-shadow: 1px 1px 0px var(--pink-dark);
+    cursor: pointer;
+}
+
+.pixel-slider::-moz-range-thumb {
+    width: 14px;
+    height: 18px;
+    background: var(--pink-bright);
+    border: 2px solid var(--pink-dark);
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.mixer-mute-all-btn {
+    padding: 7px;
+    background: var(--pink-pastel);
+    border: 2px solid var(--pink-dark);
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    color: var(--text-dark);
+    box-shadow: 2px 2px 0px var(--pink-dark);
+}
+
+.mixer-mute-all-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+}
+
+/* ==================== ПИКСЕЛЬНЫЕ ФЕЙЕРВЕРКИ ДЛЯ СЕКРЕТКИ ==================== */
+.secret-firework-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    text-shadow: 1px 1px 0px #FFF;
+    animation: fireworkBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fireworkBurst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.3);
+    }
+    35% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--fx) * 0.75), calc(-50% + var(--fy) * 0.75)) scale(1.3);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy) + 28px)) scale(0.6);
+    }
+}
+
 /* ==================== ВЕРЁВОЧКА С ДИНАМИКОМ НА АВТОМАТЕ ==================== */
 .arcade-sound-cord {
     position: absolute;
