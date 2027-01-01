@@ -16,7 +16,7 @@
 <div id="arcade-screen" class="screen active">
 
     <!-- Наклейка ELF-ARCADE (криво приклеенная на скотче) -->
-    <div class="arcade-sticker">
+    <div class="arcade-sticker" id="arcade-sticker" title="ELF-ARCADE ✨">
         <div class="sticker-tape"></div>
         <!-- Пиксельный бантик -->
         <svg class="sticker-bow" viewBox="0 0 16 12" width="32" height="24" shape-rendering="crispEdges">
@@ -700,7 +700,7 @@
         </div>
     </div>
 
-            <!-- 6. Коллекция игрушек из автомата -->
+                <!-- 6. Коллекция игрушек из автомата -->
     <div class="theme-window" id="window-toybox">
         <div class="window-titlebar">
             <span class="window-title">🧸 toy_box.exe</span>
@@ -710,24 +710,24 @@
             <span class="toolbar-badge">PRIZES</span>
             <div class="toolbar-address">C:\ELF-OS\Games\Toy_Collection.exe</div>
         </div>
-        <div class="window-content" style="position: relative;">
+        <div class="window-content" id="toybox-scroll-content">
             <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
             <h2>🧸 Мои трофеи</h2>
             <div class="toy-hint-caption">1 клик — реплика · 2 клика — эффект · 3 клика — осмотр ✨</div>
             <div id="toy-categories-container"></div>
             <div class="toy-progress-bar" id="toy-progress-bar">Собрано: 0 / 11</div>
             <button type="button" class="toy-reset-btn" id="btn-reset-toys">🗑 Сбросить игрушки</button>
+        </div>
 
-            <!-- Карточка детального осмотра при тройном нажатии -->
-            <div class="toy-inspect-overlay" id="toy-inspect-overlay">
-                <div class="inspect-big-emoji" id="inspect-big-emoji">❄️</div>
-                <div class="inspect-title" id="inspect-title">Снежинка</div>
-                <div class="inspect-rarity" id="inspect-rarity">СЕЗОННЫЙ · ЗИМА</div>
-                <div class="inspect-time" id="inspect-time">Получено: --.--.---- --:--:--</div>
-                <div class="inspect-comment" id="inspect-comment">Комментарий</div>
-                <div class="inspect-fact" id="inspect-fact">Факт</div>
-                <button type="button" class="player-btn" id="btn-close-inspect">◀ Назад к полке</button>
-            </div>
+        <!-- Карточка детального осмотра при тройном нажатии (зафиксирована поверх полки) -->
+        <div class="toy-inspect-overlay" id="toy-inspect-overlay">
+            <div class="inspect-big-emoji" id="inspect-big-emoji">❄️</div>
+            <div class="inspect-title" id="inspect-title">Снежинка</div>
+            <div class="inspect-rarity" id="inspect-rarity">СЕЗОННЫЙ · ЗИМА</div>
+            <div class="inspect-time" id="inspect-time">Получено: --.--.---- --:--:--</div>
+            <div class="inspect-comment" id="inspect-comment">Комментарий</div>
+            <div class="inspect-fact" id="inspect-fact">Факт</div>
+            <button type="button" class="player-btn" id="btn-close-inspect">◀ Назад к полке</button>
         </div>
     </div>
 
@@ -1230,6 +1230,40 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startGame(); }
     });
 
+        // --- Секретный клик по наклейке ELF-ARCADE (5 кликов = +1 бесплатная монетка) ---
+    const arcadeStickerEl = document.getElementById('arcade-sticker');
+    let stickerTapCount = 0;
+    let stickerTapResetTimer = null;
+
+    if (arcadeStickerEl) {
+        arcadeStickerEl.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (isAnimating) return;
+
+            stickerTapCount++;
+            clearTimeout(stickerTapResetTimer);
+            stickerTapResetTimer = setTimeout(() => { stickerTapCount = 0; }, 1600);
+
+            if (stickerTapCount >= 5) {
+                stickerTapCount = 0;
+                SoundFX.coin();
+                playsCount++;
+                playsDisplay.textContent = playsCount;
+
+                this.classList.remove('sticker-wiggle');
+                void this.offsetWidth;
+                this.classList.add('sticker-wiggle');
+
+                const coinSlotEl = document.getElementById('btn-coin');
+                coinSlotEl.classList.remove('coin-inserted');
+                void coinSlotEl.offsetWidth;
+                coinSlotEl.classList.add('coin-inserted');
+            } else {
+                SoundFX.keyTap();
+            }
+        });
+    }
+
     // --- Монетоприемник ---
     document.getElementById('btn-coin').addEventListener('click', function() {
         if (isAnimating) return;
@@ -1475,12 +1509,14 @@
         const randomFact = item.facts[Math.floor(Math.random() * item.facts.length)];
         document.getElementById('inspect-fact').textContent = randomFact;
 
+                document.getElementById('toybox-scroll-content').style.overflowY = 'hidden';
         document.getElementById('toy-inspect-overlay').classList.add('open');
     }
 
     document.getElementById('btn-close-inspect').addEventListener('click', function() {
         SoundFX.click();
         document.getElementById('toy-inspect-overlay').classList.remove('open');
+        document.getElementById('toybox-scroll-content').style.overflowY = 'auto';
     });
 
     function renderToyCollection() {
@@ -1944,8 +1980,13 @@
         }, track.tempo);
     }
 
-    function updatePlayerUI() {
+        function updatePlayerUI() {
         trackNameEl.textContent = tracks[currentTrackIndex].title;
+        document.querySelectorAll('.playlist-item').forEach(btn => {
+            const idx = Number(btn.getAttribute('data-track-idx'));
+            btn.classList.toggle('active-track', idx === currentTrackIndex);
+        });
+
         if (isPlaying) {
             retroPlayer.classList.add('playing');
             playerStatusEl.textContent = '▶ PLAYING';
@@ -1979,6 +2020,16 @@
         musicStepIndex = 0;
         isPlaying = true;
         updatePlayerUI();
+    });
+
+    document.querySelectorAll('.playlist-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+            SoundFX.click();
+            currentTrackIndex = Number(this.getAttribute('data-track-idx'));
+            musicStepIndex = 0;
+            isPlaying = true;
+            updatePlayerUI();
+        });
     });
 
     // Останавливаем фоновую музыку, если закрыли окно music.wav или вышли в автомат
