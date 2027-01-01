@@ -1666,6 +1666,25 @@ body:has(#desktop-screen.active) .elysia-helper {
     70% { transform: translateY(-4px) scale(0.98); }
 }
 
+/* Всплывающие пиксельные значки злости 💢 */
+.angry-mark-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    color: #CC2244;
+    text-shadow: 1px 1px 0px #FFFFFF, -1px -1px 0px #FFFFFF;
+    animation: angryMarkPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes angryMarkPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-15deg); }
+    25% { opacity: 1; transform: translate(calc(-50% + var(--ax) * 0.5), calc(-50% + var(--ay) * 0.5)) scale(1.25) rotate(8deg); }
+    75% { opacity: 1; transform: translate(calc(-50% + var(--ax)), calc(-50% + var(--ay))) scale(1.1) rotate(-5deg); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--ax)), calc(-50% + var(--ay) - 12px)) scale(0.8); }
+}
+
 /* Сердитая тряска, когда пытаются выбросить в корзину */
 .elysia-helper.is-angry .elysia-sprite {
     animation: elysiaAngryShake 0.35s ease-in-out infinite;
