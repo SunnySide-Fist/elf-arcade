@@ -1243,22 +1243,37 @@ button {
 }
 .wish-list li::before { content: "♡ "; color: var(--pink-dark); }
 
-/* --- Экран загрузки в стиле BE RIGHT BACK (когда мир ещё не открыт) --- */
+/* --- Экран загрузки в стиле BE RIGHT BACK (на весь экран без рамок) --- */
+#window-wishes .window-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+#wishes-dynamic-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.social-feed-wrap {
+    padding: 16px;
+}
 .wishes-brb-screen {
     position: relative;
     z-index: 2;
-    min-height: 290px;
+    flex: 1;
+    width: 100%;
+    height: 100%;
     background: linear-gradient(135deg, #FFF5F8 0%, #FFE4EC 48%, #FFF0F5 100%);
-    border: 3px solid var(--pink-bright);
-    box-shadow: inset 0 0 0 2px var(--white);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px 12px;
+    padding: 20px 16px;
     overflow: hidden;
     text-align: center;
 }
+
 .wishes-brb-screen::before {
     content: "";
     position: absolute;
