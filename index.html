@@ -471,24 +471,19 @@
         </div>
     </div>
 
-    <!-- 3. Пожелания -->
+        <!-- 3. Пожелания (Пост + 10 комментариев под каждый мир) -->
     <div class="theme-window" id="window-wishes">
         <div class="window-titlebar">
-            <span class="window-title">💌 wishes.md</span>
+            <span class="window-title">💌 wishes_feed.exe</span>
             <button class="window-close" data-window="window-wishes">✕</button>
         </div>
         <div class="window-toolbar">
-            <span class="toolbar-badge">TXT</span>
-            <div class="toolbar-address">C:\ELF-OS\Heart\Wishes.md</div>
+            <span class="toolbar-badge">FEED</span>
+            <div class="toolbar-address" id="wishes-address-bar">C:\ELF-OS\Heart\Waiting_For_World...</div>
         </div>
-        <div class="window-content">
+        <div class="window-content" id="wishes-window-content">
             <div class="snowflakes-layer" aria-hidden="true"><span class="snowflake">❄</span><span class="snowflake">✦</span><span class="snowflake">❄</span></div>
-            <h2>💌 Мои пожелания</h2>
-            <ul class="wish-list">
-                <li>Пусть каждый день приносит повод для искренней улыбки</li>
-                <li>Вдохновения, лёгкости и исполнения самых заветных желаний</li>
-                <li>[Сюда легко добавить твоё личное пожелание]</li>
-            </ul>
+            <div id="wishes-dynamic-container"></div>
         </div>
     </div>
 
@@ -2021,6 +2016,10 @@
             if (themeName === 'newyear') {
                 resetNewYearToSelect();
             }
+            if (themeName === 'wishes') {
+                renderWishesContent();
+            }
+
             updateMusicGrumpyLocks();
             winEl.classList.add('window-open');
             bringWindowToFront(winEl);
@@ -3265,6 +3264,184 @@
         });
     }
 
+        // ==================== ПОЖЕЛАНИЯ В ВИДЕ ПОСТА И 10 КОММЕНТАРИЕВ ====================
+    const wishesFeedData = {
+        1: {
+            postCaption: "С Наступающим 2027 годом!! Специальный новогодний пост для самого любимого со-фаната СМП и АРГ 🎄✨",
+            comments: [
+                "1. Чтобы в 2027 году нашлось ещё миллион крутых СМП и АРГ, которые мы будем обсуждать до глубокой ночи!",
+                "2. Желаю тебе такого же мощного прайма и вдохновения, как во времена самых легендарных сезонов ✦",
+                "3. Пусть мсуты иногда и творят полную дичь, но их лор и персонажи дарят тебе только лучшие эмоции как от любимого сериала!",
+                "4. Никогда не считай себя странной из-за своих увлечений — твоя искренность и вовлечённость это лучшее, что в тебе есть ♡",
+                "5. Чтобы в новом году на твоих часах было поменьше «уже дохуя ночи» и побольше здорового, спокойного сна 🌙",
+                "6. Серьёзно, бро, береги своё психическое здоровье и нервные клетки — они тебе ещё пригодятся для новых теорий!",
+                "7. Пусть этот год принесёт нам ещё больше поводов сблизиться, поболтать обо всём на свете и посмеяться от души ✨",
+                "8. Желаю, чтобы любые странные квесты, которые подкидывает жизнь, проходились легко и с хорошей концовкой.",
+                "9. Побольше уютных вечеров с гирляндами, вкусным чаем и ощущением, что тебя понимают с полуслова 🎀",
+                "10. С Новым 2027 годом!! Спасибо, что разделяешь со мной то, что стоит рядом с сердцем ♥️"
+            ]
+        },
+        2: {
+            postCaption: "Новогодний тред пожеланий для человека, с которым мы прошли этот длинный-длинный год как слайм с космическим эффектом 🥂✨",
+            comments: [
+                "1. Пусть 2027 год будет лёгким, светлым и вообще не похожим на бесконечную тянучку из стресса и усталости!",
+                "2. Желаю, чтобы поводов раздражаться и закрываться от всего мира было ровно ноль — только внутренний покой ❄️",
+                "3. Спасибо, что остаёшься рядом даже тогда, когда я бываю вредной, уставшей или не могу много писать ♡",
+                "4. Пусть наша дружба и дальше остаётся такой же настоящей — редкой, крепкой и проверенной временем.",
+                "5. Ты так выросла за этот год — пусть новая взрослая глава жизни принесёт тебе крутые победы и поводы гордиться собой!",
+                "6. Пожалуйста, будь осторожна, береги себя и хоть иногда слушай мои реально полезные советы, когда я не шучу! 🎀",
+                "7. Желаю побольше тёплого чая, любимой музыки в наушниках и вечеров, когда никуда не надо спешить.",
+                "8. Пусть все наши мелкие обидки останутся в старом году, а в новом будет только взаимная поддержка и смех ✨",
+                "9. Чтобы каждый день подкидывал тебе маленькие приятные сюрпризы, от которых хочется улыбаться.",
+                "10. С Новым годом, солнышко!! Очень дорожу тобой и не хочу расставаться ♥️"
+            ]
+        },
+        3: {
+            postCaption: "Секретный новогодний пост для моей любимки — после такого насыщенного года и переезда ты заслуживаешь самое лучшее! 🌟❄️",
+            comments: [
+                "1. Ты огромная умница, что вывезла переезд и этот сумасшедший год — желаю, чтобы в 2027 году ты окончательно почувствовала себя как дома!",
+                "2. Пусть в новой стране тебя окружают только добрые, адекватные люди, а всякие странные персонажи обходят стороной за километр.",
+                "3. Желаю, чтобы никакие назойливые ламы больше не лезли жевать твои волосы и вообще не портили настроение! 🦙✨",
+                "4. Поменьше стресса, тревог и тяжёлых мыслей — пусть новый год станет для тебя самой спокойной и счастливой ступенькой.",
+                "5. Я всегда рядом, как верная собачонка — пиши почаще, когда будет минутка, я правда всегда скучаю ♡",
+                "6. Прости заранее, если я иногда бываю слишком раздражительной — в 2027 году обещаю изо всех сил беречь наши нервы!",
+                "7. Ты становишься всё мудрее и сильнее с каждым днём, и я безумно горжусь твоей целеустремлённостью 🎀",
+                "8. Пусть этот сайт, который я пилила с апреля, хоть чуточку поднимает тебе настроение в пасмурные дни 🕹️",
+                "9. Никто из нас не останется позади в этом году — мы ещё обязательно отпразднуем кучу твоих новых побед!",
+                "10. С наступающим 2027 годом, моя любимка!! Загадывай самые смелые желания под бой курантов ✨♥️"
+            ]
+        }
+    };
+
+    let activeWishesWorldId = null; // Какой мир последним открыли (1, 2 или 3)
+
+    function renderWishesContent() {
+        const container = document.getElementById('wishes-dynamic-container');
+        const addrBar = document.getElementById('wishes-address-bar');
+        if (!container) return;
+
+        // Если ни один мир ещё не открыт — показываем бесконечную загрузку в стиле BE RIGHT BACK
+        if (!activeWishesWorldId || !unlockedWorlds[activeWishesWorldId]) {
+            addrBar.textContent = "C:\\ELF-OS\\Heart\\Starting_Soon...";
+            const loadingPhrase = "ЗАГРУЗКА... ПОДОЖДИТЕ";
+            const lettersHtml = loadingPhrase.split('').map((ch, idx) =>
+                `<span style="--i:${idx}">${ch === ' ' ? '&nbsp;' : ch}</span>`
+            ).join('');
+
+            container.innerHTML = `
+                <div class="wishes-brb-screen">
+                    <div class="brb-wave-text">${lettersHtml}</div>
+                    <div class="brb-hearts-row">
+                        <span class="brb-heart-item">♥</span>
+                        <span class="brb-heart-item">♥</span>
+                        <span class="brb-heart-item">♥</span>
+                    </div>
+                    <div class="brb-sub-hint">Открой свой мир в папке new_year, чтобы загрузить пожелания ✨</div>
+                </div>
+            `;
+            return;
+        }
+
+        // Если мир открыт — подставляем фото мира и 10 комментариев
+        const worldObj = worldsData[activeWishesWorldId];
+        const feedObj = wishesFeedData[activeWishesWorldId];
+        addrBar.textContent = `C:\\ELF-OS\\Heart\\World_0${activeWishesWorldId}_Feed.exe`;
+
+        const commentsHtml = feedObj.comments.map((text, idx) => `
+            <div class="social-comment-item" data-comment-idx="${idx}">
+                <div class="comment-top-row">
+                    <span class="comment-user">@the_general_peko</span>
+                    <span class="comment-time">#${idx + 1} · 2027</span>
+                </div>
+                <div class="comment-body">${text}</div>
+                <div class="comment-mini-actions">
+                    <button type="button" class="social-act-btn btn-c-like" data-count="1">♥ <span class="cnt">1</span></button>
+                    <button type="button" class="social-act-btn btn-c-dislike" data-count="0">👎 <span class="cnt">0</span></button>
+                    <button type="button" class="social-act-btn btn-c-repost" data-count="0">🔁 <span class="cnt">0</span></button>
+                    <button type="button" class="social-act-btn btn-c-reply">💬 Ответить</button>
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="social-feed-wrap">
+                <div class="social-post-card">
+                    <div class="social-post-header">
+                        <div class="social-avatar">🎀</div>
+                        <div>
+                            <div class="social-author-name">the general peko</div>
+                            <div class="social-author-handle">@elf_arcade · ${worldObj.title}</div>
+                        </div>
+                    </div>
+                    <div class="social-post-media">
+                        <img src="${worldObj.image}" alt="${worldObj.title}">
+                    </div>
+                    <div class="social-post-caption">${feedObj.postCaption}</div>
+                    <div class="social-actions-bar">
+                        <button type="button" class="social-act-btn btn-c-like" data-count="27">♥ <span class="cnt">27</span></button>
+                        <button type="button" class="social-act-btn btn-c-dislike" data-count="0">👎 <span class="cnt">0</span></button>
+                        <button type="button" class="social-act-btn btn-c-repost" data-count="7">🔁 <span class="cnt">7</span></button>
+                        <button type="button" class="social-act-btn btn-c-reply">💬 Ответить</button>
+                    </div>
+                </div>
+                <div class="social-comments-title">💬 КОММЕНТАРИИ К ПОСТУ (10)</div>
+                ${commentsHtml}
+            </div>
+        `;
+
+        // Интерактивность кнопок лайка, дизлайка, репоста и ответа
+        container.querySelectorAll('.btn-c-like').forEach(btn => {
+            btn.addEventListener('click', function() {
+                SoundFX.sparkle();
+                const isActive = this.classList.toggle('liked');
+                const cntEl = this.querySelector('.cnt');
+                cntEl.textContent = Number(cntEl.textContent) + (isActive ? 1 : -1);
+                if (isActive && !isElysiaDeleted && !isElysiaGrumpy) {
+                    triggerElysiaHappy("Ура, сердечко поставили! Это пожелание точно сбудется в 2027 году! ♥✨");
+                }
+            });
+        });
+
+        container.querySelectorAll('.btn-c-dislike').forEach(btn => {
+            btn.addEventListener('click', function() {
+                SoundFX.click();
+                const isActive = this.classList.toggle('disliked');
+                const cntEl = this.querySelector('.cnt');
+                cntEl.textContent = Number(cntEl.textContent) + (isActive ? 1 : -1);
+                if (isActive && !isElysiaDeleted && !isElysiaGrumpy) {
+                    elysiaSprite.src = 'images/elysia-think.png';
+                    showElysiaSpeech(["Эй, ну чего сразу дизлайк?! Тут же от всей души написано! 🤔"], 3200);
+                }
+            });
+        });
+
+        container.querySelectorAll('.btn-c-repost').forEach(btn => {
+            btn.addEventListener('click', function() {
+                SoundFX.coin();
+                const isActive = this.classList.toggle('reposted');
+                const cntEl = this.querySelector('.cnt');
+                cntEl.textContent = Number(cntEl.textContent) + (isActive ? 1 : -1);
+                if (isActive && !isElysiaDeleted && !isElysiaGrumpy) {
+                    triggerElysiaHappy("Репостнуто прямо в сердечко и в архив счастливых воспоминаний! 🔁🎀");
+                }
+            });
+        });
+
+        container.querySelectorAll('.btn-c-reply').forEach(btn => {
+            btn.addEventListener('click', function() {
+                SoundFX.click();
+                if (!isElysiaDeleted && !isElysiaGrumpy) {
+                    const replyPhrases = [
+                        "Я всё записала и передам автору лично с пометкой «очень важно»! 💌✨",
+                        "Хе-хе, лучший ответ на такое поздравление — твоя счастливая улыбка! ♡",
+                        "Принято! Официально закрепляю это пожелание за тобой на весь 2027 год 🎀"
+                    ];
+                    triggerElysiaHappy(replyPhrases[Math.floor(Math.random() * replyPhrases.length)]);
+                }
+            });
+        });
+    }
+
     // ==================== СИСТЕМА 3 МИРОВ ПОД ПАРОЛЕМ + ЭМОЦИИ И СОН ЭЛИЗИИ ====================
     const unlockedWorlds = { 1: false, 2: false, 3: false };
     let selectedWorldId = 1;
@@ -3546,8 +3723,10 @@ btnNyNavBack.addEventListener('click', function() {
         globePredEl.textContent = "Нажми на шар, чтобы заглянуть в 2027 год ✨";
     }
 
-    function openUnlockedWorld(worldId) {
+        function openUnlockedWorld(worldId) {
         unlockedWorlds[worldId] = true;
+        activeWishesWorldId = Number(worldId);
+        renderWishesContent();
         populateWorldContent(worldId);
         updateWorldsStatusUI();
         updateTabsUI(worldId);
